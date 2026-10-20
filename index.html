@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FridgeMind - Yapay Zeka Destekli Mutfak & Sürdürülebilirlik Platformu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        darkbg: '#0f172a',
+                        cardbg: '#1e293b',
+                        borderbg: '#334155'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        /* Scanning Animation */
+        @keyframes scan {
+            0% { top: 0%; }
+            50% { top: 95%; }
+            100% { top: 0%; }
+        }
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #10b981, transparent);
+            box-shadow: 0 0 15px #10b981;
+            animation: scan 2.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row antialiased bg-slate-900 text-slate-100">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden flex items-center justify-between p-4 bg-slate-800 border-b border-slate-700">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-900 font-bold text-xl shadow-lg shadow-emerald-500/20">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+            <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-emerald-400 to-teal-200 bg-clip-text text-transparent">FridgeMind</span>
+        </div>
+        <button id="mobileMenuBtn" class="p-2 text-slate-400 hover:text-white focus:outline-none">
+            <i class="fa-solid fa-bars text-2xl"></i>
+        </button>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="hidden md:flex flex-col w-full md:w-64 bg-slate-800/90 border-r border-slate-700/60 p-4 space-y-6 shrink-0 md:min-h-screen transition-all duration-300">
+        <div class="hidden md:flex items-center space-x-3 px-2 py-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-900 font-bold text-xl shadow-lg shadow-emerald-500/20">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-emerald-400 to-teal-200 bg-clip-text text-transparent">FridgeMind</h1>
+                <p class="text-xs text-slate-400">AI Akıllı Mutfak & AÍ</p>
+            </div>
+        </div>
+
+        <nav class="space-y-1.5 flex-1">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn active w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium transition-all text-emerald-400 bg-slate-700/60 border border-emerald-500/30">
+                <i class="fa-solid fa-chart-pie text-lg w-6"></i>
+                <span>Özet Dashboard</span>
+            </button>
+            <button onclick="switchTab('inventory')" id="nav-inventory" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-700/40">
+                <i class="fa-solid fa-boxes-stacked text-lg w-6"></i>
+                <span>Mutfak Envanteri</span>
+            </button>
+            <button onclick="switchTab('ocr')" id="nav-ocr" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-700/40">
+                <i class="fa-solid fa-receipt text-lg w-6"></i>
+                <span>Fiş / Etiket Tara</span>
+            </button>
+            <button onclick="switchTab('recipes')" id="nav-recipes" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-700/40">
+                <i class="fa-solid fa-utensils text-lg w-6"></i>
+                <span>Akıllı Tarifler</span>
+            </button>
+            <button onclick="switchTab('analytics')" id="nav-analytics" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-700/40">
+                <i class="fa-solid fa-seedling text-lg w-6"></i>
+                <span>Karbon & Analiz</span>
+            </button>
+            <button onclick="switchTab('notifications')" id="nav-notifications" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-700/40">
+                <i class="fa-solid fa-bell text-lg w-6"></i>
+                <span>Bildirim Ayarları</span>
+            </button>
+        </nav>
+
+        <div class="p-3 bg-slate-900/60 rounded-xl border border-slate-700/50 text-xs text-slate-400 space-y-2">
+            <div class="flex justify-between items-center text-slate-300 font-medium">
+                <span>Sistem Durumu</span>
+                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-400">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1 animate-pulse"></span> Aktif
+                </span>
+            </div>
+            <p>Otomatik SKT Tarama: <span class="text-slate-200">Her gün 09:00</span></p>
+            <button onclick="openExportModal()" class="w-full mt-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-medium py-2 rounded-lg transition text-center flex items-center justify-center space-x-1.5 border border-emerald-500/30">
+                <i class="fa-solid fa-file-export"></i>
+                <span>Rapor Dışa Aktar</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto max-w-7xl mx-auto w-full space-y-6">
+
+        <!-- Notification Toast Container -->
+        <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+        <!-- 1. DASHBOARD TAB -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-white">Yönetici Paneli</h2>
+                    <p class="text-slate-400 text-sm mt-1">Gıda ısrafını önleyin, bütçenizi ve doğayı koruyun.</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="switchTab('inventory'); openAddItemModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl font-medium shadow-lg shadow-emerald-600/30 transition flex items-center space-x-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Yeni Ürün Ekle</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Metrics Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-panel p-5 rounded-2xl relative overflow-hidden group">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Toplam Ürün</p>
+                            <h3 id="statTotalItems" class="text-3xl font-bold text-white mt-2">0</h3>
+                        </div>
+                        <div class="p-3 bg-blue-500/10 text-blue-400 rounded-xl">
+                            <i class="fa-solid fa-cubes text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center text-xs text-slate-400">
+                        <span class="text-blue-400 flex items-center font-medium mr-1.5"><i class="fa-solid fa-check text-xs mr-1"></i> Aktif</span>
+                        <span>envanter takibi</span>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl relative overflow-hidden group">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">SKT Yaklaşan</p>
+                            <h3 id="statExpiring" class="text-3xl font-bold text-amber-400 mt-2">0</h3>
+                        </div>
+                        <div class="p-3 bg-amber-500/10 text-amber-400 rounded-xl">
+                            <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center text-xs text-slate-400">
+                        <span class="text-amber-400 font-medium mr-1.5">3 gün içinde</span>
+                        <span>tüketilmeli</span>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl relative overflow-hidden group">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Tasarruf Edilen CO2</p>
+                            <h3 id="statCO2" class="text-3xl font-bold text-emerald-400 mt-2">0 kg</h3>
+                        </div>
+                        <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl">
+                            <i class="fa-solid fa-cloud-sun text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center text-xs text-slate-400">
+                        <span class="text-emerald-400 font-medium mr-1.5">Tahmini</span>
+                        <span>karbon tasarrufu</span>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-5 rounded-2xl relative overflow-hidden group">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Önlenen İsraf Maliyeti</p>
+                            <h3 id="statSavings" class="text-3xl font-bold text-teal-300 mt-2">0 ₺</h3>
+                        </div>
+                        <div class="p-3 bg-teal-500/10 text-teal-300 rounded-xl">
+                            <i class="fa-solid fa-turkish-lira-sign text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center text-xs text-slate-400">
+                        <span class="text-teal-400 font-medium mr-1.5">Bütçe dostu</span>
+                        <span>korunan mutfak değeri</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Action & Alert Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Urgent Items Warning Panel -->
+                <div class="lg:col-span-2 glass-panel p-6 rounded-2xl border border-slate-700/60">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+                            <i class="fa-solid fa-clock-rotate-left text-amber-400"></i>
+                            <span>Acil Tüketilmesi Gerekenler</span>
+                        </h3>
+                        <button onclick="switchTab('inventory')" class="text-xs text-emerald-400 hover:underline font-medium">Tümünü Gör</button>
+                    </div>
+                    <div id="urgentItemsList" class="space-y-3">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Quick Recipe Recommendation -->
+                <div class="glass-panel p-6 rounded-2xl border border-slate-700/60 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-2 text-emerald-400 font-semibold mb-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>AI Şef Önerisi</span>
+                        </div>
+                        <h4 id="dashRecipeTitle" class="text-lg font-bold text-white">Yükleniyor...</h4>
+                        <p id="dashRecipeDesc" class="text-xs text-slate-300 mt-2 leading-relaxed">Dolabınızdaki malzemeler analiz ediliyor...</p>
+
+                        <div id="dashRecipeTags" class="flex flex-wrap gap-1.5 mt-3"></div>
+                    </div>
+
+                    <button onclick="switchTab('recipes')" class="w-full mt-4 bg-slate-700 hover:bg-slate-600 text-slate-200 py-2.5 rounded-xl font-medium text-sm transition flex items-center justify-center space-x-2">
+                        <span>Tarifleri İncele</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. INVENTORY TAB -->
+        <section id="tab-inventory" class="tab-content hidden space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-white">Mutfak Envanteri</h2>
+                    <p class="text-slate-400 text-sm mt-1">Buzdolabı ve kilerdeki ürünlerin güncel listesi.</p>
+                </div>
+                <button onclick="openAddItemModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl font-medium shadow-lg shadow-emerald-600/30 transition flex items-center space-x-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Manuel Ürün Ekle</span>
+                </button>
+            </div>
+
+            <!-- Filters Bar -->
+            <div class="glass-panel p-4 rounded-2xl flex flex-col md:flex-row gap-3 items-center justify-between">
+                <div class="relative w-full md:w-72">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="inventorySearch" oninput="renderInventory()" placeholder="Ürün adı ara..." class="w-full bg-slate-900/80 border border-slate-700 rounded-xl pl-10 pr-4 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 transition">
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                    <!-- Category Filter -->
+                    <select id="inventoryCategoryFilter" onchange="renderInventory()" class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-300 focus:outline-none focus:border-emerald-500">
+                        <option value="ALL">Tüm Kategoriler</option>
+                        <option value="Süt Ürünleri">Süt Ürünleri</option>
+                        <option value="Sebze & Meyve">Sebze & Meyve</option>
+                        <option value="Et & Balık">Et & Balık</option>
+                        <option value="Temel Gıda">Temel Gıda</option>
+                        <option value="İçecek">İçecek</option>
+                        <option value="Sos & Çeşni">Sos & Çeşni</option>
+                    </select>
+
+                    <!-- Sort Option including numeric unit sorting -->
+                    <select id="inventorySort" onchange="renderInventory()" class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-300 focus:outline-none focus:border-emerald-500">
+                        <option value="skt-asc">SKT (En Yakın Tarih)</option>
+                        <option value="skt-desc">SKT (En Uzak Tarih)</option>
+                        <option value="qty-desc">Miktar (Çoktan Aza)</option>
+                        <option value="qty-asc">Miktar (Azdan Çoka)</option>
+                        <option value="name-asc">İsim (A-Z)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Inventory Table -->
+            <div class="glass-panel rounded-2xl overflow-hidden border border-slate-700/60">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-800/80 border-b border-slate-700 text-xs text-slate-400 uppercase tracking-wider">
+                                <th class="p-4">Ürün Adı</th>
+                                <th class="p-4">Miktar</th>
+                                <th class="p-4">Kategori</th>
+                                <th class="p-4">Eklenme Tarihi</th>
+                                <th class="p-4">Son Tüketim (SKT)</th>
+                                <th class="p-4">Durum</th>
+                                <th class="p-4 text-right">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody" class="divide-y divide-slate-700/50 text-sm">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="inventoryEmptyState" class="hidden p-12 text-center text-slate-400">
+                    <i class="fa-solid fa-box-open text-4xl mb-3 text-slate-600"></i>
+                    <p class="text-base font-medium">Aramanıza uygun ürün bulunamadı.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. OCR & RECEIPT SCANNER TAB -->
+        <section id="tab-ocr" class="tab-content hidden space-y-6">
+            <div>
+                <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-white">Fiş & Etiket Tarayıcı (AI-OCR)</h2>
+                <p class="text-slate-400 text-sm mt-1">Market fişinizi veya gıda ambalajı etiketini yükleyin, otomatik envantere işlensin.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- File Upload Area -->
+                <div class="glass-panel p-6 rounded-2xl border border-slate-700/60 space-y-4">
+                    <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-cloud-arrow-up text-emerald-400"></i>
+                        <span>Fiş Yükleme Alanı</span>
+                    </h3>
+
+                    <div id="dropZone" class="border-2 border-dashed border-slate-600 hover:border-emerald-500 rounded-2xl p-8 text-center transition cursor-pointer bg-slate-800/30 group">
+                        <input type="file" id="receiptFileInput" accept="image/jpeg, image/png, image/webp" class="hidden" onchange="handleFileUpload(event)">
+                        <div class="space-y-3">
+                            <div class="w-16 h-16 mx-auto rounded-full bg-slate-700 group-hover:bg-emerald-500/20 text-slate-400 group-hover:text-emerald-400 flex items-center justify-center transition">
+                                <i class="fa-solid fa-file-invoice text-2xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-200">Görsel seçmek için tıklayın veya sürükleyin</p>
+                                <p class="text-xs text-slate-400 mt-1">Desteklenen formatlar: JPG, PNG, WEBP (Max: 5MB)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-xs text-slate-400 space-y-1">
+                        <p class="flex items-center"><i class="fa-solid fa-circle-info mr-1 text-emerald-400"></i> Yüklenen fişteki ürün adları ve miktarları AI ile ayrıştırılır.</p>
+                        <p class="flex items-center"><i class="fa-solid fa-circle-info mr-1 text-emerald-400"></i> Raf ömürleri otomatik hesaplanarak SKT atanır.</p>
+                    </div>
+                </div>
+
+                <!-- Preview and Bounding Box Simulation -->
+                <div class="glass-panel p-6 rounded-2xl border border-slate-700/60 flex flex-col justify-between space-y-4">
+                    <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-eye text-teal-400"></i>
+                        <span>OCR Tarama & Önizleme</span>
+                    </h3>
+
+                    <div id="ocrPreviewContainer" class="relative w-full h-64 bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center border border-slate-700">
+                        <div id="ocrPlaceholder" class="text-center text-slate-500">
+                            <i class="fa-solid fa-image text-3xl mb-2"></i>
+                            <p class="text-xs">Henüz bir fiş yüklenmedi</p>
+                        </div>
+                        <img id="receiptImagePreview" class="hidden w-full h-full object-contain">
+                        <div id="scanLine" class="hidden scan-line"></div>
+
+                        <!-- Bounding boxes simulator -->
+                        <div id="boundingBoxOverlay" class="absolute inset-0 pointer-events-none hidden"></div>
+                    </div>
+
+                    <button id="processOcrBtn" disabled onclick="simulateOcrProcessing()" class="w-full bg-emerald-600 disabled:bg-slate-700 disabled:cursor-not-allowed hover:bg-emerald-500 text-white py-3 rounded-xl font-medium transition shadow-lg shadow-emerald-600/20 flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Metinleri Okut ve Envantere Aktar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Extracted Items Table Result -->
+            <div id="ocrResultsSection" class="hidden glass-panel p-6 rounded-2xl border border-slate-700/60 space-y-4">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-white">Algılanan Ürünler</h3>
+                    <button onclick="addOcrItemsToInventory()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm px-4 py-2 rounded-xl font-medium transition">
+                        Tümünü Envantere Onayla & Ekle
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-800 text-xs uppercase text-slate-400">
+                            <tr>
+                                <th class="p-3">Ürün</th>
+                                <th class="p-3">Miktar</th>
+                                <th class="p-3">Kategori</th>
+                                <th class="p-3">Otomatik Hesaplanan SKT</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ocrExtractedBody" class="divide-y divide-slate-700/50">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. SMART RECIPE FINDER TAB -->
+        <section id="tab-recipes" class="tab-content hidden space-y-6">
+            <div>
+                <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-white">Akıllı Tarif Önerisi</h2>
+                <p class="text-slate-400 text-sm mt-1">Dolabınızda mevcut olan ürünlere göre özel olarak eşleştirilen lezzetli yemekler.</p>
+            </div>
+
+            <!-- Dietary Filters -->
+            <div class="glass-panel p-4 rounded-2xl flex flex-wrap items-center gap-3">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider mr-2">Diyet Filtresi:</span>
+                <button onclick="toggleDietFilter('all')" id="diet-all" class="diet-btn active bg-emerald-600 text-white px-3.5 py-1.5 rounded-xl text-xs font-medium transition">Tümü</button>
+                <button onclick="toggleDietFilter('Vegan')" id="diet-Vegan" class="diet-btn bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 py-1.5 rounded-xl text-xs font-medium transition">Vegan</button>
+                <button onclick="toggleDietFilter('Vejetaryen')" id="diet-Vejetaryen" class="diet-btn bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 py-1.5 rounded-xl text-xs font-medium transition">Vejetaryen</button>
+                <button onclick="toggleDietFilter('Glutensiz')" id="diet-Glutensiz" class="diet-btn bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 py-1.5 rounded-xl text-xs font-medium transition">Glutensiz</button>
+                <button onclick="toggleDietFilter('Laktozsuz')" id="diet-Laktozsuz" class="diet-btn bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 py-1.5 rounded-xl text-xs font-medium transition">Laktozsuz</button>
+            </div>
+
+            <!-- Recipe Grid -->
+            <div id="recipeGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- 5. SUSTAINABILITY & CARBON ANALYTICS TAB -->
+        <section id="tab-analytics" class="tab-content hidden space-y-6">
+            <div>
+                <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-white">Sürdürülebilirlik & Karbon Analizi</h2>
+                <p class="text-slate-400 text-sm mt-1">Gıda ısrafını önleyerek gezegene ve bütçenize sağladığınız fayda istatistikleri.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Carbon Savings Chart -->
+                <div class="glass-panel p-6 rounded-2xl border border-slate-700/60 space-y-4">
+                    <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-chart-line text-emerald-400"></i>
+                        <span>Aylık CO2 Tasarrufu (kg)</span>
+                    </h3>
+                    <div class="h-64 relative">
+                        <canvas id="co2Chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Waste Reduction Chart -->
+                <div class="glass-panel p-6 rounded-2xl border border-slate-700/60 space-y-4">
+                    <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-chart-pie text-teal-400"></i>
+                        <span>Kategori Bazlı Gıda Kullanım Dağılımı</span>
+                    </h3>
+                    <div class="h-64 relative">
+                        <canvas id="wasteChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. EXPIRY NOTIFICATION MANAGER TAB -->
+        <section id="tab-notifications" class="tab-content hidden space-y-6">
+            <div>
+                <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-white">Bildirim & Otomasyon Sorumlusu</h2>
+                <p class="text-slate-400 text-sm mt-1">Son kullanma tarihi yaklaşan gıdalar için e-posta ve Telegram bildirim ayarları.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Notification Settings Form -->
+                <div class="glass-panel p-6 rounded-2xl border border-slate-700/60 space-y-4">
+                    <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-sliders text-emerald-400"></i>
+                        <span>Kanal Yapılandırması</span>
+                    </h3>
+
+                    <form id="notificationForm" onsubmit="saveNotificationConfig(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">E-Posta Adresi</label>
+                            <input type="email" id="notifyEmail" required placeholder="ornek@email.com" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Telegram Bot API Token (Opsiyonel)</label>
+                            <input type="text" id="notifyTelegramToken" placeholder="123456789:ABCdefGhIJKlmNoPQ..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Telegram Chat ID</label>
+                            <input type="text" id="notifyTelegramChatId" placeholder="-100123456789" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Uyarı Eşiği</label>
+                            <select id="notifyDaysThreshold" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                <option value="2">SKT'ye 2 Gün Kala</option>
+                                <option value="3" selected>SKT'ye 3 Gün Kala</option>
+                                <option value="5">SKT'ye 5 Gün Kala</option>
+                            </select>
+                        </div>
+
+                        <div class="pt-2 flex gap-3">
+                            <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2.5 rounded-xl transition">Ayarları Kaydet</button>
+                            <button type="button" onclick="testNotifications()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-4 py-2.5 rounded-xl font-medium transition">Test Gönder</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Live Simulation Preview -->
+                <div class="glass-panel p-6 rounded-2xl border border-slate-700/60 space-y-4">
+                    <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-mobile-screen-button text-teal-400"></i>
+                        <span>Canlı Önizleme & Loglar</span>
+                    </h3>
+
+                    <!-- Simulated Email Box -->
+                    <div class="bg-slate-900 rounded-xl p-4 border border-slate-700 text-xs space-y-2">
+                        <div class="flex justify-between text-slate-400 pb-2 border-b border-slate-800">
+                            <span>Gönderen: bot@fridgemind.ai</span>
+                            <span>Konu: ⚠️ SKT Uyarı Bildirimi</span>
+                        </div>
+                        <div id="simulatedEmailContent" class="text-slate-300 py-2 leading-relaxed">
+                            Henüz test bildirimi tetiklenmedi.
+                        </div>
+                    </div>
+
+                    <!-- Log Output -->
+                    <div class="space-y-1">
+                        <span class="text-xs font-semibold text-slate-400">Otomasyon Günlüğü (Log)</span>
+                        <div id="notificationLog" class="bg-black/50 p-3 rounded-xl h-36 overflow-y-auto text-xs font-mono text-emerald-400 space-y-1 border border-slate-800">
+                            <div>[SYSTEM] Bildirim otomasyonu hazır.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODALS -->
+
+    <!-- Add Item Modal -->
+    <div id="addItemModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-md rounded-2xl p-6 space-y-4 shadow-2xl relative">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-700">
+                <h3 class="text-lg font-bold text-white">Yeni Envanter Ürünü</h3>
+                <button onclick="closeAddItemModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="addItemForm" onsubmit="handleManualAddItem(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Ürün Adı</label>
+                    <input type="text" id="itemName" required placeholder="Örn: Süzme Yoğurt" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Miktar</label>
+                        <input type="text" id="itemQty" required placeholder="Örn: 500 g veya 2 adet" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Kategori</label>
+                        <select id="itemCategory" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                            <option value="Süt Ürünleri">Süt Ürünleri</option>
+                            <option value="Sebze & Meyve">Sebze & Meyve</option>
+                            <option value="Et & Balık">Et & Balık</option>
+                            <option value="Temel Gıda">Temel Gıda</option>
+                            <option value="İçecek">İçecek</option>
+                            <option value="Sos & Çeşni">Sos & Çeşni</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Son Kullanma Tarihi (SKT)</label>
+                    <input type="date" id="itemExpiry" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="pt-2 flex justify-end space-x-2">
+                    <button type="button" onclick="closeAddItemModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs font-medium text-slate-300">İptal</button>
+                    <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs font-medium text-white shadow-lg shadow-emerald-600/30">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Export Summary Modal -->
+    <div id="exportModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-lg rounded-2xl p-6 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-700">
+                <h3 class="text-lg font-bold text-white">Sürdürülebilirlik & Envanter Raporu</h3>
+                <button onclick="closeExportModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div id="exportReportPreview" class="bg-slate-900 p-4 rounded-xl text-xs space-y-3 border border-slate-700 max-h-80 overflow-y-auto">
+                <!-- Dynamically generated summary -->
+            </div>
+
+            <div class="flex justify-end space-x-3 pt-2">
+                <button onclick="closeExportModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs font-medium text-slate-300">Kapat</button>
+                <button onclick="downloadReportAsText()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs font-medium text-white shadow-lg shadow-emerald-600/30 flex items-center space-x-2">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Raporu İndir (.TXT)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN JAVASCRIPT APP LOGIC -->
+    <script>
+        // --- 1. STATE & DATA INITIALIZATION ---
+        const DEFAULT_INVENTORY = [
+            { id: '1', name: 'Süt (Tam Yağlı)', quantity: '1 L', category: 'Süt Ürünleri', addedDate: '2026-10-15', expiryDate: getRelativeDateStr(2), status: 'Expiring Soon' },
+            { id: '2', name: 'Domates', quantity: '500 g', category: 'Sebze & Meyve', addedDate: '2026-10-18', expiryDate: getRelativeDateStr(1), status: 'Expiring Soon' },
+            { id: '3', name: 'Tavuk Göğsü', quantity: '750 g', category: 'Et & Balık', addedDate: '2026-10-19', expiryDate: getRelativeDateStr(4), status: 'Fresh' },
+            { id: '4', name: 'Yumurta (10Lı)', quantity: '10 adet', category: 'Temel Gıda', addedDate: '2026-10-10', expiryDate: getRelativeDateStr(10), status: 'Fresh' },
+            { id: '5', name: 'Yoğurt', quantity: '1 kg', category: 'Süt Ürünleri', addedDate: '2026-10-12', expiryDate: getRelativeDateStr(0), status: 'Expired' },
+            { id: '6', name: 'Salatalık', quantity: '300 g', category: 'Sebze & Meyve', addedDate: '2026-10-17', expiryDate: getRelativeDateStr(3), status: 'Expiring Soon' }
+        ];
+
+        const RECIPES_DATABASE = [
+            {
+                id: 'r1',
+                title: 'Nefis Menemen',
+                category: 'Vejetaryen',
+                dietary: ['Vejetaryen', 'Glutensiz'],
+                ingredients: ['Domates', 'Yumurta', 'Biber', 'Zeytinyağı'],
+                prepTime: '15 dk',
+                instructions: 'Domates ve biberleri soteleyin, çırpılmış yumurtaları ekleyip hafif sulu kalacak şekilde pişirin.'
+            },
+            {
+                id: 'r2',
+                title: 'Fırında Tavuklu Sebze Sote',
+                category: 'Glutensiz',
+                dietary: ['Glutensiz', 'Laktozsuz'],
+                ingredients: ['Tavuk Göğsü', 'Domates', 'Salatalık', 'Zeytinyağı'],
+                prepTime: '30 dk',
+                instructions: 'Tavuk ve sebzeleri küp küp doğrayın. Baharatlayıp 180 derece fırında 25 dakika pişirin.'
+            },
+            {
+                id: 'r3',
+                title: 'Pratik Yoğurtlu Kahvaltılık Kase',
+                category: 'Vejetaryen',
+                dietary: ['Vejetaryen', 'Glutensiz'],
+                ingredients: ['Yoğurt', 'Meyve', 'Bal'],
+                prepTime: '5 dk',
+                instructions: 'Süzme yoğurdu kaseye alın, taze meyve ve süzme bal ile tatlandırın.'
+            },
+            {
+                id: 'r4',
+                title: 'Taze Sebze Salatası',
+                category: 'Vegan',
+                dietary: ['Vegan', 'Vejetaryen', 'Glutensiz', 'Laktozsuz'],
+                ingredients: ['Domates', 'Salatalık', 'Zeytinyağı', 'Limon'],
+                prepTime: '10 dk',
+                instructions: 'Tüm taze sebzeleri doğrayın, zeytinyağı ve limon sosu ile harmanlayın.'
+            }
+        ];
+
+        let inventory = [...DEFAULT_INVENTORY];
+        let currentDietFilter = 'all';
+        let pendingOcrItems = [];
+        let co2ChartInstance = null;
+        let wasteChartInstance = null;
+
+        // --- 2. UTILITY FUNCTIONS ---
+
+        // XSS Sanitization Function
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Safe timezone-independent relative date generator
+        function getRelativeDateStr(offsetDays) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Parse quantity string into numeric standard value for sorting
+        function parseQuantityNumeric(qtyStr) {
+            if (!qtyStr) return 0;
+            const normalized = qtyStr.toLowerCase().trim();
+            const numMatch = normalized.match(/([\d\.]+)/);
+            if (!numMatch) return 0;
+            let val = parseFloat(numMatch[1]);
+
+            if (normalized.includes('kg') || normalized.includes('l') || normalized.includes('litre')) {
+                val *= 1000;
+            }
+            return val;
+        }
+
+        function calculateDaysUntilExpiry(expiryDateStr) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const exp = new Date(expiryDateStr);
+            exp.setHours(0, 0, 0, 0);
+            const diffTime = exp - today;
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-emerald-600' : (type === 'error' ? 'bg-rose-600' : 'bg-slate-700');
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-xl shadow-xl flex items-center space-x-2 text-sm transition-all duration-300 transform translate-y-2 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation'}"></i><span>${escapeHTML(message)}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- 3. UI TAB NAVIGATION ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active', 'text-emerald-400', 'bg-slate-700/60', 'border', 'border-emerald-500/30');
+                btn.classList.add('text-slate-400');
+            });
+
+            const activeTab = document.getElementById(`tab-${tabId}`);
+            if (activeTab) activeTab.classList.remove('hidden');
+
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('active', 'text-emerald-400', 'bg-slate-700/60', 'border', 'border-emerald-500/30');
+                activeBtn.classList.remove('text-slate-400');
+            }
+
+            // Refresh view components
+            if (tabId === 'dashboard') updateDashboardMetrics();
+            if (tabId === 'inventory') renderInventory();
+            if (tabId === 'recipes') renderRecipes();
+            if (tabId === 'analytics') renderAnalyticsCharts();
+
+            // Mobile menu collapse
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('hidden');
+            }
+        }
+
+        // --- 4. DASHBOARD REAL-TIME METRICS ---
+        function updateDashboardMetrics() {
+            const totalItems = inventory.length;
+            let expiringSoonCount = 0;
+            let totalEstimatedKg = 0;
+
+            inventory.forEach(item => {
+                const days = calculateDaysUntilExpiry(item.expiryDate);
+                if (days >= 0 && days <= 3) {
+                    expiringSoonCount++;
+                }
+                totalEstimatedKg += parseQuantityNumeric(item.quantity) / 1000;
+            });
+
+            // Dynamic Calculations
+            const co2SavedKg = (totalEstimatedKg * 2.5).toFixed(1);
+            const savingsTL = Math.round(totalEstimatedKg * 140);
+
+            document.getElementById('statTotalItems').innerText = totalItems;
+            document.getElementById('statExpiring').innerText = expiringSoonCount;
+            document.getElementById('statCO2').innerText = `${co2SavedKg} kg`;
+            document.getElementById('statSavings').innerText = `${savingsTL} ₺`;
+
+            // Urgent list update
+            const urgentContainer = document.getElementById('urgentItemsList');
+            urgentContainer.innerHTML = '';
+
+            const urgentItems = inventory.filter(item => calculateDaysUntilExpiry(item.expiryDate) <= 3);
+
+            if (urgentItems.length === 0) {
+                urgentContainer.innerHTML = `<p class="text-xs text-slate-400 italic">Şu an acil tüketilmesi gereken ürün bulunmuyor.</p>`;
+            } else {
+                urgentItems.forEach(item => {
+                    const days = calculateDaysUntilExpiry(item.expiryDate);
+                    let badgeClass = days < 0 ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400';
+                    let label = days < 0 ? 'Süresi Doldu' : `${days} gün kaldı`;
+
+                    const div = document.createElement('div');
+                    div.className = 'flex justify-between items-center bg-slate-900/60 p-3 rounded-xl border border-slate-700/40 text-sm';
+                    div.innerHTML = `
+                        <div class="flex items-center space-x-3">
+                            <span class="w-2 h-2 rounded-full ${days < 0 ? 'bg-rose-500' : 'bg-amber-400'}"></span>
+                            <div>
+                                <span class="font-semibold text-slate-200">${escapeHTML(item.name)}</span>
+                                <span class="text-xs text-slate-400 block">${escapeHTML(item.quantity)} - ${escapeHTML(item.category)}</span>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-medium ${badgeClass}">${label}</span>
+                    `;
+                    urgentContainer.appendChild(div);
+                });
+            }
+
+            // AI Recipe Quick Suggestion Update
+            if (RECIPES_DATABASE.length > 0) {
+                const rec = RECIPES_DATABASE[0];
+                document.getElementById('dashRecipeTitle').innerText = rec.title;
+                document.getElementById('dashRecipeDesc').innerText = rec.instructions;
+                const tagBox = document.getElementById('dashRecipeTags');
+                tagBox.innerHTML = rec.dietary.map(d => `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs">${escapeHTML(d)}</span>`).join('');
+            }
+        }
+
+        // --- 5. INVENTORY MANAGEMENT ---
+        function renderInventory() {
+            const tbody = document.getElementById('inventoryTableBody');
+            const searchVal = document.getElementById('inventorySearch').value.toLowerCase();
+            const catFilter = document.getElementById('inventoryCategoryFilter').value;
+            const sortVal = document.getElementById('inventorySort').value;
+
+            tbody.innerHTML = '';
+
+            let filtered = inventory.filter(item => {
+                const matchSearch = item.name.toLowerCase().includes(searchVal);
+                const matchCat = catFilter === 'ALL' || item.category === catFilter;
+                return matchSearch && matchCat;
+            });
+
+            // Advanced Sorting including numeric quantity sorting
+            filtered.sort((a, b) => {
+                if (sortVal === 'skt-asc') return new Date(a.expiryDate) - new Date(b.expiryDate);
+                if (sortVal === 'skt-desc') return new Date(b.expiryDate) - new Date(a.expiryDate);
+                if (sortVal === 'qty-desc') return parseQuantityNumeric(b.quantity) - parseQuantityNumeric(a.quantity);
+                if (sortVal === 'qty-asc') return parseQuantityNumeric(a.quantity) - parseQuantityNumeric(b.quantity);
+                if (sortVal === 'name-asc') return a.name.localeCompare(b.name);
+                return 0;
+            });
+
+            const emptyState = document.getElementById('inventoryEmptyState');
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                filtered.forEach(item => {
+                    const days = calculateDaysUntilExpiry(item.expiryDate);
+                    let statusBadge = '';
+                    if (days < 0) {
+                        statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-400 border border-rose-500/30">Tarihi Geçti</span>`;
+                    } else if (days <= 3) {
+                        statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30">Acil (${days} gün)</span>`;
+                    } else {
+                        statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Taze (${days} gün)</span>`;
+                    }
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-800/50 transition border-b border-slate-700/30';
+                    tr.innerHTML = `
+                        <td class="p-4 font-semibold text-slate-200">${escapeHTML(item.name)}</td>
+                        <td class="p-4 text-slate-300">${escapeHTML(item.quantity)}</td>
+                        <td class="p-4"><span class="px-2 py-1 rounded bg-slate-700 text-slate-300 text-xs">${escapeHTML(item.category)}</span></td>
+                        <td class="p-4 text-slate-400 text-xs">${escapeHTML(item.addedDate)}</td>
+                        <td class="p-4 text-slate-200 text-xs font-medium">${escapeHTML(item.expiryDate)}</td>
+                        <td class="p-4">${statusBadge}</td>
+                        <td class="p-4 text-right space-x-2">
+                            <button onclick="deleteInventoryItem('${item.id}')" class="text-rose-400 hover:text-rose-300 p-1.5 transition"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+            updateDashboardMetrics();
+        }
+
+        function handleManualAddItem(e) {
+            e.preventDefault();
+            const name = document.getElementById('itemName').value;
+            const quantity = document.getElementById('itemQty').value;
+            const category = document.getElementById('itemCategory').value;
+            const expiryDate = document.getElementById('itemExpiry').value;
+
+            const newItem = {
+                id: Date.now().toString(),
+                name,
+                quantity,
+                category,
+                addedDate: getRelativeDateStr(0),
+                expiryDate
+            };
+
+            inventory.push(newItem);
+            closeAddItemModal();
+            renderInventory();
+            showToast('Ürün başarıyla eklendi.');
+        }
+
+        function deleteInventoryItem(id) {
+            inventory = inventory.filter(item => item.id !== id);
+            renderInventory();
+            showToast('Ürün listeden silindi.', 'info');
+        }
+
+        function openAddItemModal() {
+            document.getElementById('addItemForm').reset();
+            document.getElementById('itemExpiry').value = getRelativeDateStr(7);
+            document.getElementById('addItemModal').classList.remove('hidden');
+        }
+
+        function closeAddItemModal() {
+            document.getElementById('addItemModal').classList.add('hidden');
+        }
+
+        // --- 6. OCR & RECEIPT SCANNER ---
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Strict client-side file validation
+            const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!validTypes.includes(file.type)) {
+                showToast('Lütfen yalnızca JPG, PNG veya WEBP formatında görsel yükleyin.', 'error');
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) { // 5MB limit
+                showToast('Dosya boyutu 5 MB\'tan büyük olamaz.', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                document.getElementById('ocrPlaceholder').classList.add('hidden');
+                const img = document.getElementById('receiptImagePreview');
+                img.src = event.target.result;
+                img.classList.remove('hidden');
+                document.getElementById('processOcrBtn').disabled = false;
+                showToast('Görsel başarıyla yüklendi. Taramayı başlatabilirsiniz.');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function simulateOcrProcessing() {
+            const scanLine = document.getElementById('scanLine');
+            const overlay = document.getElementById('boundingBoxOverlay');
+            scanLine.classList.remove('hidden');
+            overlay.classList.remove('hidden');
+            overlay.innerHTML = '';
+
+            showToast('AI Görsel Analizi Yapılıyor...', 'info');
+
+            // Bounding box animation simulation
+            setTimeout(() => {
+                overlay.innerHTML = `
+                    <div style="top: 20%; left: 15%; width: 70%; height: 12%; border: 2px dashed #10b981; position: absolute; background: rgba(16,185,129,0.1);"></div>
+                    <div style="top: 38%; left: 15%; width: 70%; height: 12%; border: 2px dashed #10b981; position: absolute; background: rgba(16,185,129,0.1);"></div>
+                    <div style="top: 56%; left: 15%; width: 70%; height: 12%; border: 2px dashed #10b981; position: absolute; background: rgba(16,185,129,0.1);"></div>
+                `;
+            }, 800);
+
+            setTimeout(() => {
+                scanLine.classList.add('hidden');
+
+                // Simulated extraction results
+                pendingOcrItems = [
+                    { name: 'Kasar Peyniri', quantity: '400 g', category: 'Süt Ürünleri', expiryDate: getRelativeDateStr(15) },
+                    { name: 'Elma (Amasya)', quantity: '1.5 kg', category: 'Sebze & Meyve', expiryDate: getRelativeDateStr(7) },
+                    { name: 'Sizma Zeytinyagi', quantity: '1 L', category: 'Sos & Çeşni', expiryDate: getRelativeDateStr(180) }
+                ];
+
+                renderOcrResults();
+                document.getElementById('ocrResultsSection').classList.remove('hidden');
+                showToast('Metin ayrıştırma tamamlandı!');
+            }, 2500);
+        }
+
+        function renderOcrResults() {
+            const tbody = document.getElementById('ocrExtractedBody');
+            tbody.innerHTML = '';
+            pendingOcrItems.forEach((item) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-slate-200">${escapeHTML(item.name)}</td>
+                    <td class="p-3 text-slate-300">${escapeHTML(item.quantity)}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-slate-700 text-xs text-slate-300">${escapeHTML(item.category)}</span></td>
+                    <td class="p-3 text-emerald-400 font-medium">${escapeHTML(item.expiryDate)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function addOcrItemsToInventory() {
+            pendingOcrItems.forEach(item => {
+                inventory.push({
+                    id: Date.now().toString() + Math.random().toString().slice(2, 5),
+                    name: item.name,
+                    quantity: item.quantity,
+                    category: item.category,
+                    addedDate: getRelativeDateStr(0),
+                    expiryDate: item.expiryDate
+                });
+            });
+            pendingOcrItems = [];
+            document.getElementById('ocrResultsSection').classList.add('hidden');
+            showToast('Fişteki tüm ürünler envantere başarıyla eklendi.');
+            renderInventory();
+        }
+
+        // --- 7. SMART RECIPE MATCHING ---
+        function toggleDietFilter(filter) {
+            currentDietFilter = filter;
+            document.querySelectorAll('.diet-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-emerald-600', 'text-white');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            });
+            const selectedBtn = document.getElementById(`diet-${filter}`);
+            if (selectedBtn) {
+                selectedBtn.classList.add('active', 'bg-emerald-600', 'text-white');
+                selectedBtn.classList.remove('bg-slate-800', 'text-slate-300');
+            }
+            renderRecipes();
+        }
+
+        function renderRecipes() {
+            const grid = document.getElementById('recipeGrid');
+            grid.innerHTML = '';
+
+            const availableNames = inventory.map(i => i.name.toLowerCase());
+
+            RECIPES_DATABASE.forEach(recipe => {
+                if (currentDietFilter !== 'all' && !recipe.dietary.includes(currentDietFilter)) return;
+
+                // Ingredient matching calculation
+                let matched = [];
+                let missing = [];
+
+                recipe.ingredients.forEach(ing => {
+                    const found = availableNames.some(invName => invName.includes(ing.toLowerCase()) || ing.toLowerCase().includes(invName));
+                    if (found) matched.push(ing);
+                    else missing.push(ing);
+                });
+
+                const matchPercent = Math.round((matched.length / recipe.ingredients.length) * 100);
+
+                const card = document.createElement('div');
+                card.className = 'glass-panel p-5 rounded-2xl border border-slate-700/60 flex flex-col justify-between space-y-4';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 font-semibold">${matchPercent}% Malzeme Eşleşmesi</span>
+                            <span class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${recipe.prepTime}</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mt-2">${escapeHTML(recipe.title)}</h3>
+                        <p class="text-xs text-slate-300 mt-2 leading-relaxed">${escapeHTML(recipe.instructions)}</p>
+
+                        <div class="mt-3 space-y-1.5">
+                            <p class="text-xs font-semibold text-slate-400">Malzemeler:</p>
+                            <div class="flex flex-wrap gap-1">
+                                ${matched.map(m => `<span class="text-xs px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/60"><i class="fa-solid fa-check text-[10px] mr-1"></i>${escapeHTML(m)}</span>`).join('')}
+                                ${missing.map(m => `<span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700"><i class="fa-solid fa-xmark text-[10px] mr-1"></i>${escapeHTML(m)}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="showToast('Tarif adımları başlatıldı!');" class="w-full bg-slate-700 hover:bg-emerald-600 text-slate-200 hover:text-white py-2 rounded-xl text-xs font-medium transition flex items-center justify-center space-x-1">
+                        <i class="fa-solid fa-fire text-xs"></i>
+                        <span>Pişirmeye Başla</span>
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- 8. EXPIRY NOTIFICATION MANAGER ---
+        function saveNotificationConfig(e) {
+            e.preventDefault();
+            showToast('Bildirim yapılandırması başarıyla kaydedildi.');
+            addLog('[CONFIG] Yeni bildirim ayarları aktif edildi.');
+        }
+
+        function testNotifications() {
+            const email = document.getElementById('notifyEmail').value || 'kullanici@fridgemind.ai';
+            const threshold = document.getElementById('notifyDaysThreshold').value;
+
+            const expiringItems = inventory.filter(i => calculateDaysUntilExpiry(i.expiryDate) <= parseInt(threshold));
+
+            const emailPreview = document.getElementById('simulatedEmailContent');
+            if (expiringItems.length === 0) {
+                emailPreview.innerHTML = `Sayın Kullanıcı,<br>Şu an dolabınızda önümüzdeki ${threshold} gün içinde süresi dolacak kritik ürün bulunmuyor. Harika!`;
+            } else {
+                emailPreview.innerHTML = `Sayın Kullanıcı,<br><strong>${expiringItems.length} adet</strong> ürününüzün son kullanma tarihi yaklaşıyor:<br>
+                <ul class="list-disc ml-4 mt-1">
+                    ${expiringItems.map(i => `<li><strong>${escapeHTML(i.name)}</strong> (${escapeHTML(i.expiryDate)})</li>`).join('')}
+                </ul>`;
+            }
+
+            addLog(`[MAIL] ${email} adresine test e-postası iletildi.`);
+            addLog(`[TELEGRAM] Bot uyarısı başarıyla tetiklendi.`);
+            showToast('Test bildirimi başarıyla oluşturuldu.');
+        }
+
+        function addLog(msg) {
+            const logBox = document.getElementById('notificationLog');
+            const time = new Date().toLocaleTimeString();
+            const div = document.createElement('div');
+            div.innerText = `[${time}] ${msg}`;
+            logBox.appendChild(div);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        // --- 9. SUSTAINABILITY ANALYTICS CHARTS ---
+        function renderAnalyticsCharts() {
+            // Chart 1: CO2 Savings Trend
+            const ctx1 = document.getElementById('co2Chart').getContext('2d');
+            if (co2ChartInstance) co2ChartInstance.destroy();
+
+            co2ChartInstance = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim'],
+                    datasets: [{
+                        label: 'Önlenen CO2 Salınımı (kg)',
+                        data: [12, 19, 15, 25, 22, 34],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#94a3b8' } } },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
+                        y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }
+                    }
+                }
+            });
+
+            // Chart 2: Category Breakdown
+            const ctx2 = document.getElementById('wasteChart').getContext('2d');
+            if (wasteChartInstance) wasteChartInstance.destroy();
+
+            wasteChartInstance = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Süt Ürünleri', 'Sebze & Meyve', 'Et & Balık', 'Temel Gıda', 'Diğer'],
+                    datasets: [{
+                        data: [35, 25, 20, 10, 10],
+                        backgroundColor: ['#10b981', '#14b8a6', '#0284c7', '#f59e0b', '#64748b']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } }
+                }
+            });
+        }
+
+        // --- 10. EXPORT & PDF REPORT GENERATOR ---
+        function openExportModal() {
+            const preview = document.getElementById('exportReportPreview');
+            const dateStr = new Date().toLocaleDateString('tr-TR');
+
+            let content = `
+                <h4 class="font-bold text-white text-sm">FridgeMind Sürdürülebilirlik & Envanter Özeti</h4>
+                <p class="text-slate-400">Rapor Tarihi: ${dateStr}</p>
+                <hr class="border-slate-700 my-2">
+                <p><strong>Toplam Aktif Ürün:</strong> ${inventory.length}</p>
+                <p><strong>Yaklaşan SKT (3 Gün İçinde):</strong> ${inventory.filter(i => calculateDaysUntilExpiry(i.expiryDate) <= 3).length}</p>
+                <div class="mt-2">
+                    <p class="font-semibold text-slate-300">Envanter Detayı:</p>
+                    <ul class="list-disc ml-4 space-y-0.5 mt-1 text-slate-400">
+                        ${inventory.map(i => `<li>${escapeHTML(i.name)} - ${escapeHTML(i.quantity)} (SKT: ${escapeHTML(i.expiryDate)})</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            preview.innerHTML = content;
+            document.getElementById('exportModal').classList.remove('hidden');
+        }
+
+        function closeExportModal() {
+            document.getElementById('exportModal').classList.add('hidden');
+        }
+
+        function downloadReportAsText() {
+            const dateStr = new Date().toLocaleDateString('tr-TR');
+            let textData = `FridgeMind Sürdürülebilirlik ve Envanter Raporu (${dateStr})\n`;
+            textData += `====================================================\n\n`;
+            textData += `Toplam Aktif Ürün Sayısı: ${inventory.length}\n\n`;
+            textData += `Ürün Listesi:\n`;
+            inventory.forEach((i, idx) => {
+                textData += `${idx + 1}. ${i.name} - ${i.quantity} | Kategori: ${i.category} | SKT: ${i.expiryDate}\n`;
+            });
+
+            const blob = new Blob([textData], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `FridgeMind_Rapor_${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('Rapor başarıyla indirildi.');
+            closeExportModal();
+        }
+
+        // --- INITIALIZATION ON LOAD ---
+        window.onload = function() {
+            // Drag and drop setup for scanner
+            const dropZone = document.getElementById('dropZone');
+            dropZone.addEventListener('click', () => document.getElementById('receiptFileInput').click());
+
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('border-emerald-500', 'bg-slate-800/80');
+            });
+
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('border-emerald-500', 'bg-slate-800/80');
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('border-emerald-500', 'bg-slate-800/80');
+                if (e.dataTransfer.files.length) {
+                    document.getElementById('receiptFileInput').files = e.dataTransfer.files;
+                    handleFileUpload({ target: { files: e.dataTransfer.files } });
+                }
+            });
+
+            // Mobile menu toggle
+            document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.toggle('hidden');
+            });
+
+            // Initial render
+            updateDashboardMetrics();
+            renderInventory();
+        };
+    </script>
+</body>
+</html>
