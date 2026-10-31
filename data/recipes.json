@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "name": "Menemen",
+    "ingredients": ["egg", "tomato", "pepper"],
+    "instructions": ["Sebzeleri doğra", "Yağda kavur", "Yumurtayı ekle", "Pişir"],
+    "preparation_minutes": 15
+  },
+  {
+    "id": 2,
+    "name": "Makarna",
+    "ingredients": ["pasta", "tomato", "cheese"],
+    "instructions": ["Makarnayı haşla", "Sosu hazırla", "Üzerine peynir ekle"],
+    "preparation_minutes": 20
+  },
+  {
+    "id": 3,
+    "name": "Omlet",
+    "ingredients": ["egg", "cheese"],
+    "instructions": ["Yumurtayı çırp", "Tavaya dök", "Peyniri ekle", "Pişir"],
+    "preparation_minutes": 10
+  },
+  {
+    "id": 4,
+    "name": "Çorba",
+    "ingredients": ["onion", "flour", "milk"],
+    "instructions": ["Soğanı kavur", "Un ekle", "Sütü ekle", "Pişir"],
+    "preparation_minutes": 25
+  },
+  {
+    "id": 5,
+    "name": "Pilav",
+    "ingredients": ["flour", "milk"],
+    "instructions": ["Pirinci yıka", "Suyu ekle", "Pişir"],
+    "preparation_minutes": 30
+  }
+]
