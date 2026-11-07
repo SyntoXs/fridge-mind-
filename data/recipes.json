@@ -1,0 +1,393 @@
+[
+  {
+    "id": 1,
+    "name": "Menemen",
+    "ingredients": [
+      "egg",
+      "tomato",
+      "pepper"
+    ],
+    "instructions": [
+      "Chop the peppers and tomatoes",
+      "Cook in a pan, then add the eggs"
+    ],
+    "preparation_minutes": 15
+  },
+  {
+    "id": 2,
+    "name": "Omelette",
+    "ingredients": [
+      "egg",
+      "milk"
+    ],
+    "instructions": [
+      "Whisk the eggs and milk",
+      "Cook both sides in a pan"
+    ],
+    "preparation_minutes": 10
+  },
+  {
+    "id": 3,
+    "name": "Cheese Omelette",
+    "ingredients": [
+      "egg",
+      "cheese"
+    ],
+    "instructions": [
+      "Whisk the eggs",
+      "Add the cheese and cook in a pan"
+    ],
+    "preparation_minutes": 10
+  },
+  {
+    "id": 4,
+    "name": "Tomato Pasta",
+    "ingredients": [
+      "pasta",
+      "tomato",
+      "onion"
+    ],
+    "instructions": [
+      "Boil the pasta",
+      "Make a sauce with onion and tomato, then mix"
+    ],
+    "preparation_minutes": 25
+  },
+  {
+    "id": 5,
+    "name": "Cheesy Pasta",
+    "ingredients": [
+      "pasta",
+      "cheese",
+      "milk"
+    ],
+    "instructions": [
+      "Boil the pasta",
+      "Make a sauce with milk and cheese, then combine"
+    ],
+    "preparation_minutes": 20
+  },
+  {
+    "id": 6,
+    "name": "Roasted Potatoes with Onion",
+    "ingredients": [
+      "potato",
+      "onion"
+    ],
+    "instructions": [
+      "Chop the potatoes",
+      "Roast with onion in the oven or a pan"
+    ],
+    "preparation_minutes": 35
+  },
+  {
+    "id": 7,
+    "name": "Potato Omelette",
+    "ingredients": [
+      "potato",
+      "egg",
+      "onion"
+    ],
+    "instructions": [
+      "Fry the potatoes",
+      "Add onion and eggs, then cook"
+    ],
+    "preparation_minutes": 25
+  },
+  {
+    "id": 8,
+    "name": "Buttered Rice",
+    "ingredients": [
+      "rice",
+      "butter"
+    ],
+    "instructions": [
+      "Rinse the rice",
+      "Saute in butter, add water and cook"
+    ],
+    "preparation_minutes": 25
+  },
+  {
+    "id": 9,
+    "name": "Chicken Rice",
+    "ingredients": [
+      "rice",
+      "chicken",
+      "butter"
+    ],
+    "instructions": [
+      "Boil the chicken",
+      "Combine with buttered rice"
+    ],
+    "preparation_minutes": 40
+  },
+  {
+    "id": 10,
+    "name": "Chicken Saute",
+    "ingredients": [
+      "chicken",
+      "pepper",
+      "onion"
+    ],
+    "instructions": [
+      "Brown the chicken",
+      "Add the vegetables and cook"
+    ],
+    "preparation_minutes": 30
+  },
+  {
+    "id": 11,
+    "name": "Tomato Soup",
+    "ingredients": [
+      "tomato",
+      "onion",
+      "flour",
+      "butter"
+    ],
+    "instructions": [
+      "Saute onion and flour in butter",
+      "Add tomato and water, simmer, then blend"
+    ],
+    "preparation_minutes": 30
+  },
+  {
+    "id": 12,
+    "name": "Mushroom Omelette",
+    "ingredients": [
+      "egg",
+      "mushroom",
+      "cheese"
+    ],
+    "instructions": [
+      "Saute the mushrooms",
+      "Add eggs and cheese, then cook"
+    ],
+    "preparation_minutes": 15
+  },
+  {
+    "id": 13,
+    "name": "Vegetable Pasta",
+    "ingredients": [
+      "pasta",
+      "pepper",
+      "tomato",
+      "garlic"
+    ],
+    "instructions": [
+      "Boil the pasta",
+      "Saute vegetables and garlic, then mix"
+    ],
+    "preparation_minutes": 25
+  },
+  {
+    "id": 14,
+    "name": "Garlic Butter Pasta",
+    "ingredients": [
+      "pasta",
+      "garlic",
+      "butter"
+    ],
+    "instructions": [
+      "Boil the pasta",
+      "Saute garlic in butter and toss with the pasta"
+    ],
+    "preparation_minutes": 15
+  },
+  {
+    "id": 15,
+    "name": "Crepes",
+    "ingredients": [
+      "flour",
+      "egg",
+      "milk"
+    ],
+    "instructions": [
+      "Whisk the ingredients into a batter",
+      "Cook thin layers in a pan"
+    ],
+    "preparation_minutes": 20
+  },
+  {
+    "id": 16,
+    "name": "Pancakes",
+    "ingredients": [
+      "flour",
+      "egg",
+      "milk",
+      "butter"
+    ],
+    "instructions": [
+      "Prepare the batter",
+      "Cook small portions in a pan"
+    ],
+    "preparation_minutes": 25
+  },
+  {
+    "id": 17,
+    "name": "Cheese Toast",
+    "ingredients": [
+      "bread",
+      "cheese",
+      "butter"
+    ],
+    "instructions": [
+      "Put cheese on the bread",
+      "Toast in a buttered pan"
+    ],
+    "preparation_minutes": 10
+  },
+  {
+    "id": 18,
+    "name": "French Toast",
+    "ingredients": [
+      "bread",
+      "egg",
+      "milk"
+    ],
+    "instructions": [
+      "Dip the bread in the egg and milk mixture",
+      "Fry in a pan"
+    ],
+    "preparation_minutes": 15
+  },
+  {
+    "id": 19,
+    "name": "Mashed Potatoes",
+    "ingredients": [
+      "potato",
+      "milk",
+      "butter"
+    ],
+    "instructions": [
+      "Boil the potatoes",
+      "Mash with milk and butter"
+    ],
+    "preparation_minutes": 30
+  },
+  {
+    "id": 20,
+    "name": "Garlic Roasted Potatoes",
+    "ingredients": [
+      "potato",
+      "garlic"
+    ],
+    "instructions": [
+      "Slice the potatoes",
+      "Roast with garlic in the oven"
+    ],
+    "preparation_minutes": 40
+  },
+  {
+    "id": 21,
+    "name": "Carrot Rice",
+    "ingredients": [
+      "rice",
+      "carrot",
+      "onion"
+    ],
+    "instructions": [
+      "Saute onion and carrot",
+      "Add rice and water, then cook"
+    ],
+    "preparation_minutes": 30
+  },
+  {
+    "id": 22,
+    "name": "Vegetable Soup",
+    "ingredients": [
+      "carrot",
+      "potato",
+      "onion"
+    ],
+    "instructions": [
+      "Chop the vegetables",
+      "Boil in water, then mash"
+    ],
+    "preparation_minutes": 35
+  },
+  {
+    "id": 23,
+    "name": "Cheese Pie",
+    "ingredients": [
+      "flour",
+      "cheese",
+      "egg",
+      "milk"
+    ],
+    "instructions": [
+      "Prepare the dough",
+      "Add the filling and bake"
+    ],
+    "preparation_minutes": 50
+  },
+  {
+    "id": 24,
+    "name": "Chicken Pasta",
+    "ingredients": [
+      "pasta",
+      "chicken",
+      "cheese"
+    ],
+    "instructions": [
+      "Cook the chicken",
+      "Combine with pasta and cheese"
+    ],
+    "preparation_minutes": 30
+  },
+  {
+    "id": 25,
+    "name": "Eggs with Tomato",
+    "ingredients": [
+      "egg",
+      "tomato"
+    ],
+    "instructions": [
+      "Cook the tomato in a pan",
+      "Crack in the eggs and cook"
+    ],
+    "preparation_minutes": 12
+  },
+  {
+    "id": 26,
+    "name": "Eggs with Onion",
+    "ingredients": [
+      "egg",
+      "onion"
+    ],
+    "instructions": [
+      "Saute the onion",
+      "Add the eggs and cook"
+    ],
+    "preparation_minutes": 12
+  },
+  {
+    "id": 27,
+    "name": "Lentil Soup",
+    "ingredients": [
+      "lentil",
+      "onion",
+      "carrot",
+      "potato"
+    ],
+    "instructions": [
+      "Chop the vegetables",
+      "Boil with lentils, then blend"
+    ],
+    "preparation_minutes": 35
+  },
+  {
+    "id": 28,
+    "name": "Chicken Vegetable Casserole",
+    "ingredients": [
+      "chicken",
+      "potato",
+      "carrot",
+      "onion"
+    ],
+    "instructions": [
+      "Chop the ingredients",
+      "Bake in a casserole dish"
+    ],
+    "preparation_minutes": 60
+  }
+]
