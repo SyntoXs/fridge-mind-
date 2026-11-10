@@ -1,0 +1,1 @@
+# Envanter modülü yalnızca standart kütüphaneyi kullanır (sqlite3, dataclasses, unittest).
