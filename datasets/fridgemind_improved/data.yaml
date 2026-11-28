@@ -1,0 +1,14 @@
+﻿train: train/images
+val: valid/images
+test: test/images
+nc: 9
+names:
+  0: apple
+  1: banana
+  2: tomato
+  3: potato
+  4: carrot
+  5: broccoli
+  6: egg
+  7: milk
+  8: cheese
