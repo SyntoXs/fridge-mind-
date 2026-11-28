@@ -1,12 +1,20 @@
+import copy
 import json
-from pathlib import Path
+import math
+import os
+import random
+
+import pytest
 
 from fridgemind.recipe_engine import (
     calculate_match_ratio,
-    load_recipes,
     find_missing_ingredients,
     get_expiring_names,
+    list_recipe_ingredients,
+    load_recipes,
     recommend_recipes,
+    usable_stock,
+    validate_recipes,
 )
 
 # Agreed ingredient names (keep in sync with Person 1 and Person 2).
@@ -34,9 +42,14 @@ def stock_with_expiry(**expiries):
 
 def make_recipe(rid, name, ingredients, minutes=10):
     return {"id": rid, "name": name, "ingredients": ingredients,
-            "instructions": [], "preparation_minutes": minutes}
+            "instructions": ["step"], "preparation_minutes": minutes}
 
 
+def valid_recipe(**changes):
+    return {**make_recipe(1, "Menemen", ["egg", "tomato"]), **changes}
+
+
+# ---------------------------------------------------------------- matching
 def test_all_available_no_missing_and_ratio_one():
     assert find_missing_ingredients(REQUIRED, ["egg", "tomato", "pepper", "milk"]) == []
     assert calculate_match_ratio(REQUIRED, ["egg", "tomato", "pepper"]) == 1.0
@@ -57,6 +70,7 @@ def test_empty_required_does_not_crash():
     assert find_missing_ingredients([], ["egg"]) == []
 
 
+# ---------------------------------------------------------- recommendation
 def test_empty_recipe_list_returns_empty():
     assert recommend_recipes([], stock("egg"), TODAY) == []
 
@@ -76,6 +90,13 @@ def test_fewer_missing_ranks_first_even_with_lower_ratio():
     assert [m["recipe_name"] for m in result] == ["A", "B"]
     assert result[0]["missing_ingredients"] == []
     assert result[1]["missing_ingredients"] == ["f"]
+
+
+def test_complete_recipes_come_first():
+    recipes = [make_recipe(1, "partial", ["a", "x"]), make_recipe(2, "full", ["a"])]
+    result = recommend_recipes(recipes, stock("a"), TODAY)
+    assert result[0]["recipe_name"] == "full"
+    assert result[0]["missing_ingredients"] == []
 
 
 def test_ties_break_by_ratio_then_time_then_id():
@@ -113,15 +134,26 @@ def test_result_has_recipe_match_fields():
                               "missing_ingredients", "match_ratio", "priority_score"}
 
 
-def test_recipes_json_is_valid():
-    recipes = json.loads(Path("data/recipes.json").read_text(encoding="utf-8"))
-    ids = [r["id"] for r in recipes]
-    assert len(ids) == len(set(ids))
-    for r in recipes:
-        assert {"id", "name", "ingredients", "instructions", "preparation_minutes"} <= r.keys()
-        assert all(i == i.lower() for i in r["ingredients"])
+def test_match_ratio_is_fraction_and_priority_can_exceed_one():
+    recipes = [make_recipe(1, "pair", ["a", "b"])]
+    inv = stock_with_expiry(a="2026-11-08", b=None)
+    match = recommend_recipes(recipes, inv, TODAY)[0]
+    assert match["match_ratio"] == 1.0
+    assert match["priority_score"] == 1.1
 
 
+def test_every_match_id_points_to_a_real_recipe():
+    recipes = load_recipes()
+    by_id = {r["id"]: r for r in recipes}
+    inventory = stock("egg", "milk", "tomato", "onion", "flour")
+    matches = recommend_recipes(recipes, inventory, TODAY)
+    assert matches
+    for m in matches:
+        assert m["recipe_id"] in by_id
+        assert by_id[m["recipe_id"]]["name"] == m["recipe_name"]
+
+
+# ----------------------------------------------------------- expiry / stock
 def test_expiring_within_three_days_detected():
     inv = stock_with_expiry(a="2026-11-07", b="2026-11-10", c="2026-11-11")
     assert get_expiring_names(inv, TODAY) == {"a", "b"}
@@ -133,9 +165,20 @@ def test_unknown_or_expired_dates_are_not_expiring():
 
 
 def test_invalid_today_raises():
-    import pytest
-    with pytest.raises(ValueError):
-        get_expiring_names(stock("a"), "07-11-2026")
+    for bad in ("07-11-2026", "20261107", "2026-02-30", "", None, 20261107):
+        with pytest.raises(ValueError):
+            get_expiring_names(stock("a"), bad)
+        with pytest.raises(ValueError):
+            recommend_recipes([], stock("a"), bad)
+        with pytest.raises(ValueError):
+            usable_stock(stock("a"), bad)
+
+
+def test_get_expiring_names_ignores_zero_quantity_and_empty_list():
+    inv = stock_with_expiry(a="2026-11-08")
+    inv[0]["quantity"] = 0.0
+    assert get_expiring_names(inv, TODAY) == set()
+    assert get_expiring_names([], TODAY) == set()
 
 
 def test_expiring_ingredient_boosts_score_and_breaks_ties():
@@ -156,16 +199,171 @@ def test_bonus_never_beats_fewer_missing_ingredients():
     assert result[0]["recipe_name"] == "complete"
 
 
+def test_usable_stock_past_today_none_and_zero():
+    inv = stock_with_expiry(past="2026-11-06", today="2026-11-07",
+                            unknown=None, future="2026-12-01", zero="2026-12-01")
+    inv[-1]["quantity"] = 0.0
+    names = {i["name"] for i in usable_stock(inv, TODAY)}
+    assert names == {"today", "unknown", "future"}
+
+
+def test_expired_egg_is_missing_but_valid_tomato_is_available():
+    recipes = [make_recipe(1, "Eggs with Tomato", ["egg", "tomato"])]
+    inv = stock_with_expiry(egg="2026-11-06", tomato="2026-11-20")
+    match = recommend_recipes(recipes, inv, TODAY)[0]
+    assert match["missing_ingredients"] == ["egg"]
+    assert match["matched_ingredients"] == ["tomato"]
+
+
+def test_valid_stock_with_same_name_keeps_ingredient_available():
+    recipes = [make_recipe(1, "Omelette", ["egg"])]
+    inv = stock_with_expiry(egg="2026-11-06") + stock_with_expiry(egg="2026-11-20")
+    assert recommend_recipes(recipes, inv, TODAY)[0]["missing_ingredients"] == []
+
+
+def test_invalid_expiry_values_make_stock_unusable():
+    base = stock("egg")[0]
+    for bad in ("not-a-date", "2026-02-30", "20261107", "", 20261107, 12.5, ["2026-11-07"]):
+        assert usable_stock([{**base, "expiry_date": bad}], TODAY) == []
+
+
+def test_invalid_quantities_make_stock_unusable():
+    base = stock("egg")[0]
+    for bad in (None, "2", True, False, math.nan, math.inf, -1, 0, 0.0, [1]):
+        assert usable_stock([{**base, "quantity": bad}], TODAY) == [], bad
+
+
+def test_invalid_items_and_names_do_not_crash():
+    items = [None, "egg", {"quantity": 1}, {"name": "", "quantity": 1},
+             {"name": 5, "quantity": 1}, stock("milk")[0]]
+    assert [i["name"] for i in usable_stock(items, TODAY)] == ["milk"]
+
+
+def test_names_are_normalized_so_aliases_match():
+    recipes = [make_recipe(1, "Menemen", ["tomato", "egg"])]
+    inv = stock("Tomatoes", "  EGGS ")
+    match = recommend_recipes(recipes, inv, TODAY)[0]
+    assert match["missing_ingredients"] == []
+
+
+def test_normalizing_twice_gives_same_result():
+    once = usable_stock(stock("Tomatoes"), TODAY)
+    twice = usable_stock(once, TODAY)
+    assert once[0]["name"] == twice[0]["name"] == "tomato"
+
+
+def test_extra_fields_from_inventory_are_accepted():
+    inv = stock("egg")
+    inv[0]["created_at"] = "2026-11-01T10:00:00"
+    assert recommend_recipes([make_recipe(1, "Omelette", ["egg"])], inv, TODAY)
+
+
+def test_input_is_not_modified():
+    recipes = [make_recipe(1, "Omelette", ["egg", "milk"])]
+    inv = stock("Eggs")
+    before = (copy.deepcopy(recipes), copy.deepcopy(inv))
+    recommend_recipes(recipes, inv, TODAY)
+    assert (recipes, inv) == before
+
+
+# ------------------------------------------------- old vs new equivalence
+def test_current_algorithm_matches_reference_version():
+    from fridgemind.benchmark import make_dataset, make_inventory, recommend_recipes_v1
+    for count, inventory_size in [(20, 10), (200, 40), (500, 5)]:
+        recipes, names = make_dataset(count, inventory_size)
+        inv = make_inventory(names, TODAY)
+        assert recommend_recipes(recipes, inv, TODAY) == recommend_recipes_v1(recipes, inv, TODAY)
+
+
+def test_shuffled_inventory_gives_same_order():
+    recipes = load_recipes()
+    inv = stock("egg", "milk", "tomato", "onion", "flour", "cheese")
+    shuffled = inv[:]
+    random.Random(1).shuffle(shuffled)
+    assert recommend_recipes(recipes, inv, TODAY) == recommend_recipes(recipes, shuffled, TODAY)
+
+
+# ----------------------------------------------------------- JSON loading
+def test_recipes_json_is_valid_and_has_28_recipes():
+    recipes = load_recipes()
+    assert len(recipes) == 28
+    assert len({r["id"] for r in recipes}) == 28
+
+
 def test_recipes_use_only_standard_ingredient_names():
-    used = {name for r in load_recipes() for name in r["ingredients"]}
+    used = set(list_recipe_ingredients(load_recipes()))
     assert used <= STANDARD_INGREDIENTS, used - STANDARD_INGREDIENTS
 
 
+def test_list_recipe_ingredients_is_sorted_and_unique():
+    result = list_recipe_ingredients([make_recipe(1, "x", ["b", "a"]),
+                                      make_recipe(2, "y", ["a", "c"])])
+    assert result == ["a", "b", "c"]
+
+
 def test_load_recipes_works_from_any_folder(tmp_path):
-    import os
     old = os.getcwd()
     os.chdir(tmp_path)
     try:
-        assert len(load_recipes()) >= 20
+        assert len(load_recipes()) == 28
     finally:
         os.chdir(old)
+
+
+def test_load_recipes_reads_custom_path_and_normalizes(tmp_path):
+    path = tmp_path / "r.json"
+    path.write_text(json.dumps([valid_recipe(ingredients=["Eggs", "Tomatoes"])]))
+    assert load_recipes(str(path))[0]["ingredients"] == ["egg", "tomato"]
+
+
+def test_broken_json_raises_value_error(tmp_path):
+    path = tmp_path / "bad.json"
+    path.write_text("[{not json")
+    with pytest.raises(ValueError):
+        load_recipes(str(path))
+
+
+def test_missing_file_raises_file_not_found(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        load_recipes(str(tmp_path / "nope.json"))
+
+
+def test_validate_accepts_valid_recipe():
+    assert validate_recipes([valid_recipe()])[0]["name"] == "Menemen"
+    assert validate_recipes([]) == []
+
+
+def test_validate_rejects_bad_structure():
+    for bad in (None, {}, "recipes", 5, [None], ["x"], [[1]]):
+        with pytest.raises(ValueError):
+            validate_recipes(bad)
+
+
+@pytest.mark.parametrize("changes", [
+    {"id": "1"}, {"id": 1.0}, {"id": True}, {"id": None},
+    {"name": ""}, {"name": "  "}, {"name": 5},
+    {"ingredients": []}, {"ingredients": "egg"}, {"ingredients": ["egg", 5]},
+    {"ingredients": ["egg", ""]}, {"ingredients": ["egg", "egg"]},
+    {"ingredients": ["tomato", "Tomatoes"]},
+    {"instructions": []}, {"instructions": "cook"}, {"instructions": [1]},
+    {"preparation_minutes": -5}, {"preparation_minutes": 0},
+    {"preparation_minutes": 12.5}, {"preparation_minutes": "15"},
+    {"preparation_minutes": True}, {"preparation_minutes": None},
+])
+def test_validate_rejects_bad_fields(changes):
+    with pytest.raises(ValueError):
+        validate_recipes([valid_recipe(**changes)])
+
+
+@pytest.mark.parametrize("field", ["id", "name", "ingredients", "instructions",
+                                   "preparation_minutes"])
+def test_validate_rejects_missing_field(field):
+    recipe = valid_recipe()
+    del recipe[field]
+    with pytest.raises(ValueError):
+        validate_recipes([recipe])
+
+
+def test_validate_rejects_duplicate_ids():
+    with pytest.raises(ValueError):
+        validate_recipes([valid_recipe(), valid_recipe(name="Other")])
