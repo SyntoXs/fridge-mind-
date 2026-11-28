@@ -1,0 +1,43 @@
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+# Test cache files
+.pytest_cache/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Environment variables and sensitive files
+.env
+.env.*
+
+# Temporary files
+*.tmp
+*.log
+
+# Unused dataset
+datasets/Ingredients.v11i.yolov11/
+
+# External test images
+real_food_test/
+real_test_results/
+
+# Automatically generated test file
+/bozuk_test.jpg
+
+# Original pretrained YOLO model
+/yolo11n.pt
+
+# YOLO dataset cache files
+*.cache
