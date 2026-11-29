@@ -1,0 +1,11 @@
+# Arayüz testleri (Playwright + Chrome, kabul kopyası, temiz veritabanı) — 29 Kasım 2026
+T02 GEÇTİ | 4 sekme var | sekme=4
+T02 GEÇTİ | hiçbir sekmede istisna yok | istisna=0
+T02 GEÇTİ | boş mesajı: Envanter boş |
+T02 GEÇTİ | boş mesajı: Öneri için önce envantere malzeme ekleyin |
+T02 GEÇTİ | boş mesajı: Henüz tüketim/israf kaydı yok |
+T04 GEÇTİ | arayüzde boş isim reddedildi | hata=['Malzeme adı boş olamaz.']
+T03 GEÇTİ | tomato eklendi | [{'id': 1, 'name': 'tomato', 'quantity': 3.0, 'unit': 'piece', 'source': 'manual'}]
+T03 GEÇTİ | güncelleme: aynı ID, miktar 5 | [{'id': 1, 'name': 'tomato', 'quantity': 5.0}]
+T03 GEÇTİ | silindi, tablo boş mesajı | []
+ÖZET: 9 / 9

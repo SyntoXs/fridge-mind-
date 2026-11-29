@@ -1,0 +1,43 @@
+T04 GEÇTİ | reddedildi: boş isim | 
+T04 GEÇTİ | reddedildi: NaN miktar | 
+T04 GEÇTİ | reddedildi: inf miktar | 
+T04 GEÇTİ | reddedildi: negatif miktar | 
+T04 GEÇTİ | reddedildi: yanlış birim | 
+T04 GEÇTİ | reddedildi: yanlış tarih 2026-02-30 | 
+T04 GEÇTİ | reddedildi: yanlış tarih biçimi 20261201 | 
+T04 GEÇTİ | reddedildi: metin miktar | 
+T04 GEÇTİ | hiçbiri kaydedilmedi | 
+T05 GEÇTİ | JPG: list[dict], alanlar tam | [('milk', 2, 0.41), ('egg', 4, 0.36)]
+T05 GEÇTİ | JPG: confidence 0–1 aralığında | 
+T05 GEÇTİ | JPG: detected_count = kutu sayısı | 
+T05 GEÇTİ | PNG: list[dict], alanlar tam | [('milk', 2, 0.41), ('egg', 4, 0.36)]
+T05 GEÇTİ | PNG: confidence 0–1 aralığında | 
+T05 GEÇTİ | PNG: detected_count = kutu sayısı | 
+T05 GEÇTİ | WEBP: list[dict], alanlar tam | [('milk', 3, 0.33), ('egg', 4, 0.31)]
+T05 GEÇTİ | WEBP: confidence 0–1 aralığında | 
+T05 GEÇTİ | WEBP: detected_count = kutu sayısı | 
+T06 GEÇTİ | bozuk fotoğraf açıklayıcı hata (ValueError) | True
+T06 GEÇTİ | olmayan dosya FileNotFoundError | True
+T06 GEÇTİ | desteklenmeyen biçim reddedildi | True
+T08 GEÇTİ | widget değişimleri modeli tekrar çalıştırmadı | model çağrısı=1 (4 widget değişikliğinden sonra)
+T08 GEÇTİ | toplu kayıtta hata: hiçbir satır eklenmedi (rollback) | 
+T08 GEÇTİ | aynı fotoğraf ikinci kez: DuplicatePhotoError, stok değişmedi | 
+T09 GEÇTİ | egg ve tomato gerçek DB'den okundu | 
+T09 GEÇTİ | Eggs with Tomato match_ratio=1.0 (2/2) | {'match_ratio': 1.0, 'missing_ingredients': []}
+T09 GEÇTİ | Menemen match_ratio=2/3, eksik pepper | 0.6667 ['pepper']
+T09 GEÇTİ | Omelette 1/2, eksik milk | 
+T10 GEÇTİ | tarihi geçmiş egg tarifte mevcut sayılmadı | ['egg']
+T10 GEÇTİ | bugün (tomato) ve +3 gün (milk) uyarıda; +4 gün (cheese) değil | {'milk', 'tomato'}
+T10 GEÇTİ | geçmiş (egg) ayrı listede, yaklaşanlarla karışmadı | {'egg'}
+T10 GEÇTİ | tarihsiz (onion) iki listede de yok | 
+T13 GEÇTİ | stoktan fazla tüketim reddedildi | True
+T13 GEÇTİ | stoktan fazla israf reddedildi | True
+T13 GEÇTİ | olay yazma hatasında stok değişmedi | stok=5.0
+T14 GEÇTİ | 1 l + 500 ml ayrı toplam (1501 oluşmadı) | {('milk', 'l'): 1.0, ('cream', 'ml'): 500.0}
+T14 GEÇTİ | top 5 birim bazında: g ve kg ayrı | [{'ingredient_name': 'cheese', 'unit': 'g', 'total_wasted': 100.0}, {'ingredient_name': 'flour', 'unit': 'kg', 'total_wasted': 1.0}, {'ingredient_name': 'milk', 'unit': 'l', 'total_wasted': 0.25}]
+T14 GEÇTİ | dönemsel: (tarih, tür, birim) ayrı satırlar | [{'date': '2026-11-29', 'type': 'used', 'unit': 'l', 'quantity': 1.0}, {'date': '2026-11-29', 'type': 'used', 'unit': 'ml', 'quantity': 500.0}, {'date': '2026-11-29', 'type': 'wasted', 'unit': 'g', 'quantity': 100.0}, {'date': '2026-11-29', 'type': 'wasted', 'unit': 'kg', 'quantity': 1.0}, {'date': '2026-11-29', 'type': 'wasted', 'unit': 'l', 'quantity': 0.25}]
+T14 GEÇTİ | dönemsel grafik yalnız seçili birimi çiziyor | [{'date': '2026-11-29', 'type': 'used', 'quantity': 1.0}, {'date': '2026-11-29', 'type': 'wasted', 'quantity': 0.25}]
+T15 GEÇTİ | silinen malzemenin olayı korundu (ingredient_id NULL, isim kaldı) | [{'id': 1, 'ingredient_id': None, 'ingredient_name': 'egg', 'event_type': 'used', 'quantity': 2.0, 'unit': 'piece', 'event_date': '2026-11-29', 'reason': None}]
+T15 GEÇTİ | eski events tablosu aktarımı çift kayıt üretmiyor (TestMigration) | 1 passed, 46 deselected in 0.03s
+T16 GEÇTİ | model dosyası erişilebilir | 5500497 bayt
+ÖZET: 42 / 42

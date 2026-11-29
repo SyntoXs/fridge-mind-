@@ -1,0 +1,13 @@
+== 2026-11-29 11:57:12 temiz sanal ortam
+Python 3.12.4
+== pip install -r requirements.txt
+
+== pip check
+No broken requirements found.
+pip check çıkış kodu: 0
+== compileall
+compileall çıkış kodu: 0
+== pytest (temiz ortam)
+........................................................................ [100%]
+210 passed, 6 subtests passed in 48.01s
+== 2026-11-29 11:59:01 bitti

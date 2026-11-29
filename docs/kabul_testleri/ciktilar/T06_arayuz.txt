@@ -1,0 +1,7 @@
+T06 GEÇTİ | arayüz: bozuk fotoğrafta açıklayıcı hata | hata=['Görüntü tanıma hatası: ValueError: The selected file is not a valid image.']
+T06 GEÇTİ | arayüz: manuel giriş yönlendirmesi | bilgi=['Görüntü tanıma kullanılamıyor. Malzemeleri aşağıdan manuel ekleyebilirsiniz.']
+T06 GEÇTİ | arayüz: bozuk fotoğraftan sonra manuel ekleme çalıştı | 
+ÖZET: 3 / 3
+T06 GEÇTİ | model dosyası yok: açıklayıcı hata, istisna yok | hata=['Görüntü tanıma hatası: FileNotFoundError: Model file not found: <model_dosyası_silinmiş_kopya>/fridgemind/weights/fridgemind_best.pt']
+T06 GEÇTİ | model dosyası yok: manuel ekleme çalıştı | ['tomato']
+ÖZET (model yok): 2 / 2
