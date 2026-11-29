@@ -640,13 +640,15 @@ if page == "recipes":
                 logger.exception("Tercihler okunamadı")
                 st.warning(f"{t('preferences_error')}: {exc}", icon=":material/tune:")
                 user_prefs = prefs_store.Preferences()
-            show_disliked = st.checkbox(t("show_disliked"), key="show_disliked")
+            # Kutu yalnız sevilmeyen malzeme varken anlamlı; alerji filtresini hiç etkilemez.
+            show_disliked = bool(user_prefs.dislikes) and st.checkbox(t("show_disliked"), key="show_disliked")
             candidates = [recipes_by_id[m["recipe_id"]] for m in matches if m["recipe_id"] in recipes_by_id]
             visible, hidden = prefs_store.filter_recipes(candidates, user_prefs, include_disliked=show_disliked)
             visible_ids = {r["id"] for r in visible}
             matches = [m for m in matches if m["recipe_id"] in visible_ids]
             if hidden:
-                st.info(t("hidden_by_preferences").format(n=hidden), icon=":material/filter_alt:")
+                message = t("hidden_by_preferences_one") if hidden == 1 else t("hidden_by_preferences").format(n=hidden)
+                st.info(message, icon=":material/filter_alt:")
 
         if matches is not None and not matches:
             if hidden:
@@ -743,7 +745,8 @@ if page == "preferences":
                                 index=list(prefs_store.DIETS).index(current.diet),
                                 format_func=lambda d: t(f"diet_{d}"))
             servings = st.number_input(t("field_servings"), min_value=prefs_store.MIN_SERVINGS,
-                                       max_value=prefs_store.MAX_SERVINGS, value=current.servings, step=1)
+                                       max_value=prefs_store.MAX_SERVINGS, value=current.servings, step=1,
+                                       help=t("servings_help"))
             if st.form_submit_button(t("save_preferences"), icon=":material/save:", type="primary"):
                 try:
                     prefs_store.save_preferences(diet, int(servings))

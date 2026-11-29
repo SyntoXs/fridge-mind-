@@ -39,6 +39,11 @@ UI_STRINGS = {
     "diet_vejetaryen": {"tr": "Vejetaryen", "en": "Vegetarian", "de": "Vegetarisch"},
     "diet_vegan": {"tr": "Vegan", "en": "Vegan", "de": "Vegan"},
     "diet_pesketaryen": {"tr": "Pesketaryen", "en": "Pescatarian", "de": "Pescetarisch"},
+    "servings_help": {
+        "tr": "Kaydedilir; tariflere porsiyon ve miktar bilgisi eklendiğinde miktarlar buna göre ölçeklenecek.",
+        "en": "Saved; quantities will be scaled once recipes include serving and quantity data.",
+        "de": "Wird gespeichert; Mengen werden skaliert, sobald Rezepte Portions- und Mengenangaben enthalten.",
+    },
     "save_preferences": {"tr": "Kaydet", "en": "Save", "de": "Speichern"},
     "preferences_saved": {"tr": "Tercihler kaydedildi.", "en": "Preferences saved.",
                           "de": "Vorlieben gespeichert."},
@@ -64,6 +69,11 @@ UI_STRINGS = {
         "tr": "Tercihlerine göre {n} tarif gizlendi.",
         "en": "{n} recipes hidden based on your preferences.",
         "de": "{n} Rezepte wurden aufgrund deiner Vorlieben ausgeblendet.",
+    },
+    "hidden_by_preferences_one": {
+        "tr": "Tercihlerine göre 1 tarif gizlendi.",
+        "en": "1 recipe hidden based on your preferences.",
+        "de": "1 Rezept wurde aufgrund deiner Vorlieben ausgeblendet.",
     },
     "show_disliked": {"tr": "Sevmediklerimi de göster", "en": "Also show disliked ingredients",
                       "de": "Unbeliebte Zutaten auch anzeigen"},
