@@ -50,3 +50,10 @@ real_test_results/
 uploads/
 temp/
 runs/
+
+# UI and analytics outputs
+*.py[cod]
+data/*.db
+data/*.png
+data/*.csv
+*.swp

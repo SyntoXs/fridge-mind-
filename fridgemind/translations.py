@@ -1,0 +1,603 @@
+"""
+translations.py — FridgeMind 2.0 çok dilli destek modülü.
+
+Desteklenen diller: tr (Türkçe), en (English), de (Deutsch)
+Kullanım:
+    from fridgemind.translations import t, set_language, get_language
+    set_language("tr")
+    st.title(t("app_title"))
+"""
+import streamlit as st
+
+# ---------------------------------------------------------------------------
+# 1) Arayüz metinleri (UI strings)
+# ---------------------------------------------------------------------------
+UI_STRINGS = {
+    # --- Genel ---
+    "app_title": {
+        "tr": "🧊 FridgeMind 2.0",
+        "en": "🧊 FridgeMind 2.0",
+        "de": "🧊 FridgeMind 2.0",
+    },
+    "app_subtitle": {
+        "tr": "Akıllı Mutfak Asistanı",
+        "en": "Smart Kitchen Assistant",
+        "de": "Intelligenter Küchenassistent",
+    },
+
+    # --- Sekmeler ---
+    "tab_photo": {
+        "tr": "📷 Fotoğraf",
+        "en": "📷 Photo",
+        "de": "📷 Foto",
+    },
+    "tab_inventory": {
+        "tr": "🗂️ Envanter",
+        "en": "🗂️ Inventory",
+        "de": "🗂️ Inventar",
+    },
+    "tab_recipes": {
+        "tr": "🍳 Tarif Önerileri",
+        "en": "🍳 Recipe Suggestions",
+        "de": "🍳 Rezeptvorschläge",
+    },
+    "tab_analytics": {
+        "tr": "📊 Analiz",
+        "en": "📊 Analytics",
+        "de": "📊 Analyse",
+    },
+
+    # --- Dil seçici ---
+    "language_label": {
+        "tr": "🌍 Dil / Language / Sprache",
+        "en": "🌍 Dil / Language / Sprache",
+        "de": "🌍 Dil / Language / Sprache",
+    },
+
+    # --- Fotoğraf sekmesi ---
+    "photo_header": {
+        "tr": "Buzdolabı Fotoğrafı Yükle",
+        "en": "Upload Fridge Photo",
+        "de": "Kühlschrankfoto hochladen",
+    },
+    "photo_uploader_label": {
+        "tr": "Bir fotoğraf seçin (jpg, png, webp)",
+        "en": "Select a photo (jpg, png, webp)",
+        "de": "Ein Foto auswählen (jpg, png, webp)",
+    },
+    "detected_header": {
+        "tr": "Tespit Edilen Malzemeler",
+        "en": "Detected Ingredients",
+        "de": "Erkannte Zutaten",
+    },
+    "btn_add_confirmed": {
+        "tr": "Onaylananları Envantere Ekle",
+        "en": "Add Confirmed to Inventory",
+        "de": "Bestätigte zum Inventar hinzufügen",
+    },
+    "success_added": {
+        "tr": "malzeme envantere eklendi.",
+        "en": "ingredients added to inventory.",
+        "de": "Zutaten zum Inventar hinzugefügt.",
+    },
+    "no_detection": {
+        "tr": "Fotoğrafta malzeme tespit edilemedi. Manuel olarak ekleyebilirsiniz.",
+        "en": "No ingredients detected in the photo. You can add them manually.",
+        "de": "Keine Zutaten im Foto erkannt. Sie können sie manuell hinzufügen.",
+    },
+    "manual_add_header": {
+        "tr": "Manuel Malzeme Ekle",
+        "en": "Add Ingredient Manually",
+        "de": "Zutat manuell hinzufügen",
+    },
+    "field_name": {
+        "tr": "Malzeme adı",
+        "en": "Ingredient name",
+        "de": "Zutatname",
+    },
+    "field_name_hint": {
+        "tr": "(İngilizce, küçük harf — örn. tomato, egg, milk)",
+        "en": "(English, lowercase — e.g. tomato, egg, milk)",
+        "de": "(Englisch, Kleinbuchstaben — z.B. tomato, egg, milk)",
+    },
+    "field_name_placeholder": {
+        "tr": "tomato",
+        "en": "tomato",
+        "de": "tomato",
+    },
+    "field_quantity": {
+        "tr": "Miktar",
+        "en": "Quantity",
+        "de": "Menge",
+    },
+    "field_unit": {
+        "tr": "Birim",
+        "en": "Unit",
+        "de": "Einheit",
+    },
+    "field_date": {
+        "tr": "Son kullanma tarihi (opsiyonel)",
+        "en": "Expiry date (optional)",
+        "de": "Ablaufdatum (optional)",
+    },
+    "btn_add": {
+        "tr": "Ekle",
+        "en": "Add",
+        "de": "Hinzufügen",
+    },
+    "success_added_manual": {
+        "tr": "eklendi.",
+        "en": "added.",
+        "de": "hinzugefügt.",
+    },
+
+    # --- Envanter sekmesi ---
+    "inventory_header": {
+        "tr": "Envanter",
+        "en": "Inventory",
+        "de": "Inventar",
+    },
+    "inventory_empty": {
+        "tr": "Envanter boş. Fotoğraf yükleyin veya manuel ekleyin.",
+        "en": "Inventory is empty. Upload a photo or add manually.",
+        "de": "Inventar ist leer. Foto hochladen oder manuell hinzufügen.",
+    },
+    "edit_header": {
+        "tr": "Malzeme Düzenle / Sil",
+        "en": "Edit / Delete Ingredient",
+        "de": "Zutat bearbeiten / löschen",
+    },
+    "select_ingredient": {
+        "tr": "Düzenlenecek malzeme",
+        "en": "Ingredient to edit",
+        "de": "Zutat bearbeiten",
+    },
+    "field_new_qty": {
+        "tr": "Yeni miktar",
+        "en": "New quantity",
+        "de": "Neue Menge",
+    },
+    "field_new_unit": {
+        "tr": "Yeni birim",
+        "en": "New unit",
+        "de": "Neue Einheit",
+    },
+    "field_new_date": {
+        "tr": "Yeni tarih",
+        "en": "New date",
+        "de": "Neues Datum",
+    },
+    "btn_update": {
+        "tr": "Güncelle",
+        "en": "Update",
+        "de": "Aktualisieren",
+    },
+    "btn_delete": {
+        "tr": "Sil",
+        "en": "Delete",
+        "de": "Löschen",
+    },
+    "success_updated": {
+        "tr": "Güncellendi.",
+        "en": "Updated.",
+        "de": "Aktualisiert.",
+    },
+    "success_deleted": {
+        "tr": "Silindi.",
+        "en": "Deleted.",
+        "de": "Gelöscht.",
+    },
+    "col_id": {"tr": "ID", "en": "ID", "de": "ID"},
+    "col_name": {"tr": "Malzeme", "en": "Ingredient", "de": "Zutat"},
+    "col_qty": {"tr": "Miktar", "en": "Quantity", "de": "Menge"},
+    "col_unit": {"tr": "Birim", "en": "Unit", "de": "Einheit"},
+    "col_expiry": {"tr": "Son Kullanma Tarihi", "en": "Expiry Date", "de": "Ablaufdatum"},
+    "col_source": {"tr": "Kaynak", "en": "Source", "de": "Quelle"},
+    "not_specified": {"tr": "Belirtilmedi", "en": "Not specified", "de": "Nicht angegeben"},
+
+    # --- Tarif sekmesi ---
+    "recipes_header": {
+        "tr": "Tarif Önerileri",
+        "en": "Recipe Suggestions",
+        "de": "Rezeptvorschläge",
+    },
+    "add_ingredients_first": {
+        "tr": "Öneri için önce envantere malzeme ekleyin.",
+        "en": "Add ingredients to inventory first for suggestions.",
+        "de": "Fügen Sie zuerst Zutaten zum Inventar hinzu.",
+    },
+    "no_matches": {
+        "tr": "Eşleşen tarif bulunamadı.",
+        "en": "No matching recipes found.",
+        "de": "Keine passenden Rezepte gefunden.",
+    },
+    "priority_score": {
+        "tr": "Öncelik puanı",
+        "en": "Priority score",
+        "de": "Prioritätspunktzahl",
+    },
+    "matched_ingredients": {
+        "tr": "Eşleşen malzemeler",
+        "en": "Matched ingredients",
+        "de": "Übereinstimmende Zutaten",
+    },
+    "missing_ingredients": {
+        "tr": "Eksik malzemeler",
+        "en": "Missing ingredients",
+        "de": "Fehlende Zutaten",
+    },
+    "all_available": {
+        "tr": "Tüm malzemeler mevcut!",
+        "en": "All ingredients available!",
+        "de": "Alle Zutaten vorhanden!",
+    },
+    "none": {"tr": "Yok", "en": "None", "de": "Keine"},
+
+    # --- Analiz sekmesi ---
+    "analytics_header": {
+        "tr": "Tüketim ve İsraf Analizi",
+        "en": "Consumption and Waste Analytics",
+        "de": "Verbrauchs- und Abfallanalyse",
+    },
+    "no_events": {
+        "tr": "Henüz tüketim/israf kaydı yok. Envanter sekmesinden malzeme tüketin veya israf kaydedin.",
+        "en": "No consumption/waste records yet. Use or waste ingredients from the Inventory tab.",
+        "de": "Noch keine Verbrauchs-/Abfalldatensätze. Zutaten im Inventar-Tab verbrauchen oder verschwenden.",
+    },
+    "consumption_summary": {
+        "tr": "Tüketim Özeti",
+        "en": "Consumption Summary",
+        "de": "Verbrauchsübersicht",
+    },
+    "waste_summary": {
+        "tr": "İsraf Özeti",
+        "en": "Waste Summary",
+        "de": "Abfallübersicht",
+    },
+    "total_consumption_events": {
+        "tr": "Toplam tüketim olayı",
+        "en": "Total consumption events",
+        "de": "Gesamte Verbrauchsereignisse",
+    },
+    "total_waste_events": {
+        "tr": "Toplam israf olayı",
+        "en": "Total waste events",
+        "de": "Gesamte Abfallereignisse",
+    },
+    "by_ingredient": {
+        "tr": "Malzemeye göre",
+        "en": "By ingredient",
+        "de": "Nach Zutat",
+    },
+    "top_wasted_header": {
+        "tr": "En Çok İsraf Edilen Malzemeler",
+        "en": "Top Wasted Ingredients",
+        "de": "Meist verschwendete Zutaten",
+    },
+    "no_waste_record": {
+        "tr": "İsraf kaydı yok.",
+        "en": "No waste records.",
+        "de": "Keine Abfalldatensätze.",
+    },
+    "expiring_soon_header": {
+        "tr": "Yakında Sona Erecek Malzemeler",
+        "en": "Expiring Soon Ingredients",
+        "de": "Bald ablaufende Zutaten",
+    },
+    "no_expiring": {
+        "tr": "Önümüzdeki 3 gün içinde son kullanma tarihi dolacak malzeme yok.",
+        "en": "No ingredients expiring in the next 3 days.",
+        "de": "Keine Zutaten laufen in den nächsten 3 Tagen ab.",
+    },
+    "charts_header": {
+        "tr": "Grafikler",
+        "en": "Charts",
+        "de": "Diagramme",
+    },
+    "consumption_chart_caption": {
+        "tr": "Tüketim Grafiği",
+        "en": "Consumption Chart",
+        "de": "Verbrauchsdiagramm",
+    },
+    "waste_chart_caption": {
+        "tr": "İsraf Nedenleri",
+        "en": "Waste Reasons",
+        "de": "Abfallgründe",
+    },
+    "col_days_left": {"tr": "Kalan Gün", "en": "Days Left", "de": "Tage übrig"},
+    "col_total_wasted": {"tr": "Toplam İsraf", "en": "Total Wasted", "de": "Gesamt verschwendet"},
+
+    # --- Hatalar ---
+    "image_error": {
+        "tr": "Görüntü tanıma hatası",
+        "en": "Image recognition error",
+        "de": "Bilderkennungsfehler",
+    },
+
+    # --- V3: Fotoğraf onayı ---
+    "btn_detect": {"tr": "Tespit et", "en": "Detect", "de": "Erkennen"},
+    "confirm_item": {"tr": "Onayla", "en": "Confirm", "de": "Bestätigen"},
+    "confidence": {"tr": "Güven", "en": "Confidence", "de": "Konfidenz"},
+    "detected_count": {
+        "tr": "Fotoğraftaki adet",
+        "en": "Count in photo",
+        "de": "Anzahl im Foto",
+    },
+    "detected_count_hint": {
+        "tr": "Fotoğraftaki adet yalnızca 'adet' birimi için öneridir; diğer birimlerde miktarı kendiniz girin.",
+        "en": "The photo count is only a suggestion for 'piece'; enter the quantity yourself for other units.",
+        "de": "Die Fotoanzahl ist nur ein Vorschlag für 'Stück'; bei anderen Einheiten Menge selbst eingeben.",
+    },
+    "photo_already_saved": {
+        "tr": "Bu fotoğrafın malzemeleri zaten kaydedildi.",
+        "en": "Ingredients from this photo were already saved.",
+        "de": "Zutaten aus diesem Foto wurden bereits gespeichert.",
+    },
+    "detect_first": {
+        "tr": "Malzemeleri bulmak için 'Tespit et' düğmesine basın.",
+        "en": "Press 'Detect' to find ingredients.",
+        "de": "Drücken Sie 'Erkennen', um Zutaten zu finden.",
+    },
+    "image_module_unavailable": {
+        "tr": "Görüntü tanıma kullanılamıyor. Malzemeleri aşağıdan manuel ekleyebilirsiniz.",
+        "en": "Image recognition is unavailable. You can add ingredients manually below.",
+        "de": "Bilderkennung ist nicht verfügbar. Sie können Zutaten unten manuell hinzufügen.",
+    },
+    "error_item_row": {"tr": "Satır", "en": "Row", "de": "Zeile"},
+
+    # --- V3: Tüketim / israf ---
+    "use_header": {"tr": "Tüketim Kaydet", "en": "Record Use", "de": "Verbrauch erfassen"},
+    "waste_header": {"tr": "İsraf Kaydet", "en": "Record Waste", "de": "Abfall erfassen"},
+    "current_stock": {"tr": "Mevcut stok", "en": "Current stock", "de": "Aktueller Bestand"},
+    "field_use_amount": {"tr": "Tüketilen miktar", "en": "Amount used", "de": "Verbrauchte Menge"},
+    "field_waste_amount": {"tr": "İsraf edilen miktar", "en": "Amount wasted", "de": "Verschwendete Menge"},
+    "field_reason": {"tr": "Neden", "en": "Reason", "de": "Grund"},
+    "btn_use": {"tr": "Tüket", "en": "Use", "de": "Verbrauchen"},
+    "btn_waste": {"tr": "İsraf kaydet", "en": "Record waste", "de": "Abfall speichern"},
+    "success_used": {"tr": "Tüketim kaydedildi.", "en": "Use recorded.", "de": "Verbrauch gespeichert."},
+    "success_wasted": {"tr": "İsraf kaydedildi.", "en": "Waste recorded.", "de": "Abfall gespeichert."},
+    "event_used": {"tr": "Tüketim", "en": "Used", "de": "Verbraucht"},
+    "event_wasted": {"tr": "İsraf", "en": "Wasted", "de": "Verschwendet"},
+    "no_stock": {
+        "tr": "Bu malzemenin stoğu yok.",
+        "en": "This ingredient is out of stock.",
+        "de": "Diese Zutat ist nicht vorrätig.",
+    },
+
+    # --- V3: Tarih uyarıları / dönem ---
+    "expired_header": {
+        "tr": "Tarihi Geçmiş Malzemeler",
+        "en": "Expired Ingredients",
+        "de": "Abgelaufene Zutaten",
+    },
+    "no_expired": {
+        "tr": "Tarihi geçmiş malzeme yok.",
+        "en": "No expired ingredients.",
+        "de": "Keine abgelaufenen Zutaten.",
+    },
+    "col_days_expired": {"tr": "Geçen Gün", "en": "Days Expired", "de": "Tage abgelaufen"},
+    "period_header": {"tr": "Dönemsel Grafik", "en": "Period Chart", "de": "Zeitraumdiagramm"},
+    "period": {"tr": "Dönem", "en": "Period", "de": "Zeitraum"},
+    "period_day": {"tr": "Günlük", "en": "Daily", "de": "Täglich"},
+    "period_week": {"tr": "Haftalık", "en": "Weekly", "de": "Wöchentlich"},
+    "col_date": {"tr": "Tarih", "en": "Date", "de": "Datum"},
+    "col_type": {"tr": "Tür", "en": "Type", "de": "Typ"},
+    "unit_section": {"tr": "Birim", "en": "Unit", "de": "Einheit"},
+    "consumption_chart_title": {
+        "tr": "Malzemeye Göre Tüketim",
+        "en": "Consumption by Ingredient",
+        "de": "Verbrauch nach Zutat",
+    },
+
+    # --- V3: Tarif detayları ---
+    "match": {"tr": "Eşleşme", "en": "Match", "de": "Übereinstimmung"},
+    "preparation_time": {"tr": "Hazırlama süresi", "en": "Preparation time", "de": "Zubereitungszeit"},
+    "minutes_short": {"tr": "dk", "en": "min", "de": "Min."},
+    "instructions": {"tr": "Yapılışı", "en": "Instructions", "de": "Zubereitung"},
+    "recipes_load_error": {
+        "tr": "Tarifler yüklenemedi",
+        "en": "Recipes could not be loaded",
+        "de": "Rezepte konnten nicht geladen werden",
+    },
+    "recipe_details_missing": {
+        "tr": "Tarif ayrıntısı bulunamadı.",
+        "en": "Recipe details not found.",
+        "de": "Rezeptdetails nicht gefunden.",
+    },
+
+    # --- V3: Hata / başarı ---
+    "error_empty_name": {
+        "tr": "Malzeme adı boş olamaz.",
+        "en": "Ingredient name cannot be empty.",
+        "de": "Der Zutatname darf nicht leer sein.",
+    },
+    "error_invalid_quantity": {
+        "tr": "Miktar sıfırdan büyük olmalı.",
+        "en": "Quantity must be greater than zero.",
+        "de": "Die Menge muss größer als null sein.",
+    },
+    "error_exceeds_stock": {
+        "tr": "Miktar mevcut stoktan fazla olamaz.",
+        "en": "Amount cannot exceed current stock.",
+        "de": "Die Menge darf den Bestand nicht überschreiten.",
+    },
+    "error_not_found": {
+        "tr": "Malzeme bulunamadı.",
+        "en": "Ingredient not found.",
+        "de": "Zutat nicht gefunden.",
+    },
+    "error_save": {"tr": "Kaydedilemedi", "en": "Could not save", "de": "Speichern fehlgeschlagen"},
+    "error_events_load": {
+        "tr": "Tüketim/israf kayıtları okunamadı",
+        "en": "Could not load consumption/waste records",
+        "de": "Verbrauchs-/Abfalldaten konnten nicht geladen werden",
+    },
+    "error_inventory_load": {
+        "tr": "Envanter okunamadı",
+        "en": "Could not load inventory",
+        "de": "Inventar konnte nicht geladen werden",
+    },
+}
+
+
+# ---------------------------------------------------------------------------
+# 2) Malzeme isimleri (Ingredient names)
+# ---------------------------------------------------------------------------
+INGREDIENT_TR = {
+    "egg": "yumurta", "tomato": "domates", "pepper": "biber",
+    "onion": "soğan", "milk": "süt", "cheese": "peynir",
+    "flour": "un", "pasta": "makarna", "rice": "pirinç",
+    "butter": "tereyağı", "oil": "yağ", "salt": "tuz",
+    "sugar": "şeker", "garlic": "sarımsak", "potato": "patates",
+    "carrot": "havuç", "chicken": "tavuk", "beef": "sığır eti",
+    "fish": "balık", "bread": "ekmek", "yogurt": "yoğurt",
+    "cucumber": "salatalık", "lettuce": "marul", "apple": "elma",
+    "banana": "muz", "orange": "portakal", "lemon": "limon",
+    "strawberry": "çilek", "watermelon": "karpuz", "grape": "üzüm",
+    "zucchini": "kabak", "eggplant": "patlıcan", "spinach": "ıspanak",
+}
+
+INGREDIENT_EN = {  # İngilizce zaten ana dil, ama tutarlılık için
+    "egg": "egg", "tomato": "tomato", "pepper": "pepper",
+    "onion": "onion", "milk": "milk", "cheese": "cheese",
+    "flour": "flour", "pasta": "pasta", "rice": "rice",
+    "butter": "butter", "oil": "oil", "salt": "salt",
+    "sugar": "sugar", "garlic": "garlic", "potato": "potato",
+    "carrot": "carrot", "chicken": "chicken", "beef": "beef",
+    "fish": "fish", "bread": "bread", "yogurt": "yogurt",
+    "cucumber": "cucumber", "lettuce": "lettuce", "apple": "apple",
+    "banana": "banana", "orange": "orange", "lemon": "lemon",
+    "strawberry": "strawberry", "watermelon": "watermelon", "grape": "grape",
+    "zucchini": "zucchini", "eggplant": "eggplant", "spinach": "spinach",
+}
+
+INGREDIENT_DE = {
+    "egg": "Ei", "tomato": "Tomate", "pepper": "Paprika",
+    "onion": "Zwiebel", "milk": "Milch", "cheese": "Käse",
+    "flour": "Mehl", "pasta": "Nudeln", "rice": "Reis",
+    "butter": "Butter", "oil": "Öl", "salt": "Salz",
+    "sugar": "Zucker", "garlic": "Knoblauch", "potato": "Kartoffel",
+    "carrot": "Karotte", "chicken": "Hähnchen", "beef": "Rindfleisch",
+    "fish": "Fisch", "bread": "Brot", "yogurt": "Joghurt",
+    "cucumber": "Gurke", "lettuce": "Salat", "apple": "Apfel",
+    "banana": "Banane", "orange": "Orange", "lemon": "Zitrone",
+    "strawberry": "Erdbeere", "watermelon": "Wassermelone", "grape": "Traube",
+    "zucchini": "Zucchini", "eggplant": "Aubergine", "spinach": "Spinat",
+}
+
+INGREDIENT_DICTS = {
+    "tr": INGREDIENT_TR,
+    "en": INGREDIENT_EN,
+    "de": INGREDIENT_DE,
+}
+
+
+# ---------------------------------------------------------------------------
+# 3) Fonksiyonlar
+# ---------------------------------------------------------------------------
+
+def set_language(lang: str) -> None:
+    """Seçilen dili session_state'e kaydeder."""
+    if lang in ("tr", "en", "de"):
+        st.session_state["language"] = lang
+
+
+def get_language() -> str:
+    """Mevcut dili döndürür. Varsayılan: tr."""
+    return st.session_state.get("language", "tr")
+
+
+def t(key: str) -> str:
+    """
+    UI metnini mevcut dile göre döndürür.
+    Çeviri bulunamazsa İngilizce, o da yoksa anahtarın kendisi döner.
+    """
+    lang = get_language()
+    entry = UI_STRINGS.get(key)
+    if not entry:
+        return key
+    return entry.get(lang) or entry.get("en") or key
+
+
+def translate_ingredient(name: str) -> str:
+    """Malzeme adını mevcut dile çevirir."""
+    if not name:
+        return name
+    lang = get_language()
+    dictionary = INGREDIENT_DICTS.get(lang, INGREDIENT_EN)
+    return dictionary.get(name.lower().strip(), name)
+
+
+def translate_ingredients(names: list[str]) -> list[str]:
+    """Malzeme listesini toplu çevirir."""
+    return [translate_ingredient(n) for n in names]
+
+
+# ---------------------------------------------------------------------------
+# 4) Birim çevirileri (Unit labels)
+# Veri tabanına İngilizce kaydedilir, ekranda çevrilir.
+# ---------------------------------------------------------------------------
+UNIT_LABELS = {
+    "piece": {"tr": "adet", "en": "piece", "de": "Stück"},
+    "g":     {"tr": "gram", "en": "gram", "de": "Gramm"},
+    "kg":    {"tr": "kilogram", "en": "kilogram", "de": "Kilogramm"},
+    "ml":    {"tr": "mililitre", "en": "milliliter", "de": "Milliliter"},
+    "l":     {"tr": "litre", "en": "liter", "de": "Liter"},
+}
+
+# Birim değerleri listesi (İngilizce, sabit)
+UNIT_VALUES = ["piece", "g", "kg", "ml", "l"]
+
+
+def translate_unit(unit: str) -> str:
+    """Birim değerini mevcut dile göre çevirir."""
+    if not unit:
+        return unit
+    lang = get_language()
+    entry = UNIT_LABELS.get(unit.lower().strip())
+    if not entry:
+        return unit
+    return entry.get(lang) or entry.get("en") or unit
+
+
+def translate_units(units: list[str]) -> list[str]:
+    """Birim listesini toplu çevirir."""
+    return [translate_unit(u) for u in units]
+
+# ---------------------------------------------------------------------------
+# 5) İsraf nedeni ve olay türü çevirileri
+# Kodlar Kişi 2'nin sözleşmesiyle aynıdır; DB'ye kod yazılır, ekranda çevrilir.
+# ---------------------------------------------------------------------------
+REASON_VALUES = ["expired", "spoiled", "over_purchase", "leftover", "other"]
+
+REASON_LABELS = {
+    "expired":       {"tr": "Tarihi geçti", "en": "Expired", "de": "Abgelaufen"},
+    "spoiled":       {"tr": "Bozuldu", "en": "Spoiled", "de": "Verdorben"},
+    "over_purchase": {"tr": "Fazla alındı", "en": "Over-purchased", "de": "Zu viel gekauft"},
+    "leftover":      {"tr": "Artık", "en": "Leftover", "de": "Reste"},
+    "other":         {"tr": "Diğer", "en": "Other", "de": "Sonstiges"},
+    "unspecified":   {"tr": "Belirtilmedi", "en": "Unspecified", "de": "Nicht angegeben"},
+}
+
+
+def translate_reason(reason: str) -> str:
+    """İsraf nedeni kodunu mevcut dile çevirir; bilinmeyen kod aynen döner."""
+    entry = REASON_LABELS.get(reason or "")
+    if not entry:
+        return reason
+    return entry.get(get_language()) or entry.get("en") or reason
+
+
+def translate_event_type(event_type: str) -> str:
+    """'used'/'wasted' kodunu ekranda gösterilecek metne çevirir."""
+    if event_type in ("used", "wasted"):
+        return t(f"event_{event_type}")
+    return event_type
+
+
+__all__ = [
+    "t", "set_language", "get_language",
+    "translate_ingredient", "translate_ingredients",
+    "translate_unit", "translate_units", "UNIT_VALUES",
+    "translate_reason", "translate_event_type", "REASON_VALUES",
+]

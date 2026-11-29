@@ -1,1 +1,8 @@
 # Envanter modülü yalnızca standart kütüphaneyi kullanır (sqlite3, dataclasses, unittest).
+
+# Arayüz ve analitik (Kişi 4)
+streamlit
+pillow
+matplotlib
+pytest
+watchdog
