@@ -241,8 +241,8 @@ def test_name_hint_and_placeholder_in_selected_language(lang, example):
 def test_photo_rows_show_names_in_selected_language_and_save_keys(uploaded):
     at = detect(run_app("tr"))
     k0, k1 = photo_key(b"photo-1", 0), photo_key(b"photo-1", 1)
-    assert at.text_input(key=f"{k0}_name").value == "domates"
-    assert at.text_input(key=f"{k1}_name").value == "süt"
+    assert at.text_input(key=f"{k0}_name_tr").value == "domates"
+    assert at.text_input(key=f"{k1}_name_tr").value == "süt"
     at.number_input(key=f"{k1}_qty_piece").set_value(1.0)
     at.run()
     button(at, "save_confirmed").click()
@@ -253,7 +253,7 @@ def test_photo_rows_show_names_in_selected_language_and_save_keys(uploaded):
 def test_edit_form_shows_translated_name_and_keeps_key():
     item_id = fake_inv.add_ingredient("tomato", 3, "piece")
     at = run_app("tr", page="inventory")
-    assert at.text_input(key=f"edit_name_{item_id}").value == "domates"
+    assert at.text_input(key=f"edit_name_{item_id}_tr").value == "domates"
     at.number_input(key=f"edit_qty_{item_id}").set_value(5.0)
     next(b for b in at.button if f"edit_form_{item_id}" in b.id).click()
     at.run()
@@ -263,7 +263,7 @@ def test_edit_form_shows_translated_name_and_keeps_key():
 def test_edit_form_renames_with_name_in_selected_language():
     item_id = fake_inv.add_ingredient("tomato", 3, "piece")
     at = run_app("de", page="inventory")
-    at.text_input(key=f"edit_name_{item_id}").input("Kartoffel")
+    at.text_input(key=f"edit_name_{item_id}_de").input("Kartoffel")
     next(b for b in at.button if f"edit_form_{item_id}" in b.id).click()
     at.run()
     assert [i["name"] for i in fake_inv.get_ingredients()] == ["potato"]
@@ -315,7 +315,7 @@ def test_record_waste_with_reason():
     item_id = fake_inv.add_ingredient("milk", 2, "l")
     at = run_app(page="inventory")
     at.number_input(key=f"waste_amount_{item_id}").set_value(0.5)
-    at.selectbox(key=f"waste_reason_{item_id}").set_value("Expired")
+    at.selectbox(key=f"waste_reason_{item_id}_en").set_value("Expired")
     button(at, f"waste_btn_{item_id}").click()
     at.run()
 
@@ -603,6 +603,32 @@ def test_analytics_cooking_section_empty_then_charts(cook_setup):
     assert len(charts) >= 2
 
 
+# --- Dil değişince seçim kutuları ve ad alanları yeni dilde, seçim korunur ---
+def test_inventory_widgets_follow_language_and_keep_selection():
+    fake_inv.add_ingredient("butter", 1, "kg")
+    item_id = fake_inv.add_ingredient("tomato", 2, "piece")
+    at = run_app("tr", page="inventory")
+    box = next(s for s in at.selectbox if s.key == "selected_ingredient_tr")
+    box.set_value(item_id).run()
+    next(s for s in at.selectbox if s.key == f"waste_reason_{item_id}_tr").set_value("Bozuldu").run()
+    assert at.text_input(key=f"edit_name_{item_id}_tr").value == "domates"
+    at.sidebar.radio[0].set_value("en").run()
+    box = next(s for s in at.selectbox if s.key == "selected_ingredient_en")
+    assert box.value == item_id and "tomato" in box.options[box.index]   # seçim korundu, etiket İngilizce
+    assert at.text_input(key=f"edit_name_{item_id}_en").value == "tomato"
+    assert next(s for s in at.selectbox if s.key == f"waste_reason_{item_id}_en").value == "spoiled"
+    assert not at.exception
+
+
+def test_manual_unit_label_follows_language():
+    # Elle ekleme bir st.form: gönderilmemiş seçim sunucuya gitmez; etiket yeni dilde görünür.
+    at = run_app("tr", page="photo")
+    assert next(s for s in at.selectbox if s.key == "manual_unit_tr").options[0] == "adet"
+    at.sidebar.radio[0].set_value("de").run()
+    box = next(s for s in at.selectbox if s.key == "manual_unit_de")
+    assert box.options[box.index] == "Stück" and not at.exception
+
+
 # --- Dönemsel grafik: malzeme seçimi ---
 def test_period_section_counts_events_by_default_and_quantity_for_one_ingredient():
     egg = fake_inv.add_ingredient("egg", 10, "piece")
@@ -735,7 +761,7 @@ def test_photo_confirmation_saves_only_confirmed_rows(uploaded):
     at.number_input(key=f"{k0}_qty_piece").set_value(2.0)
     at.run()
     # Süt: birimi l yapınca miktar önerisi 0 olur; kullanıcı 1.5 girer
-    at.selectbox(key=f"{k1}_unit").set_value("liter")
+    at.selectbox(key=f"{k1}_unit_en").set_value("liter")
     at.run()
     assert at.number_input(key=f"{k1}_qty_l").value == 0.0
     assert len(fake_cv.CALLS) == 1  # widget değişimi inference tekrarlamaz
