@@ -318,7 +318,7 @@ def test_new_photo_clears_previous_detections(uploaded):
 
 
 def test_missing_model_shows_error_and_manual_still_available(uploaded):
-    fake_cv.RAISE = FileNotFoundError("models/fridgemind_best.pt")
+    fake_cv.RAISE = FileNotFoundError("weights/fridgemind_best.pt")
     at = detect(run_app())
     assert "fridgemind_best.pt" in texts(at.error)
     assert fake_inv.get_ingredients() == []

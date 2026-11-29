@@ -248,7 +248,7 @@ Testler Streamlit **1.66** sürümüne göre düzenlendi. Uyum yalnız `tests/te
 ## 6. Açık kalanlar ve riskler
 
 - `feature/ui-analytics` branch'inde gerçek `fridgemind/inventory.py`, `recipe_engine.py`, `models.py` ve `image_recognition.py` yok; bu branch tek başına `streamlit run app.py` ile açılmaz. Uygulama `main` üzerinden çalıştırılmalı; yalnız arayüz geliştirmesi için `tests/fakes/dev_app.py` kullanılabilir.
-- UI testleri bu branch'te sahte modüllerle, `main`'de gerçek modüllerle de geçiyor (§8.5). Elle yapılacak uçtan uca doğrulama (T01–T16) kaldı.
+- UI testleri bu branch'te sahte modüllerle, `main`'de gerçek modüllerle de geçiyor (§8.6). Elle yapılacak uçtan uca doğrulama (T01–T16) kaldı.
 - ~~Gerçek `ValidationError`'ın `fridgemind.models` içinde olduğu varsayıldı.~~ Deneme birleştirmesinde doğrulandı: `ValidationError` 2. kişinin `fridgemind/models.py` dosyasında.
 - `tests/fakes/recipes.json` 5 tarif içeriyor. Gerçek 28 tarifin 3. kişinin `data/recipes.json` dosyasından yüklendiği deneme birleştirmesinde doğrulandı.
 - ~~Görüntü tanıma (`ultralytics`/`torch`) gerçek modülle henüz test edilmedi.~~ Paketler kuruldu; gerçek model test fotoğrafında doğru sonuç verdi ve görüntü tanıma testleri geçti (§8.3). Arayüzden fotoğraf yükleyerek uçtan uca deneme henüz yapılmadı.
@@ -307,7 +307,7 @@ Bu, uygulamanın kendi hatası değil. Gerçek Streamlit'te `format_func` her za
 
 Birleşmiş kodda ayrıca `app.py` Streamlit AppTest ile gerçek modüllerle çalıştırıldı:
 - Çalışma sırasında hiçbir istisna oluşmadı; dört sekme de (Fotoğraf, Envanter, Tarif Önerileri, Analiz) açıldı.
-- `fridgemind.models` doğru dosyadan (`models.py`) yüklendi. 1. kişinin model ağırlıklarını tuttuğu `fridgemind/models/` klasörüyle isim çakışmasının sorun çıkarmadığı görüldü.
+- `fridgemind.models` doğru dosyadan (`models.py`) yüklendi. 1. kişinin model ağırlıklarını tuttuğu `fridgemind/models/` klasörüyle isim çakışmasının sorun çıkarmadığı görüldü. (Klasör sonradan `fridgemind/weights/` olarak yeniden adlandırıldı, §8.5.)
 - 3. kişinin 28 tarifi yüklendi.
 - `ultralytics` kurulu olmadığı için fotoğraf sekmesi beklendiği gibi yalnız o sekmede hata mesajı gösterdi; manuel ekleme çalışmaya devam etti (§4.3).
 
@@ -317,7 +317,7 @@ Bu önerilerin durumu §8'de işlendi.
 
 - ✅ Branch'ler §7.1'deki sırayla birleştirilmeli; iki "add/add" çakışması iki tarafın satırları korunarak çözülmeli. → Yapıldı (§8.1).
 - ✅ Streamlit sürümü sabitlenmeli (`streamlit>=1.66,<2`). → Yapıldı (§8.4). ⏳ Paket listelerinin tek `requirements.txt` içinde toplanması ekip kararına bırakıldı.
-- ⏳ `fridgemind/models/` (1. kişinin model ağırlıkları) ile `fridgemind/models.py` (2. kişinin veri modelleri) aynı adı taşıyor. Şu an Python `models.py`'yi seçtiği için sorun yok. Yine de karışıklığı önlemek için klasörün adının değiştirilmesi önerilir (ör. `fridgemind/weights/`).
+- ✅ `fridgemind/models/` (1. kişinin model ağırlıkları) ile `fridgemind/models.py` (2. kişinin veri modelleri) aynı adı taşıyordu; klasörün adı değiştirilmeli. → Yapıldı, klasör `fridgemind/weights/` oldu (§8.5).
 - ✅ `test_image_recognition.py` `ultralytics` ve `torch` kurulu ortamda çalıştırılmalı. → Yapıldı (§8.3). ⏳ Arayüzden fotoğraf yükleyerek uçtan uca deneme kaldı.
 - ⏳ Elle yapılacak uçtan uca doğrulama (T01–T16) `streamlit run app.py` ile yapılmalı.
 
@@ -357,7 +357,7 @@ Birleştirmeden sonraki her düzeltme, ilgili dosyanın sahibinin branch'inde te
 - `main`'e birleştirme: `eb4383cc`
 
 **Doğrulama:**
-- Gerçek model (`fridgemind/models/fridgemind_best.pt`) veri setinin test fotoğraflarından birinde 2 yumurta ve 1 süt tespit etti.
+- Gerçek model (o sırada `fridgemind/models/fridgemind_best.pt`, bugün `fridgemind/weights/fridgemind_best.pt`) veri setinin test fotoğraflarından birinde 2 yumurta ve 1 süt tespit etti.
 - Görüntü tanıma testleri dahil 191/191 test geçti.
 - Uygulama yeniden başlatıldığında fotoğraf sekmesindeki uyarı kalktı.
 
@@ -373,7 +373,26 @@ Birleştirmeden sonraki her düzeltme, ilgili dosyanın sahibinin branch'inde te
 - 4. kişinin branch'inde commit: `8f7b482f`
 - `main`'e birleştirme: `55d98454`. Burada `main`'deki birleştirme başlıkları ile yeni satır arasında küçük bir içerik çakışması çıktı; başlıklar korunup yeni satır yazılarak çözüldü.
 
-### 8.5 Son durum
+### 8.5 Model klasörünün yeniden adlandırılması
+
+**Sorun:** 1. kişinin model ağırlıklarını tutan `fridgemind/models/` klasörü, 2. kişinin veri modellerini içeren `fridgemind/models.py` modülüyle aynı adı taşıyordu. Python aynı adda bir modül ve `__init__.py` içermeyen bir klasör bulduğunda modülü seçtiği için uygulama çalışıyordu. Ancak bu davranış dosya düzenine bağlıydı: klasöre ileride bir `__init__.py` eklenirse `from fridgemind.models import ValidationError` ve `normalize_name` importları kırılırdı. Ayrıca dosyaları okuyan biri için de karışıklık yaratıyordu.
+
+**Düzeltme:** Klasör `fridgemind/weights/` olarak yeniden adlandırıldı.
+- `fridgemind/models/fridgemind_best.pt` → `fridgemind/weights/fridgemind_best.pt` (git tarafından taşıma olarak kaydedildi; dosya içeriği değişmedi).
+- `fridgemind/image_recognition.py` içindeki model yolu `"models"` yerine `"weights"` oldu.
+- `README_CV.md` içindeki model konumu güncellendi.
+- 4. kişinin `tests/test_app.py` dosyasında, model dosyası bulunamadığında gösterilen hata mesajını taklit eden testteki yol da yeni klasöre göre düzeltildi.
+- 1. kişinin branch'inde commit: `6ad32fa0`
+- `main`'e birleştirme: `2b632412`
+
+**Doğrulama:**
+- 1. kişinin branch'inde 33/33 test geçti. (Bu branch tek başına 2. kişinin `models.py` dosyasına ihtiyaç duyuyor; `README_CV.md`'de anlatıldığı gibi dosya yalnız test için geçici olarak getirildi ve commit'e eklenmedi.)
+- `main`'de 191/191 test geçti.
+- `fridgemind.models` importunun `fridgemind/models.py` dosyasından yüklendiği doğrulandı.
+- Model yeni klasörden yüklendi ve test fotoğrafında önceki sonucu (2 yumurta, 1 süt) verdi.
+- Uygulama, model yolu hafızada eski hâliyle kalmasın diye yeniden başlatıldı ve hatasız açıldı.
+
+### 8.6 Son durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -387,5 +406,4 @@ Birleştirmeden sonraki her düzeltme, ilgili dosyanın sahibinin branch'inde te
 - Arayüzden gerçek fotoğraf yükleyerek tespit → onay → kayıt akışının uçtan uca denenmesi.
 - Elle yapılacak T01–T16 kontrolleri.
 - Paket listelerinin tek `requirements.txt` dosyasında toplanması (ekip kararı).
-- `fridgemind/models/` klasörünün yeniden adlandırılması (1. kişiye öneri).
-- Ekip üyelerinin `git pull` yapması; 1. kişinin, branch'ine eklenen Pillow commit'i nedeniyle çalışmaya devam etmeden önce `git pull` yapması gerekiyor.
+- Ekip üyelerinin `git pull` yapması; 1. kişinin, branch'ine eklenen iki commit (Pillow sürümü ve `weights/` klasörü) nedeniyle çalışmaya devam etmeden önce `git pull` yapması gerekiyor.
