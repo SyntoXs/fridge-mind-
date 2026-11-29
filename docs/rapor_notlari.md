@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 240/240 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme ve tarif adları seçilen dilde gösteriliyor (bkz. §18).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 245/245 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19).
 
 ---
 
@@ -945,7 +945,7 @@ Veritabanında malzeme adları İngilizce anahtar olarak kalıyor (görüntü ta
 | Sözlük | Mercimek (`lentil`), mantar (`mushroom`), brokoli (`broccoli`) üç dilde eklendi. |
 | `translate_recipe()` ve `RECIPE_NAMES` | 28 tarifin Türkçe ve Almanca adları (ör. Eggs with Tomato → Domatesli yumurta / Eier mit Tomaten; Lentil Soup → Mercimek çorbası / Linsensuppe). Anahtar tarifin İngilizce adı; çevirisi olmayan yeni bir tarif İngilizce gösterilir. Tarif önerilerindeki başlıklar bu fonksiyonla gösteriliyor. |
 
-Tarif adımları (`instructions`) `recipes.json`'da İngilizce yazılı olduğu için İngilizce gösterilmeye devam ediyor.
+Tarif adımları (`instructions`) `recipes.json`'da İngilizce yazılı olduğu için İngilizce gösterilmeye devam ediyordu; sonradan onlar da çevrildi (§19).
 
 ### 18.3 Doğrulama
 
@@ -960,13 +960,49 @@ Tarif adımları (`instructions`) `recipes.json`'da İngilizce yazılı olduğu 
 - `main`'deki testlerin hepsi geçti: **240/240**.
 - Gerçek modüllerle, ayrı bir geçici veritabanında denendi: Türkçe "Domates" ve "Yumurta" `tomato` ve `egg` olarak kaydedildi; tarif önerileri Türkçede "Domatesli yumurta, Menemen, Omlet…", Almancada "Eier mit Tomaten, Menemen, Omelett…" olarak göründü.
 
-### 18.4 Güncel durum
+### 18.4 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
 | Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
 | `main`'deki tüm testler (görüntü tanıma dahil) | **240/240 geçti** |
 | Malzeme ve tarif adları | Türkçe, İngilizce ve Almanca gösteriliyor; veritabanında İngilizce anahtar |
+
+---
+
+## 19. Tarif adımlarının çevrilmesi ve sunum sayfasının güncellenmesi (29 Kasım 2026)
+
+### 19.1 Tarif adımları
+
+Tarif açıldığında görünen adımlar (`recipes.json`'daki `instructions`) seçilen dilde gösteriliyor. `recipes.json` (3. kişi) değiştirilmedi; çeviriler 4. kişinin `translations.py` dosyasında.
+
+- **`RECIPE_STEPS`:** 28 tarifin 56 adımının Türkçe ve Almanca karşılıkları; anahtar tarifin İngilizce adı, adımlar `recipes.json`'daki sırayla.
+  - Örnek, Eggs with Tomato: "1. Domatesi tavada pişirin, 2. Yumurtaları kırıp pişirin" / "1. Die Tomate in der Pfanne garen, 2. Die Eier aufschlagen und stocken lassen".
+- **`translate_steps(recipe_name, steps)`:** çeviri yoksa ya da çevirideki adım sayısı `recipes.json`'daki adım sayısıyla tutmazsa adımlar İngilizce gösterilir. Tarif sonradan değiştirilirse eskimiş bir çeviri yanlış tarif anlatmaz.
+- **`app.py`:** tarif adımları `translate_steps` ile gösteriliyor.
+
+Commit: `26cbc0f2` (birleştirme: `b665e936`).
+
+**Doğrulama:**
+- `tests/test_app.py`'ye 5 test eklendi: gerçek `recipes.json`'daki her tarif için Türkçe ve Almanca adım sayısının tutması, adımların üç dilde gösterilmesi, adım sayısı tutmayan ve çevirisi olmayan tarifte İngilizceye dönülmesi.
+- `main`'deki testlerin hepsi geçti: **245/245** (1. kişi 37, 2. kişi 47, 3. kişi 76, 4. kişi 85).
+- Gerçek tariflerle, ayrı bir geçici veritabanında üç dilde denendi; ilk öneri Türkçede "Domatesli yumurta" ve "1. Domatesi tavada pişirin…", Almancada "Eier mit Tomaten" ve "1. Die Tomate in der Pfanne garen…" olarak göründü.
+
+### 19.2 Sunum sayfasının güncellenmesi
+
+§17'deki sunum sayfası güncellendi:
+- Test sayıları: toplam 218 → 245; 4. kişinin testleri 58 → 85 (4. kişi bölümü, "Ekip olarak" bölümü ve özet tablo).
+- 4. kişi bölümüne çok dilli içerik eklendi: malzeme adları, 28 tarifin adı ve 56 tarif adımı seçilen dilde; kullanıcı malzeme adını kendi dilinde yazıyor, veritabanına İngilizce anahtar gidiyor.
+- "Hocaya vurgulanacaklar" bölümüne "Çok dilli veri, tek anahtar" maddesi eklendi.
+
+### 19.3 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **245/245 geçti** |
+| Çok dilli içerik | Arayüz metinleri, malzeme adları, tarif adları ve tarif adımları Türkçe, İngilizce ve Almanca |
+| Sunum sayfası | Güncel sayılarla güncellendi |
 
 **Kalan işler:**
 - Sunum sayfasının ve güncelleme sayfasının, paylaşılmadıysa, Paylaş menüsünden ekiple paylaşılması (§16, §17).
