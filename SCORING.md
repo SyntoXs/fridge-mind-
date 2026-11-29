@@ -35,5 +35,7 @@ Recipes that share no ingredient with the usable stock are not recommended.
 ## Recipe data checks (`load_recipes`)
 The file must be a list of recipes with unique integer ids, a non-empty name,
 non-empty lists of strings for ingredients and instructions, and a positive
-integer `preparation_minutes`. Ingredient names are normalized and duplicates
+integer `preparation_minutes`. The optional `step_minutes` list gives the
+minutes of each instruction (one positive integer per step); in `recipes.json`
+every recipe has it and `preparation_minutes` is its sum. Ingredient names are normalized and duplicates
 are rejected. Any problem raises `ValueError` with the recipe number.

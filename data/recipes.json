@@ -8,10 +8,18 @@
       "pepper"
     ],
     "instructions": [
-      "Chop the peppers and tomatoes",
-      "Cook in a pan, then add the eggs"
+      "Chop the peppers and tomatoes into small pieces",
+      "Saute the peppers in a little oil over medium heat until soft",
+      "Add the tomatoes and cook until their juice reduces",
+      "Break in the eggs, stir gently and cook until just set"
     ],
-    "preparation_minutes": 15
+    "step_minutes": [
+      5,
+      4,
+      5,
+      3
+    ],
+    "preparation_minutes": 17
   },
   {
     "id": 2,
@@ -21,10 +29,18 @@
       "milk"
     ],
     "instructions": [
-      "Whisk the eggs and milk",
-      "Cook both sides in a pan"
+      "Whisk the eggs and milk with a pinch of salt",
+      "Heat a little oil in a pan over medium heat",
+      "Pour in the mixture and cook until the bottom sets",
+      "Fold the omelette and cook for another minute or two"
     ],
-    "preparation_minutes": 10
+    "step_minutes": [
+      2,
+      1,
+      3,
+      2
+    ],
+    "preparation_minutes": 8
   },
   {
     "id": 3,
@@ -34,10 +50,18 @@
       "cheese"
     ],
     "instructions": [
-      "Whisk the eggs",
-      "Add the cheese and cook in a pan"
+      "Whisk the eggs with a pinch of salt and grate the cheese",
+      "Pour the eggs into a hot oiled pan over medium heat",
+      "Sprinkle the cheese over one half and fold the omelette",
+      "Cook until the cheese melts"
     ],
-    "preparation_minutes": 10
+    "step_minutes": [
+      2,
+      3,
+      2,
+      2
+    ],
+    "preparation_minutes": 9
   },
   {
     "id": 4,
@@ -48,8 +72,16 @@
       "onion"
     ],
     "instructions": [
-      "Boil the pasta",
-      "Make a sauce with onion and tomato, then mix"
+      "Boil the pasta in salted water until al dente and drain",
+      "Saute the chopped onion in oil until soft",
+      "Add the chopped tomatoes and simmer into a sauce",
+      "Mix the pasta with the sauce and serve"
+    ],
+    "step_minutes": [
+      10,
+      5,
+      8,
+      2
     ],
     "preparation_minutes": 25
   },
@@ -62,8 +94,16 @@
       "milk"
     ],
     "instructions": [
-      "Boil the pasta",
-      "Make a sauce with milk and cheese, then combine"
+      "Boil the pasta in salted water until al dente and drain",
+      "Warm the milk in a pan over low heat",
+      "Stir in the grated cheese until the sauce is smooth",
+      "Combine the pasta with the sauce and serve hot"
+    ],
+    "step_minutes": [
+      10,
+      5,
+      3,
+      2
     ],
     "preparation_minutes": 20
   },
@@ -75,10 +115,18 @@
       "onion"
     ],
     "instructions": [
-      "Chop the potatoes",
-      "Roast with onion in the oven or a pan"
+      "Preheat the oven to 200 \u00b0C",
+      "Cut the potatoes into wedges and the onion into slices",
+      "Toss with oil and salt on a baking tray",
+      "Roast until golden, turning once halfway"
     ],
-    "preparation_minutes": 35
+    "step_minutes": [
+      5,
+      5,
+      2,
+      35
+    ],
+    "preparation_minutes": 47
   },
   {
     "id": 7,
@@ -89,8 +137,16 @@
       "onion"
     ],
     "instructions": [
-      "Fry the potatoes",
-      "Add onion and eggs, then cook"
+      "Peel the potatoes and slice them thinly; chop the onion",
+      "Fry the potatoes and onion in oil over medium heat until soft",
+      "Whisk the eggs with salt and pour over the potatoes",
+      "Cook on low heat until set, then turn and cook the other side"
+    ],
+    "step_minutes": [
+      5,
+      12,
+      2,
+      6
     ],
     "preparation_minutes": 25
   },
@@ -102,10 +158,18 @@
       "butter"
     ],
     "instructions": [
-      "Rinse the rice",
-      "Saute in butter, add water and cook"
+      "Rinse the rice under cold water until the water runs clear",
+      "Saute the rice in melted butter for a few minutes",
+      "Add hot water and salt, cover and cook on low heat",
+      "Turn off the heat and let it rest covered"
     ],
-    "preparation_minutes": 25
+    "step_minutes": [
+      5,
+      3,
+      15,
+      10
+    ],
+    "preparation_minutes": 33
   },
   {
     "id": 9,
@@ -116,10 +180,18 @@
       "butter"
     ],
     "instructions": [
-      "Boil the chicken",
-      "Combine with buttered rice"
+      "Boil the chicken in salted water until cooked through",
+      "Shred the chicken and keep the broth",
+      "Saute the rice in butter, add the broth and cook on low heat",
+      "Stir in the chicken and let it rest covered"
     ],
-    "preparation_minutes": 40
+    "step_minutes": [
+      25,
+      5,
+      15,
+      5
+    ],
+    "preparation_minutes": 50
   },
   {
     "id": 10,
@@ -130,10 +202,18 @@
       "onion"
     ],
     "instructions": [
-      "Brown the chicken",
-      "Add the vegetables and cook"
+      "Cut the chicken into cubes and slice the peppers and onion",
+      "Brown the chicken in oil over high heat",
+      "Add the onion and peppers and cook until soft",
+      "Season with salt and cook a few more minutes"
     ],
-    "preparation_minutes": 30
+    "step_minutes": [
+      5,
+      8,
+      7,
+      5
+    ],
+    "preparation_minutes": 25
   },
   {
     "id": 11,
@@ -145,8 +225,16 @@
       "butter"
     ],
     "instructions": [
-      "Saute onion and flour in butter",
-      "Add tomato and water, simmer, then blend"
+      "Melt the butter and saute the chopped onion",
+      "Stir in the flour and cook for a minute",
+      "Add the chopped tomatoes and water and simmer",
+      "Blend until smooth and season with salt"
+    ],
+    "step_minutes": [
+      5,
+      2,
+      20,
+      3
     ],
     "preparation_minutes": 30
   },
@@ -159,10 +247,18 @@
       "cheese"
     ],
     "instructions": [
-      "Saute the mushrooms",
-      "Add eggs and cheese, then cook"
+      "Slice the mushrooms and whisk the eggs with salt",
+      "Saute the mushrooms in oil until golden",
+      "Pour the eggs over the mushrooms and add the cheese",
+      "Cook on low heat until set and fold"
     ],
-    "preparation_minutes": 15
+    "step_minutes": [
+      3,
+      5,
+      3,
+      3
+    ],
+    "preparation_minutes": 14
   },
   {
     "id": 13,
@@ -174,8 +270,16 @@
       "garlic"
     ],
     "instructions": [
-      "Boil the pasta",
-      "Saute vegetables and garlic, then mix"
+      "Boil the pasta in salted water until al dente and drain",
+      "Chop the peppers, tomatoes and garlic",
+      "Saute the vegetables and garlic in oil until soft",
+      "Toss the pasta with the vegetables and serve"
+    ],
+    "step_minutes": [
+      10,
+      5,
+      8,
+      2
     ],
     "preparation_minutes": 25
   },
@@ -188,8 +292,16 @@
       "butter"
     ],
     "instructions": [
-      "Boil the pasta",
-      "Saute garlic in butter and toss with the pasta"
+      "Boil the pasta in salted water until al dente and drain",
+      "Finely chop the garlic",
+      "Gently cook the garlic in butter over low heat without browning",
+      "Toss the pasta in the garlic butter and serve"
+    ],
+    "step_minutes": [
+      10,
+      2,
+      2,
+      1
     ],
     "preparation_minutes": 15
   },
@@ -202,10 +314,16 @@
       "milk"
     ],
     "instructions": [
-      "Whisk the ingredients into a batter",
-      "Cook thin layers in a pan"
+      "Whisk the flour, eggs and milk into a smooth thin batter",
+      "Let the batter rest",
+      "Pour a thin layer into a hot oiled pan and cook about a minute per side"
     ],
-    "preparation_minutes": 20
+    "step_minutes": [
+      5,
+      10,
+      15
+    ],
+    "preparation_minutes": 30
   },
   {
     "id": 16,
@@ -217,8 +335,14 @@
       "butter"
     ],
     "instructions": [
-      "Prepare the batter",
-      "Cook small portions in a pan"
+      "Mix the flour, eggs, milk and melted butter into a thick batter",
+      "Let the batter rest",
+      "Cook small portions in a pan over medium heat, 2 minutes per side"
+    ],
+    "step_minutes": [
+      5,
+      5,
+      15
     ],
     "preparation_minutes": 25
   },
@@ -231,10 +355,16 @@
       "butter"
     ],
     "instructions": [
-      "Put cheese on the bread",
-      "Toast in a buttered pan"
+      "Place the cheese between two slices of bread",
+      "Spread butter on the outside of the bread",
+      "Toast in a pan over medium heat, 3 minutes per side, until the cheese melts"
     ],
-    "preparation_minutes": 10
+    "step_minutes": [
+      2,
+      1,
+      6
+    ],
+    "preparation_minutes": 9
   },
   {
     "id": 18,
@@ -245,10 +375,16 @@
       "milk"
     ],
     "instructions": [
-      "Dip the bread in the egg and milk mixture",
-      "Fry in a pan"
+      "Whisk the eggs and milk in a shallow dish",
+      "Dip each slice of bread into the mixture on both sides",
+      "Fry in oil over medium heat until golden, about 2 minutes per side"
     ],
-    "preparation_minutes": 15
+    "step_minutes": [
+      2,
+      2,
+      8
+    ],
+    "preparation_minutes": 12
   },
   {
     "id": 19,
@@ -259,10 +395,18 @@
       "butter"
     ],
     "instructions": [
-      "Boil the potatoes",
-      "Mash with milk and butter"
+      "Peel the potatoes and cut them into pieces",
+      "Boil in salted water until soft and drain",
+      "Warm the milk with the butter",
+      "Mash the potatoes with the milk and butter until smooth"
     ],
-    "preparation_minutes": 30
+    "step_minutes": [
+      5,
+      20,
+      3,
+      3
+    ],
+    "preparation_minutes": 31
   },
   {
     "id": 20,
@@ -272,10 +416,18 @@
       "garlic"
     ],
     "instructions": [
-      "Slice the potatoes",
-      "Roast with garlic in the oven"
+      "Preheat the oven to 200 \u00b0C",
+      "Slice the potatoes and crush the garlic",
+      "Toss the potatoes with oil, garlic and salt",
+      "Roast until crisp and golden, turning once"
     ],
-    "preparation_minutes": 40
+    "step_minutes": [
+      5,
+      5,
+      2,
+      35
+    ],
+    "preparation_minutes": 47
   },
   {
     "id": 21,
@@ -286,8 +438,16 @@
       "onion"
     ],
     "instructions": [
-      "Saute onion and carrot",
-      "Add rice and water, then cook"
+      "Rinse the rice; grate the carrot and chop the onion",
+      "Saute the onion and carrot in oil until soft",
+      "Add the rice, hot water and salt, cover and cook on low heat",
+      "Let it rest covered before serving"
+    ],
+    "step_minutes": [
+      5,
+      5,
+      15,
+      5
     ],
     "preparation_minutes": 30
   },
@@ -300,10 +460,18 @@
       "onion"
     ],
     "instructions": [
-      "Chop the vegetables",
-      "Boil in water, then mash"
+      "Peel and chop the carrots, potatoes and onion",
+      "Saute the onion in a little oil",
+      "Add the vegetables and water and simmer until soft",
+      "Mash or blend and season with salt"
     ],
-    "preparation_minutes": 35
+    "step_minutes": [
+      8,
+      5,
+      25,
+      2
+    ],
+    "preparation_minutes": 40
   },
   {
     "id": 23,
@@ -315,10 +483,18 @@
       "milk"
     ],
     "instructions": [
-      "Prepare the dough",
-      "Add the filling and bake"
+      "Make a soft dough with flour, an egg, milk and a little oil",
+      "Preheat the oven to 180 \u00b0C and mix the cheese with the rest of the egg",
+      "Roll out the dough, spread the filling and shape the pie",
+      "Bake until golden"
     ],
-    "preparation_minutes": 50
+    "step_minutes": [
+      10,
+      5,
+      10,
+      35
+    ],
+    "preparation_minutes": 60
   },
   {
     "id": 24,
@@ -329,8 +505,16 @@
       "cheese"
     ],
     "instructions": [
-      "Cook the chicken",
-      "Combine with pasta and cheese"
+      "Cut the chicken into strips",
+      "Fry the chicken in oil over medium-high heat until cooked through",
+      "Boil the pasta in salted water until al dente and drain",
+      "Combine the pasta, chicken and grated cheese and serve warm"
+    ],
+    "step_minutes": [
+      5,
+      10,
+      10,
+      5
     ],
     "preparation_minutes": 30
   },
@@ -342,8 +526,14 @@
       "tomato"
     ],
     "instructions": [
-      "Cook the tomato in a pan",
-      "Crack in the eggs and cook"
+      "Chop the tomato into small cubes",
+      "Cook the tomato in a little oil until soft",
+      "Crack in the eggs and cook on low heat until set"
+    ],
+    "step_minutes": [
+      3,
+      5,
+      4
     ],
     "preparation_minutes": 12
   },
@@ -355,10 +545,16 @@
       "onion"
     ],
     "instructions": [
-      "Saute the onion",
-      "Add the eggs and cook"
+      "Slice the onion thinly",
+      "Cook the onion in oil over low heat until golden",
+      "Add the eggs, stir and cook until set"
     ],
-    "preparation_minutes": 12
+    "step_minutes": [
+      3,
+      7,
+      4
+    ],
+    "preparation_minutes": 14
   },
   {
     "id": 27,
@@ -370,10 +566,18 @@
       "potato"
     ],
     "instructions": [
-      "Chop the vegetables",
-      "Boil with lentils, then blend"
+      "Rinse the lentils; chop the onion, carrot and potato",
+      "Saute the onion in a little oil",
+      "Add the lentils, vegetables and water and simmer until soft",
+      "Blend until smooth and season with salt"
     ],
-    "preparation_minutes": 35
+    "step_minutes": [
+      5,
+      5,
+      30,
+      5
+    ],
+    "preparation_minutes": 45
   },
   {
     "id": 28,
@@ -385,10 +589,18 @@
       "onion"
     ],
     "instructions": [
-      "Chop the ingredients",
-      "Bake in a casserole dish"
+      "Cut the chicken, potatoes, carrots and onion into pieces",
+      "Preheat the oven to 190 \u00b0C",
+      "Put everything in a casserole dish with oil, salt and a little water",
+      "Bake covered, then uncover for the last 10 minutes"
     ],
-    "preparation_minutes": 60
+    "step_minutes": [
+      10,
+      5,
+      5,
+      50
+    ],
+    "preparation_minutes": 70
   },
   {
     "id": 29,
@@ -401,10 +613,18 @@
       "tomato"
     ],
     "instructions": [
-      "Saute the onion and tomato",
-      "Add lentils, bulgur, rice and water, then simmer until soft"
+      "Rinse the lentils, bulgur and rice; chop the onion",
+      "Saute the onion in oil, then stir in the chopped tomato",
+      "Add the lentils, bulgur, rice and hot water and simmer until soft",
+      "Season with salt and dried mint and serve"
     ],
-    "preparation_minutes": 40
+    "step_minutes": [
+      5,
+      5,
+      30,
+      2
+    ],
+    "preparation_minutes": 42
   },
   {
     "id": 30,
@@ -415,10 +635,18 @@
       "onion"
     ],
     "instructions": [
-      "Boil the lentils and stir in the bulgur",
-      "Mix with sauteed onion and shape into patties"
+      "Boil the lentils in water until soft and the water is absorbed",
+      "Stir in the bulgur, cover and let it swell off the heat",
+      "Saute the chopped onion in oil",
+      "Knead everything with salt and shape into small patties"
     ],
-    "preparation_minutes": 40
+    "step_minutes": [
+      20,
+      15,
+      5,
+      10
+    ],
+    "preparation_minutes": 50
   },
   {
     "id": 31,
@@ -430,8 +658,16 @@
       "egg"
     ],
     "instructions": [
-      "Knead the minced beef with grated onion, bread and egg",
-      "Shape into meatballs and fry in a pan"
+      "Grate the onion and soak the bread in water, then squeeze it",
+      "Knead the minced beef with the onion, bread, egg and salt",
+      "Shape into small flat meatballs and let them rest",
+      "Fry in a hot pan, about 4 minutes per side"
+    ],
+    "step_minutes": [
+      5,
+      5,
+      10,
+      10
     ],
     "preparation_minutes": 30
   },
@@ -445,8 +681,16 @@
       "garlic"
     ],
     "instructions": [
-      "Fry the eggplants and cut them open",
-      "Fill with sauteed onion, garlic and tomato, then bake"
+      "Peel the eggplants in stripes, slit them lengthwise and salt them",
+      "Fry the eggplants in oil until soft",
+      "Cook the sliced onion, garlic and chopped tomato into a filling",
+      "Fill the eggplants and bake at 180 \u00b0C with a little water"
+    ],
+    "step_minutes": [
+      10,
+      10,
+      10,
+      30
     ],
     "preparation_minutes": 60
   },
@@ -460,10 +704,18 @@
       "tomato"
     ],
     "instructions": [
-      "Fry the eggplants and cut them open",
-      "Fill with minced beef cooked with onion and tomato, then bake"
+      "Peel the eggplants in stripes and fry them until soft",
+      "Cook the minced beef with the chopped onion and tomato",
+      "Slit the eggplants open and fill them with the meat",
+      "Add a little water and bake at 180 \u00b0C"
     ],
-    "preparation_minutes": 60
+    "step_minutes": [
+      10,
+      12,
+      5,
+      30
+    ],
+    "preparation_minutes": 57
   },
   {
     "id": 34,
@@ -474,8 +726,16 @@
       "tomato"
     ],
     "instructions": [
-      "Soak the beans overnight and boil them",
-      "Add sauteed onion and tomato, then simmer"
+      "Drain the beans soaked overnight",
+      "Boil the beans in fresh water until almost soft",
+      "Saute the onion in oil and add the chopped tomato",
+      "Add the beans with some cooking water and simmer until creamy"
+    ],
+    "step_minutes": [
+      5,
+      40,
+      5,
+      40
     ],
     "preparation_minutes": 90
   },
@@ -489,8 +749,16 @@
       "butter"
     ],
     "instructions": [
-      "Soak and boil the chickpeas",
-      "Cook with onion, tomato and butter until thick"
+      "Drain the chickpeas soaked overnight",
+      "Boil the chickpeas until soft",
+      "Saute the onion in butter and add the chopped tomato",
+      "Add the chickpeas with a little water and simmer until thick"
+    ],
+    "step_minutes": [
+      5,
+      35,
+      5,
+      15
     ],
     "preparation_minutes": 60
   },
@@ -504,10 +772,18 @@
       "butter"
     ],
     "instructions": [
-      "Poach the eggs and place them on garlic yogurt",
-      "Pour melted butter over the top"
+      "Mix the yogurt with crushed garlic and spread it on a plate",
+      "Bring water with a splash of vinegar to a gentle simmer",
+      "Poach the eggs one by one",
+      "Place the eggs on the yogurt and pour over butter melted with red pepper"
     ],
-    "preparation_minutes": 15
+    "step_minutes": [
+      2,
+      2,
+      4,
+      2
+    ],
+    "preparation_minutes": 10
   },
   {
     "id": 37,
@@ -518,8 +794,16 @@
       "garlic"
     ],
     "instructions": [
-      "Grate the cucumber and crush the garlic",
-      "Mix with yogurt and a little water"
+      "Peel and grate or finely chop the cucumber",
+      "Crush the garlic with a pinch of salt",
+      "Mix the yogurt with a little cold water, the cucumber and garlic",
+      "Sprinkle with dried mint and serve chilled"
+    ],
+    "step_minutes": [
+      4,
+      1,
+      3,
+      2
     ],
     "preparation_minutes": 10
   },
@@ -533,8 +817,16 @@
       "butter"
     ],
     "instructions": [
-      "Saute the onion and tomato in butter",
-      "Add bulgur and water, then cook until absorbed"
+      "Chop the onion and tomato",
+      "Saute the onion in butter, then add the tomato",
+      "Add the bulgur, hot water and salt, cover and cook on low heat",
+      "Let it rest covered"
+    ],
+    "step_minutes": [
+      5,
+      5,
+      15,
+      5
     ],
     "preparation_minutes": 30
   },
@@ -547,8 +839,16 @@
       "sugar"
     ],
     "instructions": [
-      "Cook the rice in water until soft",
-      "Add milk and sugar, simmer until thick and chill"
+      "Cook the rinsed rice in a little water until soft",
+      "Add the milk and simmer, stirring often",
+      "Stir in the sugar and cook until thick",
+      "Pour into bowls and chill before serving"
+    ],
+    "step_minutes": [
+      15,
+      20,
+      5,
+      5
     ],
     "preparation_minutes": 45
   },
@@ -562,8 +862,16 @@
       "onion"
     ],
     "instructions": [
-      "Blanch the cabbage leaves",
-      "Roll them with rice, minced beef and onion, then simmer"
+      "Separate the cabbage leaves and blanch them in boiling water",
+      "Mix the minced beef, rinsed rice, chopped onion and salt",
+      "Place filling on each leaf and roll tightly",
+      "Arrange in a pot, add water and simmer covered on low heat"
+    ],
+    "step_minutes": [
+      10,
+      5,
+      15,
+      45
     ],
     "preparation_minutes": 75
   },
@@ -577,10 +885,18 @@
       "egg"
     ],
     "instructions": [
-      "Make a thin dough and fill it with spinach and cheese",
-      "Brush with egg and bake"
+      "Make a soft dough with flour, water and a little oil",
+      "Mix the chopped spinach with crumbled cheese; preheat the oven to 190 \u00b0C",
+      "Roll out the dough thinly, layer it with the filling in a tray",
+      "Brush with beaten egg and bake until golden"
     ],
-    "preparation_minutes": 50
+    "step_minutes": [
+      10,
+      5,
+      10,
+      35
+    ],
+    "preparation_minutes": 60
   },
   {
     "id": 42,
@@ -592,10 +908,18 @@
       "cheese"
     ],
     "instructions": [
-      "Grate the zucchini and mix with egg, flour and cheese",
-      "Fry spoonfuls in a pan"
+      "Grate the zucchini, salt it and squeeze out the water",
+      "Mix with the eggs, flour and crumbled cheese",
+      "Fry spoonfuls in hot oil, about 3 minutes per side",
+      "Drain on paper towels and serve with yogurt"
     ],
-    "preparation_minutes": 25
+    "step_minutes": [
+      5,
+      3,
+      12,
+      2
+    ],
+    "preparation_minutes": 22
   },
   {
     "id": 43,
@@ -607,8 +931,16 @@
       "garlic"
     ],
     "instructions": [
-      "Fry the eggplant and zucchini cubes",
-      "Pour over a garlic and tomato sauce"
+      "Cut the eggplant and zucchini into cubes and salt them",
+      "Fry the cubes in oil until golden and drain",
+      "Cook the chopped tomato with crushed garlic into a sauce",
+      "Pour the sauce over the vegetables and serve warm or cold"
+    ],
+    "step_minutes": [
+      8,
+      12,
+      12,
+      3
     ],
     "preparation_minutes": 35
   },
@@ -622,8 +954,16 @@
       "lemon"
     ],
     "instructions": [
-      "Slice the leeks and carrot and saute in olive oil",
-      "Add rice, water and lemon juice, then simmer"
+      "Slice the leeks and carrot",
+      "Saute them in olive oil over medium heat",
+      "Add a little rice, water and salt and simmer covered",
+      "Squeeze over lemon juice and let it cool before serving"
+    ],
+    "step_minutes": [
+      8,
+      7,
+      20,
+      5
     ],
     "preparation_minutes": 40
   },
@@ -638,8 +978,14 @@
       "potato"
     ],
     "instructions": [
-      "Brown the beef with onion",
-      "Add peas, carrot, potato and water, then cook until tender"
+      "Cut the beef into small cubes; chop the onion, carrot and potato",
+      "Brown the beef with the onion in a little oil",
+      "Add the peas, carrot, potato and hot water and cook until tender"
+    ],
+    "step_minutes": [
+      5,
+      10,
+      35
     ],
     "preparation_minutes": 50
   },
@@ -653,8 +999,16 @@
       "yogurt"
     ],
     "instructions": [
-      "Saute the onion and add the chopped spinach",
-      "Stir in rice and water, cook and serve with yogurt"
+      "Wash and chop the spinach; chop the onion",
+      "Saute the onion in oil and add the spinach until it wilts",
+      "Add a handful of rice and a little water, cover and cook",
+      "Serve with garlic yogurt"
+    ],
+    "step_minutes": [
+      5,
+      5,
+      18,
+      2
     ],
     "preparation_minutes": 30
   },
@@ -668,8 +1022,14 @@
       "pepper"
     ],
     "instructions": [
-      "Brown the beef cubes with onion",
-      "Add tomato, pepper and water, then braise until tender"
+      "Cut the beef into cubes and chop the onion, tomato and pepper",
+      "Brown the beef in a pot, then add the onion",
+      "Add the tomato, pepper and hot water and braise on low heat until tender"
+    ],
+    "step_minutes": [
+      5,
+      10,
+      55
     ],
     "preparation_minutes": 70
   },
@@ -684,10 +1044,18 @@
       "butter"
     ],
     "instructions": [
-      "Cook the rice in water",
-      "Whisk yogurt, egg and flour, stir into the pot and finish with butter"
+      "Cook the rinsed rice in water until soft",
+      "Whisk the yogurt, egg and flour until smooth",
+      "Temper with a ladle of hot soup, stir into the pot and simmer without boiling hard",
+      "Finish with butter melted with dried mint"
     ],
-    "preparation_minutes": 30
+    "step_minutes": [
+      15,
+      3,
+      8,
+      2
+    ],
+    "preparation_minutes": 28
   },
   {
     "id": 49,
@@ -698,8 +1066,16 @@
       "butter"
     ],
     "instructions": [
+      "Rinse the rice",
       "Saute the rice in butter",
-      "Add boiled chickpeas and water, then cook until absorbed"
+      "Add the boiled chickpeas, hot water and salt, cover and cook on low heat",
+      "Let it rest covered"
+    ],
+    "step_minutes": [
+      5,
+      3,
+      17,
+      5
     ],
     "preparation_minutes": 30
   },
@@ -713,10 +1089,18 @@
       "onion"
     ],
     "instructions": [
-      "Mash boiled potatoes with egg, flour and onion",
-      "Shape into patties and fry"
+      "Boil the potatoes until soft and peel them",
+      "Mash with the egg, flour, grated onion and salt",
+      "Shape into small patties",
+      "Fry in oil until golden on both sides"
     ],
-    "preparation_minutes": 30
+    "step_minutes": [
+      20,
+      3,
+      5,
+      8
+    ],
+    "preparation_minutes": 36
   },
   {
     "id": 51,
@@ -729,8 +1113,16 @@
       "lemon"
     ],
     "instructions": [
-      "Layer onion, pepper and tomato in a pan and place the fish on top",
-      "Add lemon juice, cover and steam"
+      "Slice the onion, pepper and tomato",
+      "Layer the vegetables in a wide pan and place the fish on top",
+      "Add lemon juice, a little oil and salt",
+      "Cover and steam on low heat until the fish flakes"
+    ],
+    "step_minutes": [
+      5,
+      3,
+      2,
+      25
     ],
     "preparation_minutes": 35
   },
@@ -745,10 +1137,18 @@
       "flour"
     ],
     "instructions": [
-      "Boil the chicken with carrot and shred it",
-      "Thicken with egg, lemon and flour"
+      "Boil the chicken with the carrot in salted water",
+      "Shred the chicken and chop the carrot, return them to the broth",
+      "Whisk the egg, lemon juice and flour with a little cold water",
+      "Temper with hot broth, stir into the pot and simmer gently"
     ],
-    "preparation_minutes": 50
+    "step_minutes": [
+      30,
+      5,
+      3,
+      7
+    ],
+    "preparation_minutes": 45
   },
   {
     "id": 53,
@@ -761,8 +1161,16 @@
       "pea"
     ],
     "instructions": [
-      "Cook the minced beef with onion, carrot and peas",
-      "Top with mashed potato and bake"
+      "Boil the peeled potatoes until soft, then mash them",
+      "Brown the minced beef with the onion and carrot, then add the peas and a little water",
+      "Spread the meat in a baking dish and cover with the mash; preheat the oven to 200 \u00b0C",
+      "Bake until the top is golden"
+    ],
+    "step_minutes": [
+      20,
+      15,
+      5,
+      30
     ],
     "preparation_minutes": 70
   },
@@ -777,10 +1185,18 @@
       "onion"
     ],
     "instructions": [
-      "Fry the sausages and make an onion gravy",
-      "Serve with potatoes mashed with milk and butter"
+      "Boil the peeled potatoes until soft",
+      "Fry the sausages over medium heat until browned all over",
+      "Cook the sliced onion in the pan until soft and add a little water for gravy",
+      "Mash the potatoes with milk and butter and serve with the sausages and gravy"
     ],
-    "preparation_minutes": 40
+    "step_minutes": [
+      20,
+      15,
+      10,
+      3
+    ],
+    "preparation_minutes": 48
   },
   {
     "id": 55,
@@ -794,10 +1210,18 @@
       "bread"
     ],
     "instructions": [
-      "Fry the sausages, mushrooms, tomato and eggs",
-      "Serve with warm beans and toast"
+      "Fry the sausages over medium heat until cooked through",
+      "Fry the halved tomato and sliced mushrooms in the same pan",
+      "Warm the beans in a small pot",
+      "Fry the eggs and toast the bread, then serve everything together"
     ],
-    "preparation_minutes": 25
+    "step_minutes": [
+      12,
+      6,
+      4,
+      4
+    ],
+    "preparation_minutes": 26
   },
   {
     "id": 56,
@@ -809,10 +1233,18 @@
       "egg"
     ],
     "instructions": [
-      "Cut the potatoes into chips and fry them",
-      "Dip the fish in a flour and egg batter and fry"
+      "Cut the potatoes into thick chips and dry them",
+      "Fry the chips in hot oil until golden and crisp",
+      "Whisk the flour, egg and cold water into a batter",
+      "Dip the fish in the batter and fry for 6 to 8 minutes until golden"
     ],
-    "preparation_minutes": 40
+    "step_minutes": [
+      10,
+      12,
+      3,
+      8
+    ],
+    "preparation_minutes": 33
   },
   {
     "id": 57,
@@ -824,8 +1256,14 @@
       "milk"
     ],
     "instructions": [
-      "Brown the sausages in a baking dish",
-      "Pour over a batter of flour, egg and milk and bake"
+      "Whisk the flour, eggs and milk into a smooth batter and let it rest",
+      "Brown the sausages in an oiled baking dish in the oven at 220 \u00b0C",
+      "Pour the batter around the hot sausages and bake until risen and golden"
+    ],
+    "step_minutes": [
+      5,
+      10,
+      30
     ],
     "preparation_minutes": 45
   },
@@ -838,8 +1276,14 @@
       "milk"
     ],
     "instructions": [
-      "Whisk flour, eggs and milk into a batter",
-      "Pour into a very hot oiled tin and bake until risen"
+      "Whisk the flour, eggs and milk into a smooth batter",
+      "Heat a little oil in a muffin tin in the oven at 220 \u00b0C",
+      "Pour the batter into the hot tin and bake without opening the oven"
+    ],
+    "step_minutes": [
+      5,
+      5,
+      20
     ],
     "preparation_minutes": 30
   },
@@ -853,8 +1297,16 @@
       "cream"
     ],
     "instructions": [
-      "Saute the leek and onion, add potato and water",
-      "Simmer, blend and stir in the cream"
+      "Slice the leeks and onion; peel and dice the potatoes",
+      "Saute the leeks and onion in a little oil until soft",
+      "Add the potatoes and water and simmer until soft",
+      "Blend, stir in the cream and season with salt"
+    ],
+    "step_minutes": [
+      5,
+      8,
+      22,
+      5
     ],
     "preparation_minutes": 40
   },
@@ -868,8 +1320,16 @@
       "cream"
     ],
     "instructions": [
-      "Cook the peas, onion and potato in water",
-      "Blend until smooth and add the cream"
+      "Chop the onion and dice the potato",
+      "Saute the onion in a little oil",
+      "Add the potato, peas and water and simmer until soft",
+      "Blend until smooth and stir in the cream"
+    ],
+    "step_minutes": [
+      5,
+      5,
+      15,
+      5
     ],
     "preparation_minutes": 30
   },
@@ -884,10 +1344,18 @@
       "milk"
     ],
     "instructions": [
-      "Make a cheese sauce with butter, flour, milk and cheese",
-      "Spread on toast and grill until golden"
+      "Melt the butter and stir in the flour",
+      "Add the milk and cook, stirring, until thick; melt in the grated cheese",
+      "Toast the bread on one side",
+      "Spread the cheese sauce on the untoasted side and grill until bubbling"
     ],
-    "preparation_minutes": 15
+    "step_minutes": [
+      2,
+      4,
+      3,
+      4
+    ],
+    "preparation_minutes": 13
   },
   {
     "id": 62,
@@ -899,10 +1367,18 @@
       "milk"
     ],
     "instructions": [
-      "Whisk the eggs with milk and cook slowly in butter",
-      "Serve on buttered toast"
+      "Whisk the eggs with milk and a pinch of salt",
+      "Toast the bread and butter it",
+      "Cook the eggs in butter over low heat, stirring slowly until creamy",
+      "Spoon the eggs onto the toast and serve at once"
     ],
-    "preparation_minutes": 10
+    "step_minutes": [
+      1,
+      2,
+      4,
+      1
+    ],
+    "preparation_minutes": 8
   },
   {
     "id": 63,
@@ -913,10 +1389,18 @@
       "cheese"
     ],
     "instructions": [
-      "Bake the potato in its skin until soft",
-      "Split it open and fill with warm beans and grated cheese"
+      "Preheat the oven to 200 \u00b0C and prick the potato with a fork",
+      "Bake the potato in its skin until soft inside",
+      "Warm the beans in a small pot",
+      "Split the potato, fill it with beans and top with grated cheese"
     ],
-    "preparation_minutes": 60
+    "step_minutes": [
+      5,
+      50,
+      4,
+      2
+    ],
+    "preparation_minutes": 61
   },
   {
     "id": 64,
@@ -927,10 +1411,16 @@
       "butter"
     ],
     "instructions": [
-      "Warm the beans in a pan",
-      "Pour over buttered toast"
+      "Warm the beans in a small pot, stirring",
+      "Toast the bread and butter it",
+      "Pour the beans over the toast"
     ],
-    "preparation_minutes": 10
+    "step_minutes": [
+      4,
+      3,
+      1
+    ],
+    "preparation_minutes": 8
   },
   {
     "id": 65,
@@ -943,10 +1433,18 @@
       "butter"
     ],
     "instructions": [
-      "Make a pastry with flour and butter",
-      "Fill with cheese, onion and cooked potato, then bake"
+      "Rub butter into flour, add a little cold water and chill the pastry",
+      "Boil the diced potato and soften the sliced onion",
+      "Line a tin with pastry, fill with potato, onion and grated cheese and cover; preheat the oven to 190 \u00b0C",
+      "Bake until golden"
     ],
-    "preparation_minutes": 60
+    "step_minutes": [
+      15,
+      15,
+      5,
+      35
+    ],
+    "preparation_minutes": 70
   },
   {
     "id": 66,
@@ -959,8 +1457,16 @@
       "pea"
     ],
     "instructions": [
-      "Poach the fish in milk and mix with peas",
-      "Top with mashed potato and butter, then bake"
+      "Boil the peeled potatoes and mash them with butter",
+      "Poach the fish in milk and flake it",
+      "Mix the fish with the peas and a little of the milk in a baking dish",
+      "Cover with the mash and bake at 200 \u00b0C until golden"
+    ],
+    "step_minutes": [
+      20,
+      8,
+      2,
+      25
     ],
     "preparation_minutes": 55
   },
@@ -975,8 +1481,16 @@
       "butter"
     ],
     "instructions": [
-      "Cook the chicken and leek in a creamy sauce",
-      "Cover with pastry made from flour and butter, then bake"
+      "Make a pastry with flour, butter and cold water and chill it",
+      "Cook the diced chicken and sliced leek in butter",
+      "Stir in a spoon of flour and the cream to make a thick sauce",
+      "Put the filling in a dish, cover with pastry and bake at 200 \u00b0C"
+    ],
+    "step_minutes": [
+      15,
+      15,
+      5,
+      35
     ],
     "preparation_minutes": 70
   },
@@ -990,8 +1504,16 @@
       "butter"
     ],
     "instructions": [
-      "Mix mashed potato with cooked cabbage and onion",
-      "Fry in butter until crisp on both sides"
+      "Shred the cabbage and chop the onion",
+      "Soften the cabbage and onion in butter",
+      "Mix with leftover mashed potato",
+      "Press into the pan and fry until crisp, then turn and crisp the other side"
+    ],
+    "step_minutes": [
+      5,
+      8,
+      2,
+      10
     ],
     "preparation_minutes": 25
   },
@@ -1005,8 +1527,16 @@
       "sugar"
     ],
     "instructions": [
-      "Rub butter into flour and sugar, then add milk",
-      "Cut into rounds and bake until golden"
+      "Preheat the oven to 220 \u00b0C",
+      "Rub the butter into the flour and sugar until crumbly",
+      "Add the milk, bring together into a soft dough and cut into rounds",
+      "Bake until risen and golden"
+    ],
+    "step_minutes": [
+      5,
+      5,
+      5,
+      15
     ],
     "preparation_minutes": 30
   },
@@ -1020,10 +1550,18 @@
       "sugar"
     ],
     "instructions": [
-      "Slice the apples into a baking dish with some sugar",
-      "Cover with a crumble of flour, butter and sugar, then bake"
+      "Preheat the oven to 190 \u00b0C",
+      "Peel and slice the apples and put them in a baking dish with a little sugar",
+      "Rub the butter into the flour and sugar until crumbly and scatter over the apples",
+      "Bake until golden and bubbling"
     ],
-    "preparation_minutes": 50
+    "step_minutes": [
+      5,
+      10,
+      5,
+      35
+    ],
+    "preparation_minutes": 55
   },
   {
     "id": 71,
@@ -1036,10 +1574,18 @@
       "sugar"
     ],
     "instructions": [
-      "Mash the bananas and mix with egg, butter and sugar",
-      "Fold in the flour and bake in a loaf tin"
+      "Preheat the oven to 175 \u00b0C and line a loaf tin",
+      "Mash the bananas and beat in the melted butter, sugar and egg",
+      "Fold in the flour until just combined",
+      "Bake until a skewer comes out clean"
     ],
-    "preparation_minutes": 70
+    "step_minutes": [
+      5,
+      5,
+      3,
+      55
+    ],
+    "preparation_minutes": 68
   },
   {
     "id": 72,
@@ -1051,8 +1597,16 @@
       "potato"
     ],
     "instructions": [
-      "Cook the broccoli, onion and potato in water",
-      "Blend and melt the cheese into the soup"
+      "Chop the onion, potato and broccoli",
+      "Saute the onion in a little oil",
+      "Add the potato, broccoli and water and simmer until soft",
+      "Blend and stir in the grated cheese until melted"
+    ],
+    "step_minutes": [
+      5,
+      5,
+      20,
+      5
     ],
     "preparation_minutes": 35
   },
@@ -1067,8 +1621,16 @@
       "butter"
     ],
     "instructions": [
-      "Cook the chicken and mushrooms in a creamy sauce",
-      "Cover with pastry and bake"
+      "Make a pastry with flour, butter and cold water and chill it",
+      "Cook the diced chicken and sliced mushrooms in butter",
+      "Stir in a spoon of flour and the cream to make a thick sauce",
+      "Put the filling in a dish, cover with pastry and bake at 200 \u00b0C"
+    ],
+    "step_minutes": [
+      15,
+      15,
+      5,
+      35
     ],
     "preparation_minutes": 70
   },
@@ -1083,8 +1645,16 @@
       "butter"
     ],
     "instructions": [
-      "Cook the rice and flake the poached fish",
-      "Mix with sauteed onion, butter and chopped boiled egg"
+      "Cook the rice in salted water and drain",
+      "Poach the fish and hard-boil the eggs",
+      "Soften the chopped onion in butter",
+      "Fold the rice, flaked fish and quartered eggs into the onion and serve warm"
+    ],
+    "step_minutes": [
+      15,
+      10,
+      5,
+      5
     ],
     "preparation_minutes": 35
   },
@@ -1099,10 +1669,18 @@
       "butter"
     ],
     "instructions": [
-      "Make a pastry with flour and butter",
-      "Fill with beef, potato and onion, fold and bake"
+      "Make a pastry with flour, butter and cold water and chill it",
+      "Dice the beef, potato and onion finely and season with salt and pepper",
+      "Roll out circles of pastry, add the filling, fold and crimp the edges",
+      "Bake at 190 \u00b0C until golden"
     ],
-    "preparation_minutes": 70
+    "step_minutes": [
+      15,
+      10,
+      10,
+      45
+    ],
+    "preparation_minutes": 80
   },
   {
     "id": 76,
@@ -1114,8 +1692,16 @@
       "carrot"
     ],
     "instructions": [
-      "Layer beef, onion and carrot in a pot",
-      "Top with sliced potato and bake slowly"
+      "Cut the beef into chunks and slice the onion, carrot and potatoes",
+      "Brown the beef in a casserole pot",
+      "Add the onion, carrot and water, then cover with overlapping potato slices",
+      "Bake covered at 170 \u00b0C, then uncover for the last 20 minutes to brown the potatoes"
+    ],
+    "step_minutes": [
+      10,
+      10,
+      5,
+      95
     ],
     "preparation_minutes": 120
   },
@@ -1128,8 +1714,16 @@
       "cucumber"
     ],
     "instructions": [
-      "Boil and slice the potatoes",
-      "Mix with onion, cucumber and a vinegar dressing"
+      "Boil the potatoes in their skins until just soft",
+      "Peel them while warm and slice them",
+      "Mix vinegar, oil, a little warm water, salt and finely chopped onion",
+      "Pour over the potatoes, add sliced cucumber and let it soak in before serving"
+    ],
+    "step_minutes": [
+      20,
+      5,
+      3,
+      2
     ],
     "preparation_minutes": 30
   },
@@ -1143,10 +1737,18 @@
       "flour"
     ],
     "instructions": [
-      "Grate the potatoes and onion and mix with egg and flour",
-      "Fry flat pancakes until crisp"
+      "Peel and grate the potatoes and onion, then squeeze out the liquid",
+      "Mix with the egg, flour and salt",
+      "Fry flat portions in hot oil for about 3 minutes per side until crisp",
+      "Drain on paper towels and serve with apple sauce"
     ],
-    "preparation_minutes": 30
+    "step_minutes": [
+      8,
+      2,
+      15,
+      2
+    ],
+    "preparation_minutes": 27
   },
   {
     "id": 79,
@@ -1158,10 +1760,18 @@
       "bread"
     ],
     "instructions": [
-      "Flatten the chicken and coat it in flour, egg and breadcrumbs",
-      "Fry until golden"
+      "Flatten the chicken breast between two sheets of cling film",
+      "Coat it in flour, then beaten egg, then breadcrumbs",
+      "Fry in plenty of hot oil for about 4 minutes per side until golden",
+      "Drain and serve with a slice of lemon"
     ],
-    "preparation_minutes": 30
+    "step_minutes": [
+      5,
+      5,
+      8,
+      2
+    ],
+    "preparation_minutes": 20
   },
   {
     "id": 80,
@@ -1174,8 +1784,16 @@
       "butter"
     ],
     "instructions": [
-      "Make a dough from flour and eggs and press it into boiling water",
-      "Layer with cheese and top with onions fried in butter"
+      "Beat the flour, eggs, salt and a little water into a thick, sticky dough",
+      "Press the dough through a spaetzle maker into boiling salted water and lift out when they float",
+      "Fry the sliced onion in butter until golden",
+      "Layer the spaetzle with grated cheese, let it melt and top with the onions"
+    ],
+    "step_minutes": [
+      8,
+      10,
+      12,
+      10
     ],
     "preparation_minutes": 40
   },
@@ -1188,10 +1806,16 @@
       "onion"
     ],
     "instructions": [
-      "Fry the sausages",
-      "Serve with sauerkraut stewed with onion"
+      "Slice the onion and soften it in a little oil",
+      "Add the sauerkraut and a little water and simmer",
+      "Fry the sausages over medium heat until browned"
     ],
-    "preparation_minutes": 30
+    "step_minutes": [
+      5,
+      20,
+      12
+    ],
+    "preparation_minutes": 37
   },
   {
     "id": 82,
@@ -1203,10 +1827,16 @@
       "sausage"
     ],
     "instructions": [
-      "Fry sliced boiled potatoes with onion and sausage",
-      "Pour over beaten eggs and let them set"
+      "Boil the potatoes, let them cool and slice them",
+      "Fry the potatoes with the chopped onion and sliced sausage until golden",
+      "Pour over the beaten eggs and cook on low heat until set"
     ],
-    "preparation_minutes": 25
+    "step_minutes": [
+      20,
+      10,
+      5
+    ],
+    "preparation_minutes": 35
   },
   {
     "id": 83,
@@ -1218,10 +1848,16 @@
       "sugar"
     ],
     "instructions": [
-      "Slice the red cabbage, apple and onion",
-      "Braise slowly with a little sugar and vinegar"
+      "Shred the red cabbage and slice the apple and onion",
+      "Soften the onion in a little oil",
+      "Add the cabbage, apple, sugar, a splash of vinegar and water and braise covered on low heat"
     ],
-    "preparation_minutes": 60
+    "step_minutes": [
+      10,
+      5,
+      50
+    ],
+    "preparation_minutes": 65
   },
   {
     "id": 84,
@@ -1234,10 +1870,18 @@
       "tomato"
     ],
     "instructions": [
-      "Brown the beef with onion",
-      "Add pepper, potato, tomato and water, then simmer"
+      "Cut the beef into small cubes and chop the onion, pepper, potato and tomato",
+      "Brown the beef with the onion and add sweet paprika powder",
+      "Add the tomato and water and simmer covered",
+      "Add the pepper and potato and cook until everything is tender"
     ],
-    "preparation_minutes": 90
+    "step_minutes": [
+      10,
+      10,
+      50,
+      25
+    ],
+    "preparation_minutes": 95
   },
   {
     "id": 85,
@@ -1250,10 +1894,18 @@
       "sausage"
     ],
     "instructions": [
-      "Cook the lentils with carrot, potato and leek",
-      "Add sliced sausage and simmer"
+      "Rinse the lentils; dice the carrot and potato and slice the leek",
+      "Soften the leek and carrot in a little oil",
+      "Add the lentils, potato and water and simmer until soft",
+      "Add the sliced sausage, heat through and season with a splash of vinegar"
     ],
-    "preparation_minutes": 60
+    "step_minutes": [
+      8,
+      5,
+      35,
+      10
+    ],
+    "preparation_minutes": 58
   },
   {
     "id": 86,
@@ -1265,8 +1917,16 @@
       "sausage"
     ],
     "instructions": [
-      "Cook the peas, potato and carrot until soft",
-      "Blend partly and add sliced sausage"
+      "Dice the potato and carrot",
+      "Cook the peas, potato and carrot in water until very soft",
+      "Blend part of the soup to thicken it",
+      "Add the sliced sausage and heat through"
+    ],
+    "step_minutes": [
+      5,
+      40,
+      5,
+      10
     ],
     "preparation_minutes": 60
   },
@@ -1279,8 +1939,16 @@
       "onion"
     ],
     "instructions": [
-      "Roll out a thin dough and spread with cream",
-      "Top with onion and bake very hot"
+      "Knead flour, water, a little oil and salt into a smooth dough",
+      "Preheat the oven to the highest setting and slice the onion thinly",
+      "Roll out the dough very thinly and spread with cream; scatter over the onion",
+      "Bake until the edges are crisp and brown"
+    ],
+    "step_minutes": [
+      10,
+      5,
+      5,
+      10
     ],
     "preparation_minutes": 30
   },
@@ -1295,10 +1963,18 @@
       "sugar"
     ],
     "instructions": [
-      "Make a batter from flour, eggs and milk",
-      "Add apple slices in the pan and sprinkle with sugar"
+      "Whisk the flour, eggs and milk into a batter",
+      "Peel, core and thinly slice the apple",
+      "Lay apple slices in a buttered pan, pour over the batter and cook both sides until golden",
+      "Sprinkle with sugar and serve"
     ],
-    "preparation_minutes": 25
+    "step_minutes": [
+      5,
+      5,
+      15,
+      1
+    ],
+    "preparation_minutes": 26
   },
   {
     "id": 89,
@@ -1311,8 +1987,16 @@
       "apple"
     ],
     "instructions": [
-      "Make a cake batter with flour, butter, sugar and eggs",
-      "Top with apple slices and bake"
+      "Preheat the oven to 180 \u00b0C and butter a cake tin",
+      "Beat the butter and sugar, add the eggs, then fold in the flour",
+      "Spread the batter in the tin and press in the apple slices",
+      "Bake until golden and a skewer comes out clean"
+    ],
+    "step_minutes": [
+      5,
+      10,
+      10,
+      50
     ],
     "preparation_minutes": 75
   },
@@ -1327,10 +2011,18 @@
       "butter"
     ],
     "instructions": [
-      "Cook a thick pancake in butter",
-      "Tear it into pieces and sprinkle with sugar"
+      "Whisk the flour, egg yolks, milk and a little sugar; beat the egg whites until stiff and fold them in",
+      "Pour into a buttered pan and cook until the bottom is golden, then turn",
+      "Tear into pieces with two forks and caramelise with a little sugar and butter",
+      "Dust with sugar and serve warm"
     ],
-    "preparation_minutes": 25
+    "step_minutes": [
+      5,
+      8,
+      5,
+      1
+    ],
+    "preparation_minutes": 19
   },
   {
     "id": 91,
@@ -1342,10 +2034,18 @@
       "lemon"
     ],
     "instructions": [
-      "Boil the potatoes and toss them in butter",
-      "Fry the fish and serve with lemon"
+      "Boil the peeled potatoes in salted water until soft",
+      "Toss the drained potatoes in melted butter",
+      "Season the fish and fry it in butter, about 3 to 4 minutes per side",
+      "Serve with lemon wedges"
     ],
-    "preparation_minutes": 30
+    "step_minutes": [
+      20,
+      2,
+      8,
+      1
+    ],
+    "preparation_minutes": 31
   },
   {
     "id": 92,
@@ -1358,8 +2058,16 @@
       "bread"
     ],
     "instructions": [
-      "Blanch the cabbage leaves and fill with beef, onion, egg and bread",
-      "Roll up, brown and braise"
+      "Blanch the large cabbage leaves in boiling water",
+      "Mix the minced beef with chopped onion, egg, soaked bread and salt",
+      "Wrap the filling in the leaves and tie or pin them closed",
+      "Brown the rolls in a pot, add water and braise covered"
+    ],
+    "step_minutes": [
+      10,
+      5,
+      10,
+      55
     ],
     "preparation_minutes": 80
   },
@@ -1375,10 +2083,18 @@
       "lemon"
     ],
     "instructions": [
-      "Shape meatballs from beef, onion, egg and bread and simmer them",
-      "Make a cream sauce with lemon and pour over"
+      "Mix the minced beef with chopped onion, egg, soaked bread and salt and shape into balls",
+      "Simmer the meatballs gently in salted water and keep the broth",
+      "Make a sauce from some broth and the cream, then add lemon juice",
+      "Warm the meatballs in the sauce and serve with potatoes"
     ],
-    "preparation_minutes": 50
+    "step_minutes": [
+      10,
+      15,
+      10,
+      5
+    ],
+    "preparation_minutes": 40
   },
   {
     "id": 94,
@@ -1390,8 +2106,16 @@
       "bread"
     ],
     "instructions": [
-      "Mix the beef with onion, egg and soaked bread",
-      "Shape into flat patties and fry"
+      "Soak the bread in water and squeeze it out; chop the onion finely",
+      "Knead the minced beef with the bread, onion, egg and salt",
+      "Shape into flat patties",
+      "Fry over medium heat, about 6 to 7 minutes per side, until cooked through"
+    ],
+    "step_minutes": [
+      5,
+      5,
+      5,
+      15
     ],
     "preparation_minutes": 30
   },
@@ -1406,10 +2130,18 @@
       "cream"
     ],
     "instructions": [
-      "Brown the minced beef with onion and leek",
-      "Add water, melt in the cheese and stir in the cream"
+      "Slice the leek and chop the onion",
+      "Brown the minced beef, then add the leek and onion and soften them",
+      "Add water and simmer",
+      "Melt in the grated cheese and stir in the cream"
     ],
-    "preparation_minutes": 40
+    "step_minutes": [
+      5,
+      10,
+      15,
+      5
+    ],
+    "preparation_minutes": 35
   },
   {
     "id": 96,
@@ -1421,10 +2153,16 @@
       "butter"
     ],
     "instructions": [
-      "Fry the mushrooms and onion in butter",
-      "Add cream and simmer until thick"
+      "Slice the mushrooms and chop the onion",
+      "Fry the mushrooms and onion in butter until golden",
+      "Pour in the cream and simmer until thick, then season"
     ],
-    "preparation_minutes": 25
+    "step_minutes": [
+      5,
+      8,
+      7
+    ],
+    "preparation_minutes": 20
   },
   {
     "id": 97,
@@ -1436,8 +2174,14 @@
       "sugar"
     ],
     "instructions": [
-      "Cook the carrots and peas in a little water",
-      "Glaze with butter and a pinch of sugar"
+      "Peel and dice the carrots",
+      "Cook the carrots in a little salted water, adding the peas for the last 5 minutes",
+      "Drain and toss with butter and a pinch of sugar"
+    ],
+    "step_minutes": [
+      5,
+      12,
+      3
     ],
     "preparation_minutes": 20
   },
@@ -1452,8 +2196,16 @@
       "sausage"
     ],
     "instructions": [
-      "Cook the potatoes, carrot, leek and onion in water",
-      "Mash partly and add sliced sausage"
+      "Peel and dice the potatoes and carrot; slice the leek and onion",
+      "Soften the onion and leek in a little oil",
+      "Add the potatoes, carrot and water and simmer until soft",
+      "Mash part of the soup and heat the sliced sausage in it"
+    ],
+    "step_minutes": [
+      8,
+      5,
+      25,
+      7
     ],
     "preparation_minutes": 45
   },
@@ -1468,10 +2220,18 @@
       "butter"
     ],
     "instructions": [
-      "Soak the bread in milk and mix with egg and onion fried in butter",
-      "Shape into dumplings and simmer in water"
+      "Cut stale bread into cubes and soak them in warm milk",
+      "Soften the chopped onion in butter",
+      "Mix the bread with the onion, egg and salt and shape into dumplings with wet hands",
+      "Simmer gently in salted water without boiling"
     ],
-    "preparation_minutes": 45
+    "step_minutes": [
+      10,
+      5,
+      5,
+      20
+    ],
+    "preparation_minutes": 40
   },
   {
     "id": 100,
@@ -1482,9 +2242,15 @@
       "butter"
     ],
     "instructions": [
-      "Fry an egg in butter",
-      "Place it on a slice of buttered bread"
+      "Butter a slice of bread",
+      "Fry an egg in butter until the white is set and the yolk is still soft",
+      "Place the egg on the bread and serve at once"
     ],
-    "preparation_minutes": 10
+    "step_minutes": [
+      2,
+      4,
+      1
+    ],
+    "preparation_minutes": 7
   }
 ]

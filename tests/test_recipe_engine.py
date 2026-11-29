@@ -292,6 +292,26 @@ def test_recipes_json_is_valid_and_has_100_recipes():
     assert len({r["id"] for r in recipes}) == 100
 
 
+def test_real_recipes_have_detailed_timed_steps():
+    for r in load_recipes():
+        assert len(r["instructions"]) >= 3, r["name"]
+        assert len(r["step_minutes"]) == len(r["instructions"]), r["name"]
+        assert sum(r["step_minutes"]) == r["preparation_minutes"], r["name"]
+
+
+@pytest.mark.parametrize("bad", [[5], [5, 0], [5, "3"], [5, True], "5,3", [5, 3, 2]])
+def test_invalid_step_minutes_rejected(bad):
+    recipe = valid_recipe(instructions=["chop", "cook"], step_minutes=bad)
+    with pytest.raises(ValueError):
+        validate_recipes([recipe])
+
+
+def test_step_minutes_is_optional_and_kept():
+    assert "step_minutes" not in validate_recipes([valid_recipe()])[0]
+    kept = validate_recipes([valid_recipe(instructions=["chop", "cook"], step_minutes=[5, 10])])[0]
+    assert kept["step_minutes"] == [5, 10]
+
+
 def test_recipes_use_only_standard_ingredient_names():
     used = set(list_recipe_ingredients(load_recipes()))
     assert used <= STANDARD_INGREDIENTS, used - STANDARD_INGREDIENTS

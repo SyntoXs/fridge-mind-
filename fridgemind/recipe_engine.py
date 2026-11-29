@@ -70,7 +70,8 @@ def validate_recipes(data) -> list[dict]:
 
     Rules: a list of dicts; unique int ids (not bool); non-empty name;
     non-empty string lists for ingredients and instructions; positive int
-    preparation_minutes. Ingredient names are normalized, and duplicates
+    preparation_minutes; optional step_minutes (one positive int per
+    instruction). Ingredient names are normalized, and duplicates
     (after normalizing) are rejected. Raises ValueError on any problem.
     """
     if not isinstance(data, list):
@@ -99,6 +100,12 @@ def validate_recipes(data) -> list[dict]:
         minutes = recipe.get("preparation_minutes")
         if type(minutes) is not int or minutes <= 0:
             raise ValueError(f"{where}: preparation_minutes must be a positive integer")
+        step_minutes = recipe.get("step_minutes")
+        if step_minutes is not None:
+            if (not isinstance(step_minutes, list)
+                    or len(step_minutes) != len(recipe["instructions"])
+                    or any(type(m) is not int or m <= 0 for m in step_minutes)):
+                raise ValueError(f"{where}: step_minutes must be one positive integer per instruction")
 
         ingredients = [normalize_name(item) for item in recipe["ingredients"]]
         if len(set(ingredients)) != len(ingredients):
