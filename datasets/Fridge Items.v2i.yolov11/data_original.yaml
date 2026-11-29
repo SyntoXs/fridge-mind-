@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 143
+names: ['Apple', 'Apple Juice', 'Apricot', 'Arugula', 'Asperagus', 'Avocado', 'BBQ Sauce', 'Banana', 'Basil', 'Beef', 'Beer', 'Beetroot', 'Bell pepper', 'Bluebbery', 'Blueberry', 'Bok Choy', 'Bolognese Sauce', 'Bottled Water', 'Broccoli', 'Brocoli', 'Bubbly Water', 'Butter', 'Cabbage', 'Carbonara Sauce', 'Carrot', 'Cauliflower', 'Celery', 'Cheese', 'Cherry', 'Cherry tomato', 'Chicken', 'Chili pepper', 'Chocolate Spread', 'Coconut', 'Coconut Water', 'Coffee Cream', 'Coke', 'Colesaw', 'Corn', 'Cucumber', 'Dill', 'Egg', 'Egg Carton', 'Eggplant', 'Feta', 'Fish Nuggets', 'Garlic', 'Grape', 'Grapefruit', 'Green bean', 'Green onion', 'Hashbrowns', 'Herbs', 'Hot Sauce', 'Ice Cream', 'Ketchup', 'Kinder Bueno', 'Kiwi', 'Lemon', 'Lettuce', 'Lime', 'Mandarin', 'Mangoe', 'Meet', 'Melon', 'Milk', 'Mixed vegetables', 'Mushrooms', 'Mustard', 'Olive', 'Olive Oil', 'Onion', 'Orange', 'Orange Juice', 'Oyster Sauce', 'Parsley', 'Peach', 'Pear', 'Pepper', 'Persimmon', 'Pickle', 'Pineapple', 'Plum', 'Pomegranate', 'Pomelo', 'Potato', 'Raddish', 'Radish', 'Raspberry', 'Red onion', 'Shrimps', 'Soda Bottle', 'Sour Cream', 'Spinach', 'Spinich', 'Squash', 'Strawberry', 'Susage', 'Tomato', 'Tomato Sauce', 'Tomatoe', 'Tortilla', 'Turnip', 'Vinegar', 'Water', 'Watermelon', 'Yogurt', 'Zucchini', 'apple', 'avocado', 'banana', 'bell pepper', 'blueberries', 'butter', 'cabbage', 'carrot', 'celery', 'cheese', 'chicken', 'cucumber', 'eggplant', 'eggs', 'grape', 'ketchup', 'lemon', 'lettuce', 'lime', 'mayonnaise', 'milk', 'mustard', 'orange', 'pea', 'peanuts', 'plum', 'potatoe', 'pumpkin', 'salad dressing', 'soya sauce', 'strawberries', 'strawberry', 'tomato', 'yogurt', 'zucchini']
+
+roboflow:
+  workspace: vladimir-sosa-k8x1s
+  project: fridge-items-2aph9
+  version: 2
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/vladimir-sosa-k8x1s/fridge-items-2aph9/dataset/2

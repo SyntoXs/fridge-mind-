@@ -1,0 +1,11 @@
+Dataset: Kitchen
+Creator/Workspace: abinavn
+Project: kitchen-gt6wi
+Version: 2
+Source: https://universe.roboflow.com/abinavn/kitchen-gt6wi/dataset/2
+License: CC BY 4.0
+License URL: https://creativecommons.org/licenses/by/4.0/
+
+Filtered images containing Banana, Carrot, Cheese, or Milk.
+All co-occurring FridgeMind-supported annotations were preserved.
+Class IDs were remapped to the FridgeMind class order.
