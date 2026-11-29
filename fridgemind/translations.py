@@ -589,6 +589,21 @@ def translate_reason(reason: str) -> str:
     return entry.get(get_language()) or entry.get("en") or reason
 
 
+# Malzemenin envantere nasıl girdiği (Kişi 2'nin "source" alanı); DB'de kod kalır.
+SOURCE_LABELS = {
+    "manual": {"tr": "Manuel", "en": "Manual", "de": "Manuell"},
+    "image":  {"tr": "Fotoğraf", "en": "Photo", "de": "Foto"},
+}
+
+
+def translate_source(source: str) -> str:
+    """'manual'/'image' kaynak kodunu mevcut dile çevirir; bilinmeyen kod aynen döner."""
+    entry = SOURCE_LABELS.get(source or "")
+    if not entry:
+        return source
+    return entry.get(get_language()) or entry.get("en") or source
+
+
 def translate_event_type(event_type: str) -> str:
     """'used'/'wasted' kodunu ekranda gösterilecek metne çevirir."""
     if event_type in ("used", "wasted"):
@@ -601,4 +616,5 @@ __all__ = [
     "translate_ingredient", "translate_ingredients",
     "translate_unit", "translate_units", "UNIT_VALUES",
     "translate_reason", "translate_event_type", "REASON_VALUES",
+    "translate_source",
 ]

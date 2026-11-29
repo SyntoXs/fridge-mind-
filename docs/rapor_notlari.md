@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9). `main`'de görüntü tanıma dahil 194/194 test geçiyor; uygulama gerçek modellerle çalışıyor. Elle yapılacak uçtan uca kontroller (T01–T16) kaldı.
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10). `main`'de görüntü tanıma dahil 197/197 test geçiyor; uygulama gerçek modellerle çalışıyor. Elle yapılacak uçtan uca kontroller (T01–T16) kaldı.
 
 ---
 
@@ -251,11 +251,11 @@ Testler Streamlit **1.66** sürümüne göre düzenlendi. Uyum yalnız `tests/te
 ## 6. Açık kalanlar ve riskler
 
 - `feature/ui-analytics` branch'inde gerçek `fridgemind/inventory.py`, `recipe_engine.py`, `models.py` ve `image_recognition.py` yok; bu branch tek başına `streamlit run app.py` ile açılmaz. Uygulama `main` üzerinden çalıştırılmalı; yalnız arayüz geliştirmesi için `tests/fakes/dev_app.py` kullanılabilir.
-- UI testleri bu branch'te sahte modüllerle, `main`'de gerçek modüllerle de geçiyor (§9.5). Elle yapılacak uçtan uca doğrulama (T01–T16) kaldı.
+- UI testleri bu branch'te sahte modüllerle, `main`'de gerçek modüllerle de geçiyor (§10.4). Elle yapılacak uçtan uca doğrulama (T01–T16) kaldı.
 - ~~Gerçek `ValidationError`'ın `fridgemind.models` içinde olduğu varsayıldı.~~ Deneme birleştirmesinde doğrulandı: `ValidationError` 2. kişinin `fridgemind/models.py` dosyasında.
 - `tests/fakes/recipes.json` 5 tarif içeriyor. Gerçek 28 tarifin 3. kişinin `data/recipes.json` dosyasından yüklendiği deneme birleştirmesinde doğrulandı.
-- ~~Görüntü tanıma (`ultralytics`/`torch`) gerçek modülle henüz test edilmedi.~~ Paketler kuruldu; gerçek model test fotoğrafında doğru sonuç verdi ve görüntü tanıma testleri geçti (§8.3). Arayüzden fotoğraf yükleyerek uçtan uca deneme henüz yapılmadı.
-- Aynı fotoğrafın tekrar kaydedilmesi yalnız aynı oturum içinde engelleniyor. Oturumlar arası engel için veritabanında upload hash kaydı gerekir (V3 §16).
+- ~~Görüntü tanıma (`ultralytics`/`torch`) gerçek modülle henüz test edilmedi.~~ Paketler kuruldu; gerçek model test fotoğrafında doğru sonuç verdi ve görüntü tanıma testleri geçti (§8.3). Arayüzden fotoğraf yükleyerek uçtan uca deneme de yapıldı (§10.1).
+- Aynı fotoğrafın tekrar kaydedilmesi yalnız aynı oturum içinde engelleniyor. Oturumlar arası engel için veritabanında upload hash kaydı gerekir (V3 §16). Uçtan uca denemede doğrulandı: yeni bir oturumda aynı fotoğraf ikinci kez kaydedilebildi (§10.2).
 - `requirements.txt` ve `.gitignore` birleştirme sırasında iki tarafın satırları korunarak birleştirildi; Streamlit sürümü sabitlendi (§8.4). Paket listeleri tek kök `requirements.txt` dosyasında toplandı (§8.6). 1. kişinin branch'inde eski `fridgemind/requirements.txt` hâlâ duruyor; o dosya branch'te değiştirilip yeniden birleştirilirse çakışma çıkar, yeni paketler kök dosyaya eklenmeli.
 - `fridgemind/__init__.py` ortak dosyadır; sadeleştirme ekiple paylaşılmalı.
 
@@ -321,7 +321,7 @@ Bu önerilerin durumu §8'de işlendi.
 - ✅ Branch'ler §7.1'deki sırayla birleştirilmeli; iki "add/add" çakışması iki tarafın satırları korunarak çözülmeli. → Yapıldı (§8.1).
 - ✅ Streamlit sürümü sabitlenmeli (`streamlit>=1.66,<2`). → Yapıldı (§8.4). ✅ Paket listeleri tek `requirements.txt` içinde toplanmalı. → Yapıldı (§8.6).
 - ✅ `fridgemind/models/` (1. kişinin model ağırlıkları) ile `fridgemind/models.py` (2. kişinin veri modelleri) aynı adı taşıyordu; klasörün adı değiştirilmeli. → Yapıldı, klasör `fridgemind/weights/` oldu (§8.5).
-- ✅ `test_image_recognition.py` `ultralytics` ve `torch` kurulu ortamda çalıştırılmalı. → Yapıldı (§8.3). ⏳ Arayüzden fotoğraf yükleyerek uçtan uca deneme kaldı.
+- ✅ `test_image_recognition.py` `ultralytics` ve `torch` kurulu ortamda çalıştırılmalı. → Yapıldı (§8.3). ✅ Arayüzden fotoğraf yükleyerek uçtan uca deneme yapıldı (§10.1).
 - ⏳ Elle yapılacak uçtan uca doğrulama (T01–T16) `streamlit run app.py` ile yapılmalı.
 
 ---
@@ -496,7 +496,7 @@ Commit'ler: `ca77e20a` (birleştirme: `65400ba0`); `requirements.txt` `main`'de 
 - `tests/test_app.py`: değişiklik gerekmedi; 19 test geçiyor.
 - Görünüm, örnek verilerle doldurulmuş geçici bir kopyada dört sekmenin açık ve koyu temada ekran görüntüleri alınarak kontrol edildi. Geliştiricinin kendi veritabanı kullanılmadı.
 
-### 9.5 Güncel durum
+### 9.5 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -505,8 +505,59 @@ Commit'ler: `ca77e20a` (birleştirme: `65400ba0`); `requirements.txt` `main`'de 
 | `streamlit run app.py` | Hatasız açılıyor; dört sekme ve grafikler açık/koyu temada çalışıyor |
 | Özel CSS | Kullanılmadı; görünüm yalnız tema dosyası ve Streamlit özellikleriyle |
 
+---
+
+## 10. Fotoğraf akışının uçtan uca denenmesi (29 Kasım 2026)
+
+### 10.1 Deneme
+
+Fotoğraf yükleme → tespit → onay → kayıt akışı, gerçek bir kullanıcının yapacağı gibi tarayıcıda denendi.
+- **Ortam:** `main`'in geçici bir kopyası, boş veritabanı, gerçek YOLO modeli (`fridgemind/weights/fridgemind_best.pt`). Geliştiricinin kendi veritabanı kullanılmadı.
+- **Araç:** Playwright ile Chrome; tıklama, yazma ve seçim işlemleri arayüz üzerinden yapıldı.
+- **Fotoğraf:** veri setinin test fotoğraflarından biri; içinde 2 süt ve 4 yumurta tespit edildi.
+
+| Adım | Beklenen | Sonuç |
+|---|---|---|
+| Fotoğraf yükleme | Model hemen çalışmaz, yönerge görünür (4.5) | ✅ "Tespit et düğmesine basın" yönergesi çıktı |
+| Tespit et | Tespitler onay formunda, adet önerisi miktarda (4.4) | ✅ Süt (güven %41, 2 adet), yumurta (güven %36, 4 adet) |
+| Geçici dosya | Tespitten sonra silinir (4.5) | ✅ Kalıntı yok |
+| Sütün birimini litre yapmak | Adet önerisi litreye taşınmaz (4.4) | ✅ Miktar 2'den 0'a düştü, "Satır 1: Miktar sıfırdan büyük olmalı" uyarısı çıktı, kaydet düğmesi kapandı |
+| Süt için 1,5 girmek | Uyarı kalkar, kaydet açılır | ✅ |
+| Kaydet | Tek seferde toplu kayıt (4.4) | ✅ "2 malzeme envantere eklendi" |
+| Aynı fotoğrafı tekrar kaydetmek | Aynı oturumda engellenir (4.5) | ✅ Düğme kapalı, "Bu fotoğrafın malzemeleri zaten kaydedildi" |
+| Veritabanı | Kullanıcının onayladığı değerler | ✅ süt 1,5 litre, yumurta 4 adet, kaynak `image` |
+| Envanter ve tarif sekmeleri | Yeni malzemeler görünür, öneriler gelir | ✅ İki malzeme listelendi; 13 tarif önerisi, en üstte %100 eşleşme |
+
+**Son kullanma tarihi:** Tarih tarayıcı üzerinden üç yolla (doğrudan yazma, klavyeden harf harf yazma, takvimden seçme) girilmeye çalışıldı; ekransız (headless) tarayıcıda değer alana girmedi. Bunun tarih seçici ile ekransız tarayıcı arasındaki bir uyumsuzluk olduğu düşünülüyor, ancak kesinleştirilemedi. Tarihin kaydedildiği, aynı akış Streamlit'in test aracıyla (AppTest) gerçek model ve veritabanıyla çalıştırılarak doğrulandı:
+- yumurtaya verilen tarih veritabanına doğru yazıldı (`2026-12-06`),
+- işareti kaldırılan süt satırı kaydedilmedi.
+
+Tarih seçicinin gerçek bir tarayıcıda elle denenmesi kalan işlere eklendi.
+
+### 10.2 Bulgular
+
+- **Aynı fotoğraf farklı oturumda tekrar kaydedilebiliyor.** Yeni bir oturumda aynı fotoğraf yüklendiğinde yumurtalar ikinci kez eklendi. Bu, §6'da zaten bilinen bir sınırlamadır: tekrar kaydetme engeli oturuma bağlı (`saved_photo_ids`); oturumlar arası engel için veritabanında fotoğraf özeti (upload hash) tutulması gerekir (V3 §16). Bu, 2. kişinin veritabanı şemasını da etkilediği için ekipçe kararlaştırılmalı.
+- **Kaynak sütunu çevrilmemişti.** Envanter tablosundaki "Kaynak" sütunu Türkçe arayüzde de `image` / `manual` kodlarını gösteriyordu. Düzeltildi (§10.3).
+
+### 10.3 Düzeltme: Kaynak sütununun çevrilmesi
+
+- `fridgemind/translations.py`: `SOURCE_LABELS` sözlüğü ve `translate_source()` fonksiyonu eklendi. `manual` → Manuel / Manual / Manuell, `image` → Fotoğraf / Photo / Foto. Bilinmeyen kod aynen gösterilir.
+- `app.py`: envanter tablosunun Kaynak sütunu `translate_source()` ile gösteriliyor.
+- Veritabanında kod (`manual` / `image`) çevrilmeden kalıyor (§1'deki "veri anahtarları İngilizce kalır" kuralı).
+- `tests/test_app.py`: üç dilde sütunun çevrildiğini ve veritabanındaki kodların değişmediğini kontrol eden test eklendi (3 parametreli; UI testleri 19'dan 22'ye çıktı).
+
+### 10.4 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| `main`'deki tüm testler (görüntü tanıma dahil) | **197/197 geçti** |
+| `feature/ui-analytics` testleri (sahte modüllerle) | **50/50 geçti** |
+| Fotoğraf akışı (tarayıcıda, gerçek modelle) | Uçtan uca çalışıyor (§10.1) |
+| `streamlit run app.py` | Hatasız açılıyor; dört sekme ve grafikler açık/koyu temada çalışıyor |
+
 **Kalan işler:**
-- Arayüzden gerçek fotoğraf yükleyerek tespit → onay → kayıt akışının uçtan uca denenmesi.
+- Son kullanma tarihi seçicisinin gerçek bir tarayıcıda elle denenmesi.
 - Elle yapılacak T01–T16 kontrolleri.
+- Aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesini önlemek için veritabanında fotoğraf özeti tutulması (2. kişiyle birlikte karar).
 - 1. kişinin yeni paketleri bundan sonra kök `requirements.txt`'e eklemesi (branch'indeki eski `fridgemind/requirements.txt` dosyası artık kullanılmıyor).
 - Ekip üyelerinin `git pull` yapması; 1. kişinin, branch'ine eklenen iki commit (Pillow sürümü ve `weights/` klasörü) nedeniyle çalışmaya devam etmeden önce `git pull` yapması gerekiyor.
