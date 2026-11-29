@@ -17,7 +17,7 @@ def load_model():
 
     model_path = (
         Path(__file__).resolve().parent
-        / "models"
+        / "weights"
         / "fridgemind_best.pt"
     )
 

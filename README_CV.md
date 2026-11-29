@@ -181,7 +181,7 @@ Model File Size	Approximately 5.5 MB
 
 Model location:
 
-fridgemind/models/fridgemind_best.pt
+fridgemind/weights/fridgemind_best.pt
 
 The model is loaded using a path relative to the Python module rather than an absolute machine-specific path.
 
