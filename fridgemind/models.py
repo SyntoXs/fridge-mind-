@@ -1,40 +1,98 @@
-"""Ortak veri modelleri. Diğer modüller bu sınıfları/sözlük biçimlerini kullanır."""
+"""Ortak veri modelleri ve doğrulama (Kişi 2).
+
+Kişi 1 ve Kişi 3 isim normalleştirme için bu dosyadaki normalize_name'i import eder:
+    from .models import normalize_name
+"""
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field, asdict
 from datetime import date, datetime
 from typing import Optional
 
-ALLOWED_UNITS = {"g", "kg", "ml", "l", "piece"}
+ALLOWED_UNITS = {"piece", "g", "kg", "ml", "l"}
 ALLOWED_SOURCES = {"manual", "image"}
-EVENT_TYPES = {"consumed", "wasted"}
+EVENT_TYPES = {"used", "wasted"}
+WASTE_REASONS = {"expired", "spoiled", "over_purchase", "leftover", "other"}
+
+# Açık alias sözlüğü (V3 2.5). Genel "sondaki s'yi sil" kuralı YOK:
+# asparagus, hummus gibi isimler bozulmaz. Yeni çoğul/eş anlamlı eklemek için
+# yalnızca bu sözlüğü güncelleyin; anahtarlar küçük harf olmalı.
+ALIASES = {
+    "tomatoes": "tomato",
+    "potatoes": "potato",
+    "eggs": "egg",
+    "berries": "berry",
+    "apples": "apple",
+    "bananas": "banana",
+    "carrots": "carrot",
+    "onions": "onion",
+    "peppers": "pepper",
+    "lemons": "lemon",
+    "cucumbers": "cucumber",
+}
 
 
 class ValidationError(ValueError):
-    """Geçersiz envanter verisi için kontrollü hata."""
+    """Geçersiz envanter verisi için kontrollü hata. ValueError alt sınıfıdır."""
 
 
-def normalize_name(name: str) -> str:
-    """'  Tomatoes ' -> 'tomato'. Ekip ortak isim kuralını kesinleştirince burası güncellenir."""
+def normalize_name(name) -> str:
+    """'  Tomatoes ' -> 'tomato'. Idempotent: iki kez çağırmak aynı sonucu verir."""
     if not isinstance(name, str) or not name.strip():
         raise ValidationError("Malzeme adı boş olamaz.")
-    n = " ".join(name.strip().lower().split())
-    if n.endswith("oes"):          # tomatoes -> tomato
-        n = n[:-2]
-    elif n.endswith("s") and not n.endswith("ss"):
-        n = n[:-1]                 # eggs -> egg
-    return n
+    n = " ".join(name.lower().split())
+    return ALIASES.get(n, n)
+
+
+def validate_quantity(value, positive: bool = False) -> float:
+    """Sonlu sayı döndürür. Stokta >= 0, işlemde (positive=True) > 0 şartı."""
+    try:
+        if isinstance(value, bool):
+            raise ValueError
+        q = float(value)
+    except (TypeError, ValueError, OverflowError):
+        raise ValidationError(f"Geçersiz miktar: {value!r}")
+    if not math.isfinite(q) or q < 0 or (positive and q == 0):
+        raise ValidationError(f"Geçersiz miktar: {value!r}")
+    return q
 
 
 def parse_date(value) -> Optional[date]:
-    if value is None or value == "":
+    """Yalnızca None, date (datetime hariç) veya tam 'YYYY-MM-DD' string kabul eder."""
+    if value is None:
         return None
+    if isinstance(value, datetime):
+        raise ValidationError("Tarih saat içermemeli; YYYY-MM-DD kullanın.")
     if isinstance(value, date):
         return value
-    try:
-        return date.fromisoformat(str(value))
-    except ValueError:
-        raise ValidationError(f"Tarih YYYY-MM-DD biçiminde olmalı: {value!r}")
+    if isinstance(value, str):
+        try:
+            d = date.fromisoformat(value)
+        except ValueError:
+            d = None
+        if d is not None and d.isoformat() == value:
+            return d
+    raise ValidationError(f"Tarih YYYY-MM-DD biçiminde olmalı: {value!r}")
+
+
+def validate_unit(unit) -> str:
+    if unit not in ALLOWED_UNITS:
+        raise ValidationError(f"Geçersiz birim {unit!r}. İzin verilenler: {sorted(ALLOWED_UNITS)}")
+    return unit
+
+
+def validate_reason(event_type: str, reason) -> Optional[str]:
+    """used için neden None olmalı; wasted için WASTE_REASONS içinden biri zorunlu."""
+    if event_type not in EVENT_TYPES:
+        raise ValidationError(f"Geçersiz olay türü: {event_type!r}")
+    if event_type == "used":
+        if reason is not None:
+            raise ValidationError("Tüketim (used) olayında neden olmaz.")
+        return None
+    if reason not in WASTE_REASONS:
+        raise ValidationError(f"Geçersiz israf nedeni {reason!r}. İzin verilenler: {sorted(WASTE_REASONS)}")
+    return reason
 
 
 @dataclass
@@ -49,16 +107,10 @@ class Ingredient:
 
     def __post_init__(self):
         self.name = normalize_name(self.name)
-        try:
-            self.quantity = float(self.quantity)
-        except (TypeError, ValueError):
-            raise ValidationError(f"Miktar sayı olmalı: {self.quantity!r}")
-        if self.quantity < 0:
-            raise ValidationError("Miktar negatif olamaz.")
-        if self.unit not in ALLOWED_UNITS:
-            raise ValidationError(f"Geçersiz birim {self.unit!r}. İzin verilenler: {sorted(ALLOWED_UNITS)}")
+        self.quantity = validate_quantity(self.quantity)
+        self.unit = validate_unit(self.unit)
         if self.source not in ALLOWED_SOURCES:
-            raise ValidationError(f"Geçersiz kaynak {self.source!r}.")
+            raise ValidationError(f"Geçersiz kaynak {self.source!r}. İzin verilenler: {sorted(ALLOWED_SOURCES)}")
         self.expiry_date = parse_date(self.expiry_date)
 
     def is_expired(self, today: Optional[date] = None) -> bool:
@@ -71,7 +123,7 @@ class Ingredient:
         return (self.expiry_date - (today or date.today())).days
 
     def to_dict(self) -> dict:
-        """Kişi 3 ve Kişi 4'e verilecek ortak biçim."""
+        """Ortak Ingredient sözleşmesi (+ created_at ekstra alanı)."""
         d = asdict(self)
         d["expiry_date"] = self.expiry_date.isoformat() if self.expiry_date else None
         return d

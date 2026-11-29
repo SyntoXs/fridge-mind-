@@ -1,47 +1,84 @@
-"""Envanter modülü: CRUD, doğrulama, fotoğraf sonuçlarının aktarımı, tüketim/israf kayıtları."""
+"""Envanter modülü (Kişi 2): Inventory sınıfı + UI'nın çağırdığı modül seviyesi adaptörler.
+
+Ortak API (V3 §01) — Kişi 4 yalnızca bunları import eder, SQL çalıştırmaz:
+    init_db() -> None
+    add_ingredient(name, quantity, unit, expiry_date=None, source="manual") -> int
+    get_ingredients() -> list[dict]
+    update_ingredient(ingredient_id, **changes) -> bool
+    delete_ingredient(ingredient_id) -> bool
+    use_ingredient(ingredient_id, amount) -> bool
+    record_waste(ingredient_id, amount, reason) -> None
+    get_events() -> list[dict]
+    add_confirmed_ingredients(confirmed: list[dict]) -> list[int]
+
+Hata davranışı: olmayan ID -> bool fonksiyonlarda False; geçersiz veri -> ValidationError
+(ValueError alt sınıfı). record_waste başarısızsa istisna (KeyError / ValidationError).
+"""
 from __future__ import annotations
 
 import sqlite3
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from typing import Iterable, Optional
 
-from .database import get_connection, DEFAULT_DB_PATH
-from .models import Ingredient, ValidationError, EVENT_TYPES, normalize_name
+from . import database
+from .database import get_connection
+from .models import (Ingredient, ValidationError, EVENT_TYPES, validate_quantity,
+                     validate_reason)
+
+# Adaptörlerin kullandığı veritabanı yolu. Testler bunu geçici bir dosyaya çevirebilir.
+DB_PATH = database.DEFAULT_DB_PATH
+
+UPDATABLE_FIELDS = {"name", "quantity", "unit", "expiry_date"}
+_EPS = 1e-9
 
 
 class Inventory:
-    def __init__(self, db_path=DEFAULT_DB_PATH, conn: Optional[sqlite3.Connection] = None):
-        self.conn = conn or get_connection(db_path)
+    def __init__(self, db_path=None, conn: Optional[sqlite3.Connection] = None):
+        """conn verilirse o bağlantı kullanılır (testlerde :memory:). Şema için önce init_db çağrılmalı."""
+        self.conn = conn or get_connection(db_path if db_path is not None else DB_PATH)
+
+    # ---------- işlem yardımcısı ----------
+    @contextmanager
+    def _transaction(self):
+        """BEGIN IMMEDIATE ... COMMIT; hata olursa ROLLBACK ve istisna yeniden fırlatılır."""
+        self.conn.execute("BEGIN IMMEDIATE")
+        try:
+            yield
+        except BaseException:
+            self.conn.execute("ROLLBACK")
+            raise
+        else:
+            self.conn.execute("COMMIT")
 
     # ---------- CREATE ----------
     def add(self, ingredient: Ingredient) -> Ingredient:
         """Aynı isim+birim+tarih varsa miktarı artırır (yinelenen kayıt oluşturmaz)."""
-        existing = self._find_same(ingredient)
-        if existing:
-            existing.quantity += ingredient.quantity
-            return self.update(existing.id, quantity=existing.quantity)
-        cur = self.conn.execute(
-            "INSERT INTO ingredients (name, quantity, unit, expiry_date, source, created_at) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            (ingredient.name, ingredient.quantity, ingredient.unit,
-             ingredient.to_dict()["expiry_date"], ingredient.source, ingredient.created_at),
-        )
-        self.conn.commit()
-        ingredient.id = cur.lastrowid
-        return ingredient
+        with self._transaction():
+            return self._add_no_commit(ingredient)
 
     def add_from_detections(self, confirmed: Iterable[dict]) -> list[Ingredient]:
-        """Kişi 1 + Kişi 4 akışı: kullanıcının onayladığı ve miktar/birim/tarih tamamladığı tespitler.
-        Beklenen öğe: {"name": "tomato", "quantity": 3, "unit": "piece", "expiry_date": "2026-11-20"}"""
-        added = []
-        for d in confirmed:
-            added.append(self.add(Ingredient(
-                name=d["name"], quantity=d.get("quantity", 1), unit=d.get("unit", "piece"),
-                expiry_date=d.get("expiry_date"), source="image")))
-        return added
+        """Kullanıcının onayladığı fotoğraf sonuçlarını TEK transaction'da kaydeder.
+        Her öğede name, quantity, unit zorunlu; expiry_date isteğe bağlı.
+        Biri hatalıysa hiçbiri eklenmez."""
+        if isinstance(confirmed, (str, bytes, dict)):
+            raise ValidationError("Onaylı malzemeler liste olmalı.")
+        items = []
+        for i, d in enumerate(confirmed):
+            if not isinstance(d, dict):
+                raise ValidationError(f"{i}. öğe sözlük olmalı.")
+            missing = {"name", "quantity", "unit"} - d.keys()
+            if missing:
+                raise ValidationError(f"{i}. öğede eksik alan: {sorted(missing)}")
+            items.append(Ingredient(name=d["name"], quantity=d["quantity"], unit=d["unit"],
+                                    expiry_date=d.get("expiry_date"), source="image"))
+        with self._transaction():
+            return [self._add_no_commit(item) for item in items]
 
     # ---------- READ ----------
     def get(self, ingredient_id: int) -> Ingredient:
+        if isinstance(ingredient_id, bool) or not isinstance(ingredient_id, int):
+            raise KeyError(f"Malzeme bulunamadı: id={ingredient_id!r}")
         row = self.conn.execute("SELECT * FROM ingredients WHERE id = ?", (ingredient_id,)).fetchone()
         if row is None:
             raise KeyError(f"Malzeme bulunamadı: id={ingredient_id}")
@@ -51,15 +88,15 @@ class Inventory:
         sql = "SELECT * FROM ingredients"
         if not include_empty:
             sql += " WHERE quantity > 0"
-        sql += " ORDER BY expiry_date IS NULL, expiry_date, name"
+        sql += " ORDER BY expiry_date IS NULL, expiry_date, name, id"
         return [Ingredient.from_row(r) for r in self.conn.execute(sql)]
 
-    def available_names(self) -> set[str]:
-        """Kişi 3'ün tarif motoru için: süresi geçmemiş ve miktarı > 0 olan malzeme isimleri."""
-        return {i.name for i in self.list_all() if not i.is_expired()}
+    def available_names(self, today: Optional[date] = None) -> set[str]:
+        """Süresi geçmemiş (bugün dolan dahil) ve miktarı > 0 olan malzeme isimleri."""
+        return {i.name for i in self.list_all() if not i.is_expired(today)}
 
     def expiring_soon(self, days: int = 3, today: Optional[date] = None) -> list[Ingredient]:
-        """Süresi henüz GEÇMEMİŞ ama `days` gün içinde dolacak ürünler."""
+        """Süresi GEÇMEMİŞ ama bugün dahil `days` gün içinde dolacak ürünler."""
         today = today or date.today()
         return [i for i in self.list_all()
                 if i.expiry_date and today <= i.expiry_date <= today + timedelta(days=days)]
@@ -67,60 +104,89 @@ class Inventory:
     def expired(self, today: Optional[date] = None) -> list[Ingredient]:
         return [i for i in self.list_all() if i.is_expired(today)]
 
+    def events(self, event_type: Optional[str] = None) -> list[dict]:
+        """Ortak Event sözleşmesindeki sözlükler (Kişi 4'ün analizi için)."""
+        sql, params = "SELECT * FROM consumption_events", ()
+        if event_type is not None:
+            if event_type not in EVENT_TYPES:
+                raise ValidationError(f"Geçersiz olay türü: {event_type!r}")
+            sql, params = sql + " WHERE event_type = ?", (event_type,)
+        return [dict(r) for r in self.conn.execute(sql + " ORDER BY event_date, id", params)]
+
     # ---------- UPDATE ----------
     def update(self, ingredient_id: int, **fields) -> Ingredient:
-        current = self.get(ingredient_id)
-        data = current.to_dict()
-        data.update(fields)
-        updated = Ingredient(**data)          # doğrulama tekrar çalışır
-        self.conn.execute(
-            "UPDATE ingredients SET name=?, quantity=?, unit=?, expiry_date=? WHERE id=?",
-            (updated.name, updated.quantity, updated.unit, updated.to_dict()["expiry_date"], ingredient_id),
-        )
-        self.conn.commit()
-        return updated
+        """Yalnızca name, quantity, unit, expiry_date güncellenebilir.
+        Başka bir kayıtla çakışırsa (aynı isim+birim+tarih) veritabanı değişmez, ValidationError."""
+        with self._transaction():
+            return self._update_no_commit(ingredient_id, **fields)
 
     # ---------- DELETE ----------
     def delete(self, ingredient_id: int) -> None:
-        self.get(ingredient_id)               # yoksa KeyError
-        self.conn.execute("DELETE FROM ingredients WHERE id = ?", (ingredient_id,))
-        self.conn.commit()
+        """Malzemeyi siler; geçmiş olaylar korunur (ingredient_id NULL olur, isim kalır)."""
+        with self._transaction():
+            self.get(ingredient_id)               # yoksa KeyError
+            self.conn.execute("DELETE FROM ingredients WHERE id = ?", (ingredient_id,))
 
     # ---------- TÜKETİM / İSRAF ----------
-    def consume(self, ingredient_id: int, amount: float) -> Ingredient:
-        return self._record_event(ingredient_id, amount, "consumed")
+    def consume(self, ingredient_id: int, amount) -> Ingredient:
+        return self._record_event(ingredient_id, amount, "used")
 
-    def discard(self, ingredient_id: int, amount: Optional[float] = None) -> Ingredient:
-        """amount verilmezse kalan miktarın tamamı atılmış sayılır."""
-        if amount is None:
-            amount = self.get(ingredient_id).quantity
-        return self._record_event(ingredient_id, amount, "wasted")
+    def discard(self, ingredient_id: int, amount, reason: str) -> Ingredient:
+        """reason: expired, spoiled, over_purchase, leftover, other."""
+        return self._record_event(ingredient_id, amount, "wasted", reason)
 
-    def events(self, event_type: Optional[str] = None) -> list[dict]:
-        """Kişi 4'ün analiz modülü için ham olay kayıtları."""
-        sql, params = "SELECT * FROM events", ()
-        if event_type:
-            sql, params = sql + " WHERE event_type = ?", (event_type,)
-        return [dict(r) for r in self.conn.execute(sql + " ORDER BY created_at", params)]
+    # ---------- iç yardımcılar (commit YAPMAZ; çağıran transaction açar) ----------
+    def _add_no_commit(self, ing: Ingredient) -> Ingredient:
+        existing = self._find_same(ing)
+        if existing:
+            return self._update_no_commit(existing.id, quantity=existing.quantity + ing.quantity)
+        cur = self.conn.execute(
+            "INSERT INTO ingredients (name, quantity, unit, expiry_date, source, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (ing.name, ing.quantity, ing.unit, ing.to_dict()["expiry_date"], ing.source, ing.created_at),
+        )
+        ing.id = cur.lastrowid
+        return ing
 
-    # ---------- yardımcılar ----------
-    def _record_event(self, ingredient_id: int, amount: float, event_type: str) -> Ingredient:
-        assert event_type in EVENT_TYPES
-        item = self.get(ingredient_id)
-        if amount is None or amount <= 0:
-            raise ValidationError("Miktar pozitif olmalı.")
-        if amount > item.quantity:
-            raise ValidationError(
-                f"Envanterde {item.quantity} {item.unit} {item.name} var; {amount} düşülemez.")
-        with self.conn:                       # iki yazma tek işlemde (atomik)
+    def _update_no_commit(self, ingredient_id: int, **fields) -> Ingredient:
+        extra = set(fields) - UPDATABLE_FIELDS
+        if extra:
+            raise ValidationError(f"Geçersiz güncelleme alanı: {sorted(extra)}")
+        data = self.get(ingredient_id).to_dict()
+        data.update(fields)
+        updated = Ingredient(**data)             # doğrulama tekrar çalışır
+        try:
             self.conn.execute(
-                "INSERT INTO events (ingredient_id, name, quantity, unit, event_type, created_at) "
-                "VALUES (?, ?, ?, ?, ?, ?)",
-                (item.id, item.name, amount, item.unit, event_type,
-                 datetime.now().isoformat(timespec="seconds")),
+                "UPDATE ingredients SET name=?, quantity=?, unit=?, expiry_date=? WHERE id=?",
+                (updated.name, updated.quantity, updated.unit,
+                 updated.to_dict()["expiry_date"], ingredient_id),
             )
-            self.conn.execute("UPDATE ingredients SET quantity = quantity - ? WHERE id = ?",
-                              (amount, item.id))
+        except sqlite3.IntegrityError as exc:
+            raise ValidationError(
+                "Aynı isim, birim ve son kullanma tarihine sahip başka bir kayıt var.") from exc
+        return updated
+
+    def _record_event(self, ingredient_id: int, amount, event_type: str,
+                      reason: Optional[str] = None) -> Ingredient:
+        reason = validate_reason(event_type, reason)
+        amount = validate_quantity(amount, positive=True)
+        with self._transaction():                # stok okuma + azaltma + olay tek işlemde
+            item = self.get(ingredient_id)
+            if amount > item.quantity + _EPS:
+                raise ValidationError(
+                    f"Yetersiz stok: {item.quantity:g} {item.unit} {item.name} var, {amount:g} düşülemez.")
+            remaining = item.quantity - amount
+            if abs(remaining) < _EPS:
+                remaining = 0.0
+            self.conn.execute("UPDATE ingredients SET quantity = ? WHERE id = ?",
+                              (remaining, item.id))
+            self.conn.execute(
+                "INSERT INTO consumption_events "
+                "(ingredient_id, ingredient_name, event_type, quantity, unit, event_date, reason) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (item.id, item.name, event_type, amount, item.unit,
+                 date.today().isoformat(), reason),
+            )
         return self.get(ingredient_id)
 
     def _find_same(self, ing: Ingredient) -> Optional[Ingredient]:
@@ -129,3 +195,72 @@ class Inventory:
             (ing.name, ing.unit, ing.to_dict()["expiry_date"] or ""),
         ).fetchone()
         return Ingredient.from_row(row) if row else None
+
+
+# =====================================================================
+# Modül seviyesi adaptörler (V3 2.1) — her çağrı kendi bağlantısını açıp kapatır.
+# =====================================================================
+@contextmanager
+def open_inventory():
+    inv = Inventory(db_path=DB_PATH)
+    try:
+        yield inv
+    finally:
+        inv.conn.close()
+
+
+def init_db() -> None:
+    """Uygulama açılışında bir kez çağrılır. Tekrar çağrılması veri silmez."""
+    database.init_db(DB_PATH)
+
+
+def add_ingredient(name, quantity, unit, expiry_date=None, source="manual") -> int:
+    with open_inventory() as inv:
+        return inv.add(Ingredient(name, quantity, unit, expiry_date, source)).id
+
+
+def get_ingredients() -> list[dict]:
+    with open_inventory() as inv:
+        return [i.to_dict() for i in inv.list_all()]
+
+
+def update_ingredient(ingredient_id, **changes) -> bool:
+    with open_inventory() as inv:
+        try:
+            inv.update(ingredient_id, **changes)
+        except KeyError:
+            return False
+        return True
+
+
+def delete_ingredient(ingredient_id) -> bool:
+    with open_inventory() as inv:
+        try:
+            inv.delete(ingredient_id)
+        except KeyError:
+            return False
+        return True
+
+
+def use_ingredient(ingredient_id, amount) -> bool:
+    with open_inventory() as inv:
+        try:
+            inv.consume(ingredient_id, amount)
+        except KeyError:
+            return False
+        return True
+
+
+def record_waste(ingredient_id, amount, reason) -> None:
+    with open_inventory() as inv:
+        inv.discard(ingredient_id, amount, reason)
+
+
+def get_events() -> list[dict]:
+    with open_inventory() as inv:
+        return inv.events()
+
+
+def add_confirmed_ingredients(confirmed: list[dict]) -> list[int]:
+    with open_inventory() as inv:
+        return [item.id for item in inv.add_from_detections(confirmed)]
