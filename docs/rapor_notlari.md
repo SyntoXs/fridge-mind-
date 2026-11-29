@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 218/218 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14). Ekip onayı bekleniyor.
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 218/218 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15). Ekip onayı bekleniyor.
 
 ---
 
@@ -792,7 +792,7 @@ Commit'ler: `663bd3c1` (`main`, requirements), `c796719c` ve `cd416362` (4. kiş
 
 - Windows komutları denenmedi (geliştirme bilgisayarı macOS); bu durum `docs/rapor_virtual_environment.md`'de de belirtildi.
 
-### 14.5 Güncel durum
+### 14.5 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -800,8 +800,54 @@ Commit'ler: `663bd3c1` (`main`, requirements), `c796719c` ve `cd416362` (4. kiş
 | `main`'deki tüm testler (görüntü tanıma dahil) | **218/218 geçti** |
 | Kurulum belgeleri | `README.md` ve `docs/rapor_virtual_environment.md` hazır; macOS'ta sıfırdan kurulumla doğrulandı |
 
+---
+
+## 15. Feature branch'lerinin `main` ile eşitlenmesi (29 Kasım 2026)
+
+### 15.1 Sorun
+
+Sanal ortam branch'e değil, bilgisayara ve proje klasörüne bağlıdır: `.venv` Git'e eklenmediği için `git checkout` ile branch değiştirildiğinde değişmez ve her ekip üyesinin bilgisayarında tek bir sanal ortam bütün branch'lerde kullanılabilir. Ancak branch'lerdeki paket listeleri birbirinden farklıydı:
+
+| Branch | Paket listesi (önce) |
+|---|---|
+| `main`, `feature/ui-analytics` | Kökte 9 paketlik, sabit sürümlü `requirements.txt` |
+| `feature/image-recognition` | Kökte `requirements.txt` yok; eski `fridgemind/requirements.txt` (6 paket) |
+| `feature/inventory` | `requirements.txt` var ama yalnız açıklama satırı içeriyor |
+| `feature/recipe-engine` | Paket listesi yok |
+
+Bu durumda yalnız kendi branch'ini indiren bir ekip üyesi README'deki `pip install -r requirements.txt` adımını uygulayamıyordu; README ve sanal ortam raporu da yalnız `main`'de ve 4. kişinin branch'indeydi.
+
+### 15.2 Yapılan
+
+Ekip üyelerinin onayıyla üç branch `main`'in güncel hâline getirildi:
+- Üç branch'te de `main`'de olmayan commit yoktu (hepsi daha önce `main`'e birleştirilmişti). Bu yüzden ayrı bir birleştirme commit'i gerekmedi; branch'ler `main`'e ileri sarıldı (fast-forward).
+- Gönderim zorlamasız (force kullanılmadan) yapıldı; böylece arada bir branch'e yeni commit gelmiş olsaydı GitHub gönderimi reddedecekti. Hiçbir commit silinmedi.
+
+| Branch | Önce | Sonra |
+|---|---|---|
+| `feature/image-recognition` | `99d5aafd` | `7f7d8615` |
+| `feature/inventory` | `fab16905` | `7f7d8615` |
+| `feature/recipe-engine` | `ade9b3e1` | `7f7d8615` |
+
+`7f7d8615`'te `main`'deki 218 testin hepsi geçiyordu. Bu adımla her branch'e sabit sürümlü `requirements.txt`, Kurulum bölümlü `README.md`, `docs/rapor_virtual_environment.md` ve bugünkü bütün düzeltmeler geldi; `feature/image-recognition`'daki eski `fridgemind/requirements.txt` kalktı (`main`'de daha önce silinmişti, §8.6).
+
+### 15.3 Ekip üyelerinin yapması gerekenler
+
+1. Kendi branch'inde `git pull`. Yerelde gönderilmemiş commit yoksa ileri sarılır; varsa Git bir birleştirme yapar.
+2. Sanal ortam etkinken `python -m pip install -r requirements.txt` (paket listesi artık bütün branch'lerde aynı).
+3. Yeni bir paket gerektiğinde kökteki `requirements.txt`'e, sürümüyle birlikte eklenmesi.
+
+Branch başına ayrı sanal ortam gerekmez; ayrı ortam ancak iki branch aynı paketin uyuşmayan sürümlerini isteseydi gerekirdi. Şu an bütün branch'ler aynı listeyi kullanıyor.
+
+### 15.4 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti**; T16 ekip onayı bekleniyor |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **218/218 geçti** |
+| Feature branch'leri | Üçü de `7f7d8615`'e eşitlendi; aynı `requirements.txt`'i kullanıyor |
+
 **Kalan işler:**
 - Ekip onayı (`docs/kabul_testleri/README.md` sonundaki tablo).
 - Windows'ta README kurulum adımlarının bir ekip üyesi tarafından denenmesi (1. kişi Windows kullanıyor, `README_CV.md`).
-- 1. kişinin yeni paketleri bundan sonra kök `requirements.txt`'e eklemesi (branch'indeki eski `fridgemind/requirements.txt` dosyası artık kullanılmıyor).
-- 1. kişinin branch'ine yeni bir commit eklendi (hata sınıfları, `99d5aafd`); 1. kişi çalışmaya devam etmeden önce yeniden `git pull` yapmalı. Önceki commit'ler için ekip `git pull` yaptığını bildirdi.
+- 1., 2. ve 3. kişinin kendi branch'lerinde `git pull` ve ardından `python -m pip install -r requirements.txt` yapması (§15.3).
