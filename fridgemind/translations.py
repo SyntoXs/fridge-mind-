@@ -338,6 +338,21 @@ UI_STRINGS = {
         "en": "Press 'Detect' to find ingredients.",
         "de": "Drücken Sie 'Erkennen', um Zutaten zu finden.",
     },
+    "error_invalid_image": {
+        "tr": "Bu dosya geçerli bir resim değil. Lütfen başka bir fotoğraf seçin.",
+        "en": "This file is not a valid image. Please choose another photo.",
+        "de": "Diese Datei ist kein gültiges Bild. Bitte wählen Sie ein anderes Foto.",
+    },
+    "error_unsupported_format": {
+        "tr": "Bu dosya türü desteklenmiyor. Lütfen jpg, png veya webp fotoğraf seçin.",
+        "en": "This file type is not supported. Please choose a jpg, png or webp photo.",
+        "de": "Dieser Dateityp wird nicht unterstützt. Bitte wählen Sie ein jpg-, png- oder webp-Foto.",
+    },
+    "error_model_missing": {
+        "tr": "Görüntü tanıma modeli bulunamadı. Malzemeleri aşağıdan manuel ekleyebilirsiniz.",
+        "en": "The image recognition model was not found. You can add ingredients manually below.",
+        "de": "Das Bilderkennungsmodell wurde nicht gefunden. Sie können Zutaten unten manuell hinzufügen.",
+    },
     "image_module_unavailable": {
         "tr": "Görüntü tanıma kullanılamıyor. Malzemeleri aşağıdan manuel ekleyebilirsiniz.",
         "en": "Image recognition is unavailable. You can add ingredients manually below.",

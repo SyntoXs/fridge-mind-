@@ -70,6 +70,17 @@ except Exception as exc:  # ImportError, OSError (torch DLL) vb.
     detect_ingredients = None
     CV_IMPORT_ERROR = exc
 
+# Kişi 1'in hata türleri: kullanıcıya doğru mesajı göstermek için. Eski bir
+# modülde yoksa beklenmeyen hata gibi gösterilir.
+try:
+    from fridgemind.image_recognition import (
+        InvalidImageError,
+        ModelNotFoundError,
+        UnsupportedImageFormatError,
+    )
+except Exception:
+    InvalidImageError = ModelNotFoundError = UnsupportedImageFormatError = None
+
 from fridgemind.analytics import (  # noqa: E402
     get_expired,
     get_expiring_soon,
@@ -296,6 +307,35 @@ def photo_already_saved(photo_id: str) -> bool:
         return False
 
 
+def detect_error_kind(exc: Exception) -> str:
+    """Tespit hatasını kullanıcıya gösterilecek mesaj türüne çevirir."""
+    def is_a(cls) -> bool:
+        return cls is not None and isinstance(exc, cls)
+
+    if is_a(UnsupportedImageFormatError):
+        return "unsupported_format"
+    if is_a(InvalidImageError):
+        return "invalid_image"
+    if is_a(ModelNotFoundError):
+        return "model_missing"
+    return "other"
+
+
+def show_detect_error(error: dict) -> None:
+    """Dosya sorunu kullanıcıya 'başka fotoğraf seçin' olarak; yalnız gerçekten
+    kullanılamıyorsa 'görüntü tanıma kullanılamıyor' olarak gösterilir."""
+    kind = error["kind"]
+    if kind == "invalid_image":
+        st.warning(t("error_invalid_image"), icon=":material/broken_image:")
+    elif kind == "unsupported_format":
+        st.warning(t("error_unsupported_format"), icon=":material/broken_image:")
+    elif kind == "model_missing":
+        st.error(t("error_model_missing"), icon=":material/error:")
+    else:
+        st.error(f"{t('image_error')}: {error['detail']}", icon=":material/error:")
+        st.info(t("image_module_unavailable"), icon=":material/edit_note:")
+
+
 def render_photo_section() -> None:
     """4.5 — Inference yalnız 'Tespit et' ile çalışır, sonuç session_state'te."""
     uploaded_file = st.file_uploader(t("photo_uploader_label"), type=PHOTO_TYPES)
@@ -321,14 +361,16 @@ def render_photo_section() -> None:
         except Exception as exc:  # model yok, bozuk dosya vb.
             logger.exception("Görüntü tanıma hatası")
             st.session_state["detections"] = None
-            st.session_state["detect_error"] = f"{type(exc).__name__}: {exc}"
+            st.session_state["detect_error"] = {
+                "kind": detect_error_kind(exc),
+                "detail": f"{type(exc).__name__}: {exc}",
+            }
         finally:
             if image_path:
                 Path(image_path).unlink(missing_ok=True)
 
     if st.session_state.get("detect_error"):
-        st.error(f"{t('image_error')}: {st.session_state['detect_error']}", icon=":material/error:")
-        st.info(t("image_module_unavailable"), icon=":material/edit_note:")
+        show_detect_error(st.session_state["detect_error"])
         return
 
     detections = st.session_state.get("detections")

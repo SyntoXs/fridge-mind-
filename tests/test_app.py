@@ -339,6 +339,37 @@ def test_missing_model_shows_error_and_manual_still_available(uploaded):
     assert [i["name"] for i in fake_inv.get_ingredients()] == ["flour"]
 
 
+# --- Tespit hatası türüne göre mesaj (kabul testi T06 bulgusu) ---
+def test_invalid_image_shows_choose_another_photo(uploaded):
+    fake_cv.RAISE = fake_cv.InvalidImageError("The selected file is not a valid image.")
+    at = detect(run_app())
+    assert "This file is not a valid image" in texts(at.warning)
+    assert "Image recognition is unavailable" not in texts(at.info)   # yanıltıcı mesaj yok
+    assert "ValueError" not in texts(at.error) + texts(at.warning)      # teknik ad gösterilmez
+    at = submit_manual(at, "flour")
+    assert [i["name"] for i in fake_inv.get_ingredients()] == ["flour"]
+
+
+def test_unsupported_format_message(uploaded):
+    fake_cv.RAISE = fake_cv.UnsupportedImageFormatError("Unsupported image format.")
+    at = detect(run_app())
+    assert "jpg, png or webp" in texts(at.warning)
+
+
+def test_model_not_found_message(uploaded):
+    fake_cv.RAISE = fake_cv.ModelNotFoundError("Model file not found: weights/fridgemind_best.pt")
+    at = detect(run_app("tr"))
+    assert "Görüntü tanıma modeli bulunamadı" in texts(at.error)
+    assert "manuel" in texts(at.error)
+
+
+def test_unexpected_error_still_shows_details(uploaded):
+    fake_cv.RAISE = RuntimeError("CUDA çöktü")
+    at = detect(run_app())
+    assert "RuntimeError: CUDA çöktü" in texts(at.error)
+    assert "Image recognition is unavailable" in texts(at.info)
+
+
 def test_failed_batch_save_keeps_photo_unsaved(uploaded, monkeypatch):
     def boom(confirmed, photo_hash=None):
         raise fakes.models.ValidationError("bad row")
