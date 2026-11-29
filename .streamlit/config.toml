@@ -1,0 +1,32 @@
+# FridgeMind arayüz teması (Kişi 4)
+# Açık ve koyu mod birlikte tanımlı; kullanıcı Streamlit ayarlarından geçiş yapabilir.
+
+[theme]
+baseRadius = "0.6rem"
+buttonRadius = "0.6rem"
+showWidgetBorder = true
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+
+[theme.light]
+primaryColor = "#2E7D5B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F7F4"
+textColor = "#1F2A24"
+borderColor = "#D5E3DA"
+dataframeHeaderBackgroundColor = "#E6F0EA"
+
+[theme.light.sidebar]
+backgroundColor = "#EAF3EE"
+secondaryBackgroundColor = "#FFFFFF"
+
+[theme.dark]
+primaryColor = "#4CB685"
+backgroundColor = "#0F1714"
+secondaryBackgroundColor = "#18241F"
+textColor = "#E3ECE6"
+borderColor = "#2A3A33"
+dataframeHeaderBackgroundColor = "#1E2D27"
+
+[theme.dark.sidebar]
+backgroundColor = "#131E1A"
+secondaryBackgroundColor = "#0F1714"

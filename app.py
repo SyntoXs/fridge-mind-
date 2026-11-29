@@ -14,7 +14,7 @@ from pathlib import Path
 import streamlit as st
 
 # 4.3 — st.set_page_config ilk Streamlit çağrısıdır.
-st.set_page_config(page_title="FridgeMind 2.0", layout="wide")
+st.set_page_config(page_title="FridgeMind 2.0", page_icon=":material/kitchen:", layout="wide")
 
 ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
@@ -144,11 +144,11 @@ def units_of(rows: list[dict], key: str = "unit") -> list[str]:
 if "language" not in st.session_state:
     st.session_state["language"] = "tr"
 
-st.title(t("app_title"))
+st.title(t("app_title"), icon=":material/kitchen:")
 st.caption(t("app_subtitle"))
 
 with st.sidebar:
-    st.header(t("language_label"))
+    st.subheader(t("language_label"), icon=":material/translate:")
     lang = st.radio(
         "Language",
         options=["tr", "en", "de"],
@@ -163,7 +163,7 @@ with st.sidebar:
 
 flash = st.session_state.pop("flash", None)
 if flash:
-    st.success(flash)
+    st.success(flash, icon=":material/check_circle:")
 
 # Veri tabanı ve envanter — hata boş envanter gibi gösterilmez.
 inventory_error = None
@@ -184,10 +184,10 @@ def inventory_failed() -> bool:
 
 
 tab_photo, tab_inventory, tab_recipes, tab_analytics = st.tabs([
-    t("tab_photo"),
-    t("tab_inventory"),
-    t("tab_recipes"),
-    t("tab_analytics"),
+    f":material/photo_camera: {t('tab_photo')}",
+    f":material/inventory_2: {t('tab_inventory')}",
+    f":material/menu_book: {t('tab_recipes')}",
+    f":material/insights: {t('tab_analytics')}",
 ])
 
 
@@ -196,9 +196,9 @@ tab_photo, tab_inventory, tab_recipes, tab_analytics = st.tabs([
 # ===========================================================================
 def render_confirmation(detections: list[dict], photo_id: str, already_saved: bool) -> None:
     """4.4 — Her tespit için onay, isim, birim, miktar ve tarih."""
-    st.subheader(t("detected_header"))
+    st.subheader(t("detected_header"), icon=":material/center_focus_strong:")
     if already_saved:
-        st.success(t("photo_already_saved"))
+        st.success(t("photo_already_saved"), icon=":material/task_alt:")
     st.caption(t("detected_count_hint"))
 
     confirmed: list[dict] = []
@@ -244,10 +244,11 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
             })
 
     for message in errors:
-        st.warning(message)
+        st.warning(message, icon=":material/warning:")
 
     disabled = already_saved or not confirmed or bool(errors)
-    if st.button(t("btn_add_confirmed"), disabled=disabled, key="save_confirmed"):
+    if st.button(t("btn_add_confirmed"), disabled=disabled, key="save_confirmed",
+                 type="primary", icon=":material/add_task:"):
         try:
             ids = add_confirmed_ingredients(confirmed)
         except INPUT_ERRORS as exc:
@@ -272,7 +273,8 @@ def render_photo_section() -> None:
         # Yeni fotoğraf: eski tespit ve hata taşınmaz.
         st.session_state.update(photo_id=photo_id, detections=None, detect_error=None)
 
-    if st.button(t("btn_detect"), key="detect_btn"):
+    if st.button(t("btn_detect"), key="detect_btn", type="primary",
+                 icon=":material/image_search:"):
         image_path = None
         try:
             suffix = Path(uploaded_file.name).suffix.lower() or ".jpg"
@@ -290,33 +292,34 @@ def render_photo_section() -> None:
                 Path(image_path).unlink(missing_ok=True)
 
     if st.session_state.get("detect_error"):
-        st.error(f"{t('image_error')}: {st.session_state['detect_error']}")
-        st.info(t("image_module_unavailable"))
+        st.error(f"{t('image_error')}: {st.session_state['detect_error']}", icon=":material/error:")
+        st.info(t("image_module_unavailable"), icon=":material/edit_note:")
         return
 
     detections = st.session_state.get("detections")
     if detections is None:
-        st.info(t("detect_first"))
+        st.info(t("detect_first"), icon=":material/touch_app:")
     elif not detections:
-        st.info(t("no_detection"))
+        st.info(t("no_detection"), icon=":material/search_off:")
     else:
         already_saved = photo_id in st.session_state.get("saved_photo_ids", set())
         render_confirmation(detections, photo_id, already_saved)
 
 
 with tab_photo:
-    st.header(t("photo_header"))
+    st.header(t("photo_header"), icon=":material/photo_camera:")
 
     if detect_ingredients is None:
         st.error(
             f"{t('image_module_unavailable')} "
-            f"({type(CV_IMPORT_ERROR).__name__}: {CV_IMPORT_ERROR})"
+            f"({type(CV_IMPORT_ERROR).__name__}: {CV_IMPORT_ERROR})",
+            icon=":material/error:",
         )
     else:
         render_photo_section()
 
     # 4.6 — Manuel ekleme
-    st.subheader(t("manual_add_header"))
+    st.subheader(t("manual_add_header"), icon=":material/edit_note:")
     with st.form("manual_add"):
         st.markdown(f"**{t('field_name')}**")
         st.caption(t("field_name_hint"))
@@ -331,7 +334,7 @@ with tab_photo:
         m_unit = st.selectbox(t("field_unit"), options=UNIT_VALUES,
                               format_func=translate_unit, key="manual_unit")
         m_date = st.date_input(t("field_date"), value=None, key="manual_date")
-        submitted = st.form_submit_button(t("btn_add"))
+        submitted = st.form_submit_button(t("btn_add"), type="primary", icon=":material/add:")
 
     if submitted:
         clean_name = m_name.strip().lower()
@@ -366,7 +369,7 @@ def render_edit(selected: dict) -> None:
                                 format_func=translate_unit, key=f"edit_unit_{sid}")
         new_date = st.date_input(t("field_new_date"), value=safe_date(selected.get("expiry_date")),
                                  key=f"edit_date_{sid}")
-        update_clicked = st.form_submit_button(t("btn_update"))
+        update_clicked = st.form_submit_button(t("btn_update"), type="primary", icon=":material/save:")
 
     if update_clicked:
         clean_name = new_name.strip().lower()
@@ -389,7 +392,7 @@ def render_edit(selected: dict) -> None:
                 else:
                     st.error(t("error_not_found"))
 
-    if st.button(t("btn_delete"), type="secondary", key=f"delete_{sid}"):
+    if st.button(t("btn_delete"), type="secondary", key=f"delete_{sid}", icon=":material/delete:"):
         if delete_ingredient(sid):
             flash_and_rerun(t("success_deleted"))
         else:
@@ -402,17 +405,17 @@ def render_use_and_waste(selected: dict) -> None:
     unit_text = translate_unit(selected["unit"])
     st.caption(f"{t('current_stock')}: {fmt_qty(stock)} {unit_text}")
     if stock <= 0:
-        st.info(t("no_stock"))
+        st.info(t("no_stock"), icon=":material/remove_shopping_cart:")
         return
 
     col_use, col_waste = st.columns(2)
 
-    with col_use:
-        st.subheader(t("use_header"))
+    with col_use.container(border=True):
+        st.subheader(t("use_header"), icon=":material/restaurant:")
         use_amount = st.number_input(f"{t('field_use_amount')} ({unit_text})",
                                      min_value=0.0, max_value=stock, value=0.0,
                                      key=f"use_amount_{sid}")
-        if st.button(t("btn_use"), key=f"use_btn_{sid}"):
+        if st.button(t("btn_use"), key=f"use_btn_{sid}", icon=":material/check:"):
             if use_amount <= 0:
                 st.error(t("error_invalid_quantity"))
             elif use_amount > stock:
@@ -428,14 +431,14 @@ def render_use_and_waste(selected: dict) -> None:
                     else:
                         st.error(t("error_not_found"))
 
-    with col_waste:
-        st.subheader(t("waste_header"))
+    with col_waste.container(border=True):
+        st.subheader(t("waste_header"), icon=":material/delete_sweep:")
         waste_amount = st.number_input(f"{t('field_waste_amount')} ({unit_text})",
                                        min_value=0.0, max_value=stock, value=0.0,
                                        key=f"waste_amount_{sid}")
         reason = st.selectbox(t("field_reason"), REASON_VALUES,
                               format_func=translate_reason, key=f"waste_reason_{sid}")
-        if st.button(t("btn_waste"), key=f"waste_btn_{sid}"):
+        if st.button(t("btn_waste"), key=f"waste_btn_{sid}", icon=":material/delete_sweep:"):
             if waste_amount <= 0:
                 st.error(t("error_invalid_quantity"))
             elif waste_amount > stock:
@@ -451,12 +454,12 @@ def render_use_and_waste(selected: dict) -> None:
 
 
 with tab_inventory:
-    st.header(t("inventory_header"))
+    st.header(t("inventory_header"), icon=":material/inventory_2:")
 
     if inventory_failed():
         pass
     elif not ingredients:
-        st.info(t("inventory_empty"))
+        st.info(t("inventory_empty"), icon=":material/kitchen:")
     else:
         st.dataframe(
             [
@@ -471,10 +474,11 @@ with tab_inventory:
                 for ing in ingredients
             ],
             width="stretch",
+            hide_index=True,
         )
 
         by_id = {ing["id"]: ing for ing in ingredients}
-        st.subheader(t("edit_header"))
+        st.subheader(t("edit_header"), icon=":material/edit:")
         selected_id = st.selectbox(
             t("select_ingredient"),
             list(by_id),
@@ -490,12 +494,12 @@ with tab_inventory:
 # SEKME 3: Tarif Önerileri (4.14)
 # ===========================================================================
 with tab_recipes:
-    st.header(t("recipes_header"))
+    st.header(t("recipes_header"), icon=":material/menu_book:")
 
     if inventory_failed():
         pass
     elif not ingredients:
-        st.info(t("add_ingredients_first"))
+        st.info(t("add_ingredients_first"), icon=":material/kitchen:")
     else:
         try:
             recipes = load_recipes()
@@ -506,23 +510,25 @@ with tab_recipes:
             matches = None
 
         if matches is not None and not matches:
-            st.info(t("no_matches"))
+            st.info(t("no_matches"), icon=":material/search_off:")
         elif matches:
             recipes_by_id = {r["id"]: r for r in recipes}
             for m in matches:
                 matched_tr = translate_ingredients(m["matched_ingredients"])
                 missing_tr = translate_ingredients(m["missing_ingredients"])
 
-                with st.expander(f"🍽️ {m['recipe_name']} — {t('match')}: {m['match_ratio']:.0%}"):
+                with st.expander(f"{m['recipe_name']} — {t('match')}: {m['match_ratio']:.0%}",
+                                 icon=":material/restaurant_menu:"):
                     st.write(f"**{t('priority_score')}:** {m['priority_score']:.2f}")
                     st.write(
                         f"**{t('matched_ingredients')}:** "
                         f"{', '.join(matched_tr) if matched_tr else t('none')}"
                     )
                     if missing_tr:
-                        st.warning(f"**{t('missing_ingredients')}:** {', '.join(missing_tr)}")
+                        st.warning(f"**{t('missing_ingredients')}:** {', '.join(missing_tr)}",
+                                   icon=":material/shopping_cart:")
                     else:
-                        st.success(f"✅ {t('all_available')}")
+                        st.success(t("all_available"), icon=":material/check_circle:")
 
                     recipe = recipes_by_id.get(m["recipe_id"])
                     if recipe is None:
@@ -544,7 +550,7 @@ def render_date_warnings() -> None:
     """4.10 — Olaylardan bağımsız; envanterden hesaplanır."""
     today = date.today().isoformat()
 
-    st.subheader(t("expiring_soon_header"))
+    st.subheader(t("expiring_soon_header"), icon=":material/schedule:")
     expiring = get_expiring_soon(ingredients, today, days=3)
     if expiring:
         st.dataframe(
@@ -559,11 +565,12 @@ def render_date_warnings() -> None:
                 for item in expiring
             ],
             width="stretch",
+            hide_index=True,
         )
     else:
-        st.success(t("no_expiring"))
+        st.success(t("no_expiring"), icon=":material/check_circle:")
 
-    st.subheader(t("expired_header"))
+    st.subheader(t("expired_header"), icon=":material/event_busy:")
     expired = get_expired(ingredients, today)
     if expired:
         st.dataframe(
@@ -578,9 +585,10 @@ def render_date_warnings() -> None:
                 for item in expired
             ],
             width="stretch",
+            hide_index=True,
         )
     else:
-        st.success(t("no_expired"))
+        st.success(t("no_expired"), icon=":material/check_circle:")
 
 
 def render_event_analytics(events: list[dict]) -> None:
@@ -589,23 +597,23 @@ def render_event_analytics(events: list[dict]) -> None:
 
     col1, col2 = st.columns(2)
     with col1:
-        st.subheader(t("consumption_summary"))
-        st.metric(t("total_consumption_events"), cons_summary["total_events"])
+        st.subheader(t("consumption_summary"), icon=":material/restaurant:")
+        st.metric(t("total_consumption_events"), cons_summary["total_events"], border=True)
         if cons_summary["total_by_ingredient"]:
             st.write(f"**{t('by_ingredient')}:**")
-            st.dataframe(summary_table(cons_summary), width="stretch")
+            st.dataframe(summary_table(cons_summary), width="stretch", hide_index=True)
     with col2:
-        st.subheader(t("waste_summary"))
-        st.metric(t("total_waste_events"), waste_summary["total_events"])
+        st.subheader(t("waste_summary"), icon=":material/delete_sweep:")
+        st.metric(t("total_waste_events"), waste_summary["total_events"], border=True)
         if waste_summary["total_by_ingredient"]:
             st.write(f"**{t('by_ingredient')}:**")
-            st.dataframe(summary_table(waste_summary), width="stretch")
+            st.dataframe(summary_table(waste_summary), width="stretch", hide_index=True)
 
     # 4.12 — Top 5, birim bazında
-    st.subheader(t("top_wasted_header"))
+    st.subheader(t("top_wasted_header"), icon=":material/leaderboard:")
     top_wasted = get_top_wasted_ingredients(events, limit=5)
     if not top_wasted:
-        st.info(t("no_waste_record"))
+        st.caption(t("no_waste_record"))
     for unit in units_of(top_wasted):
         st.markdown(f"**{t('unit_section')}: {translate_unit(unit)}**")
         st.dataframe(
@@ -617,10 +625,11 @@ def render_event_analytics(events: list[dict]) -> None:
                 for item in top_wasted if item["unit"] == unit
             ],
             width="stretch",
+            hide_index=True,
         )
 
     # 4.16 — Grafikler bellekte; tüketim grafikleri birim bazında ayrı
-    st.subheader(t("charts_header"))
+    st.subheader(t("charts_header"), icon=":material/bar_chart:")
     g1, g2 = st.columns(2)
     with g1:
         for unit in units_of(summary_rows(cons_summary)):
@@ -639,7 +648,7 @@ def render_event_analytics(events: list[dict]) -> None:
         ))
 
     # 4.13 — Dönemsel grafik (miktar), her birim ayrı
-    st.subheader(t("period_header"))
+    st.subheader(t("period_header"), icon=":material/calendar_month:")
     period = st.radio(
         t("period"),
         options=["day", "week"],
@@ -664,11 +673,12 @@ def render_event_analytics(events: list[dict]) -> None:
                 for r in period_rows if r["unit"] == unit
             ],
             width="stretch",
+            hide_index=True,
         )
 
 
 with tab_analytics:
-    st.header(t("analytics_header"))
+    st.header(t("analytics_header"), icon=":material/insights:")
 
     if not inventory_failed():
         render_date_warnings()
@@ -678,10 +688,10 @@ with tab_analytics:
         events = get_events()
     except Exception as exc:
         logger.exception("Olaylar okunamadı")
-        st.error(f"{t('error_events_load')}: {exc}")
+        st.error(f"{t('error_events_load')}: {exc}", icon=":material/error:")
         events = None
 
     if events is not None and not events:
-        st.info(t("no_events"))
+        st.info(t("no_events"), icon=":material/history:")
     elif events:
         render_event_analytics(events)
