@@ -7,7 +7,7 @@ Buzdolabı fotoğrafından malzemeleri tanıyan, envanteri tutan, eldeki malzeme
 | Görüntü tanıma (`fridgemind/image_recognition.py`) | 1. kişi | `README_CV.md` |
 | Envanter ve veritabanı (`fridgemind/inventory.py`) | 2. kişi | `README_ENVANTER.md` |
 | Tarif motoru (`fridgemind/recipe_engine.py`) | 3. kişi | `RECIPE_ENGINE.md` |
-| Arayüz, analiz ve tercihler (`app.py`, `fridgemind/analytics.py`, `fridgemind/preferences.py`) | 4. kişi | `docs/rapor_notlari.md` |
+| Arayüz, analiz ve tercihler (`app.py`, `fridgemind/analytics.py`, `fridgemind/preferences.py`, `fridgemind/history.py`) | 4. kişi | `docs/rapor_notlari.md` |
 
 ## Tercihler sayfası
 
@@ -21,6 +21,26 @@ Sol menüdeki **Tercihler** sayfasında tarif önerilerinin nasıl süzüleceği
 Tarif önerileri sayfasının üstünde kaç tarifin gizlendiği yazar. Malzeme adı Türkçe, İngilizce veya Almanca yazılabilir ("yumurta", "egg", "Ei"); büyük-küçük harf Türkçeye uygun karşılaştırılır ("IRMIK" = "ırmık") ve eşleşme kelime bazındadır ("tavuk göğsü" tavuk sayılır, "domates" et sayılmaz).
 
 Tercihler veritabanındaki `user_preferences` ve `preference_ingredients` tablolarında saklanır; uygulama kapatılıp açıldığında yerinde durur. Mevcut bir veritabanı, uygulama açılırken (`init_db`) bu tabloları kendiliğinden alır; eski veri değişmez. Kod: `fridgemind/preferences.py`, testler: `tests/test_preferences.py`.
+
+## "Bunu pişirdim", favoriler ve Pişirdiklerim sayfası
+
+Tarif önerilerindeki her kartta **Bunu pişirdim** ve **☆ Favorilere ekle** butonları var.
+
+- **Bunu pişirdim** bir onay penceresi açar: kişi sayısı seçilir ve her malzeme için gereken, envanterde olan ve düşülecek miktar gösterilir; yetersizler kırmızıdır. **Onayla** malzemeleri envanterden düşer; yetersiz malzeme varsa **Eksiklere rağmen pişirdim** yalnız eldeki kadarını düşer. Pişirmeden sonra aynı oturumda **Geri al** ile envanter eski hâline döner.
+- **Pişirdiklerim** sayfasında iki sekme var: **Favoriler** (pişir, favoriden çıkar) ve **Geçmiş** (tarih, tarif, kişi sayısı; son 7 gün / 30 gün / tümü; her satırda "Tekrar pişir").
+- **Analiz** sayfasında "En çok pişirilen 5 tarif" ve "Haftalık pişirme sayısı" grafikleri var; kayıt yoksa "Henüz pişirme kaydı yok" yazar.
+
+Kurallar (`fridgemind/history.py`):
+
+- **Tarif kimliği:** tarif motorundaki tekil tamsayı `id` alanı kullanılır; veritabanında `recipe_id` olarak metin hâlinde saklanır (örn. `"25"`).
+- **Miktarlar:** her tarifte 2 kişilik `servings` ve birimli `quantities` alanı var (`data/recipes.json`, örn. `"egg": {"amount": 2, "unit": "piece"}`). Seçilen kişi sayısına göre Tercihler'deki `scale_servings` ile orantılı ölçeklenir. Miktarlar ev mutfağı için yaklaşık değerlerdir; ekmekte `piece` bir dilimdir.
+- **Hangi stok kullanılır:** yalnız süresi geçmemiş ve miktarı 0'dan büyük satırlar; önce son kullanma tarihi en yakın olan. Birimler yalnız aynı ailede çevrilir (g ↔ kg, ml ↔ l); farklı birimdeki stok (örn. tarif adet domates istiyor, envanterde kg var) "envanterde yok" sayılır.
+- **Sıfıra inen ürün:** envanterin kuralına uyar: satır silinmez, miktarı 0'da tutulur ve listede görünmez. Envanter her ürün için miktar tuttuğu için ayrıca "var/yok" işaretlemesi gerekmez.
+- **Ya hepsi ya hiçbiri:** düşme işlemi tek transaction'dır; yetersiz malzeme varsa (ve "eksiklere rağmen" seçilmediyse) `InsufficientIngredientsError` fırlatılır, envanter hiç değişmez.
+- **Geri alma:** düşülen miktarlar `cooking_history_items` tablosunda tutulur; geri alınca envantere eklenir (satır silinmişse aynı ad, birim ve tarihle yeniden açılır), tüketim olayları ve geçmiş kaydı silinir.
+- Her düşüş, Analiz sayfasındaki tüketim özetinde görünsün diye bir "tüketim" olayı olarak da kaydedilir.
+
+Veriler `cooking_history`, `cooking_history_items` ve `favorites` tablolarında saklanır; uygulama kapatılıp açıldığında durur. Testler: `tests/test_history.py`.
 
 ## Kurulum
 

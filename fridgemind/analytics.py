@@ -364,3 +364,55 @@ def period_chart(
             ],
         )
     )
+
+
+def most_cooked_chart(
+    rows: list,
+    title: str = "Most cooked recipes",
+    count_label: str = "Times cooked",
+    name_label: str = "Recipe",
+    label_fn: Callable[[str], str] = _identity,
+    color: str = DEFAULT_COLOR,
+) -> Optional[alt.Chart]:
+    """history.most_cooked() çıktısı [(tarif adı, adet)] için yatay çubuk grafik."""
+    if not rows:
+        return None
+    data = [{"label": label_fn(name), "count": n} for name, n in rows]
+    bar = _bar(color=color, size=MAX_BAR_PX) if len(data) <= FEW_DATES else _bar(color=color)
+    return (
+        alt.Chart(alt.Data(values=data), title=title)
+        .mark_bar(**bar)
+        .encode(
+            y=alt.Y("label:N", sort="-x", title=None),
+            x=alt.X("count:Q", title=count_label, axis=alt.Axis(tickMinStep=1, format="d")),
+            tooltip=[alt.Tooltip("label:N", title=name_label), alt.Tooltip("count:Q", title=count_label)],
+        )
+    )
+
+
+def cooks_per_week_chart(
+    rows: list,
+    title: str = "Cooking per week",
+    count_label: str = "Times cooked",
+    week_label: str = "Week",
+    date_label_fn: Callable[[str], str] = _identity,
+    color: str = DEFAULT_COLOR,
+) -> Optional[alt.Chart]:
+    """
+    history.cooks_per_week() çıktısı [(hafta başlangıcı, adet)] için çizgi grafik.
+    Boş haftalar 0 olarak çizilir; etiketler kronolojik sırada kalır.
+    """
+    if not rows:
+        return None
+    labels = [date_label_fn(week) for week, _ in rows]
+    data = [{"week": label, "count": n} for label, (_, n) in zip(labels, rows)]
+    return (
+        alt.Chart(alt.Data(values=data), title=title)
+        .mark_line(color=color, strokeWidth=2, point=alt.OverlayMarkDef(color=color, size=64, filled=True))
+        .encode(
+            x=alt.X("week:N", sort=labels, title=None, axis=alt.Axis(labelAngle=0 if len(rows) <= 6 else -45)),
+            y=alt.Y("count:Q", title=count_label, axis=alt.Axis(tickMinStep=1, format="d"),
+                    scale=alt.Scale(domainMin=0)),
+            tooltip=[alt.Tooltip("week:N", title=week_label), alt.Tooltip("count:Q", title=count_label)],
+        )
+    )

@@ -258,3 +258,11 @@ def test_general_meat_word_hides_all_meat_but_not_tomato():
 def test_suffix_is_only_stripped_when_stem_is_a_known_ingredient():
     assert preferences.term_keys("nuts") == set()
     assert preferences.term_keys("balkabağı") == set()
+
+
+def test_scale_servings_keeps_units_of_structured_quantities():
+    base = recipe(1, "egg", "milk", servings=2,
+                  quantities={"egg": {"amount": 2, "unit": "piece"}, "milk": {"amount": 200, "unit": "ml"}})
+    scaled = scale_servings(base, 3)
+    assert scaled["quantities"] == {"egg": {"amount": 3, "unit": "piece"}, "milk": {"amount": 300, "unit": "ml"}}
+    assert base["quantities"]["egg"]["amount"] == 2

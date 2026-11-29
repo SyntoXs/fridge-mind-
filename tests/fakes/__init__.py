@@ -32,12 +32,13 @@ def install(include_image: bool = True) -> None:
 def uninstall() -> None:
     for name in FAKES:
         sys.modules.pop(name, None)
-    # preferences, sahte models'in ValidationError'ına bağlanmış olabilir;
+    # preferences ve history, sahte models'in ValidationError'ına bağlanmış olabilir;
     # sonraki testler gerçek modülle yeniden yüklesin.
     import fridgemind
-    sys.modules.pop("fridgemind.preferences", None)
-    if hasattr(fridgemind, "preferences"):
-        delattr(fridgemind, "preferences")
+    for name in ("history", "preferences"):
+        sys.modules.pop(f"fridgemind.{name}", None)
+        if hasattr(fridgemind, name):
+            delattr(fridgemind, name)
 
 
 def reset() -> None:

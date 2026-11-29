@@ -282,16 +282,26 @@ def filter_recipes(recipes, prefs: Preferences, include_disliked: bool = False):
 
 def scale_servings(recipe: dict, servings: int) -> dict:
     """
-    Tarifte porsiyon ("servings") ve miktar ("quantities": {malzeme: sayı}) bilgisi
-    varsa miktarları kişi sayısına göre orantılı ölçekleyen yeni bir tarif döndürür;
-    yoksa tarifi değiştirmeden döndürür.
+    Tarifte porsiyon ("servings") ve miktar ("quantities") bilgisi varsa miktarları
+    kişi sayısına göre orantılı ölçekleyen yeni bir tarif döndürür; yoksa tarifi
+    değiştirmeden döndürür. Miktar ya sayı ({malzeme: 200}) ya da birimli
+    ({malzeme: {"amount": 200, "unit": "g"}}) olabilir; birim korunur.
     """
     servings = _validate_servings(servings)
     base = recipe.get("servings")
     quantities = recipe.get("quantities")
+
+    def amount_of(q):
+        value = q.get("amount") if isinstance(q, dict) else q
+        return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
     if (type(base) is not int or base <= 0 or not isinstance(quantities, dict) or not quantities
-            or not all(isinstance(q, (int, float)) and not isinstance(q, bool) for q in quantities.values())):
+            or any(amount_of(q) is None for q in quantities.values())):
         return recipe
     factor = servings / base
-    scaled = {name: round(q * factor, 2) for name, q in quantities.items()}
-    return {**recipe, "servings": servings, "quantities": scaled}
+
+    def scaled(q):
+        value = round(amount_of(q) * factor, 2)
+        return {**q, "amount": value} if isinstance(q, dict) else value
+
+    return {**recipe, "servings": servings, "quantities": {n: scaled(q) for n, q in quantities.items()}}
