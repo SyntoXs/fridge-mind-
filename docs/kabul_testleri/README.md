@@ -49,7 +49,7 @@
 ## Bulgular
 
 Testi düşürmeyen ama düzeltilmesi önerilen noktalar:
-- **Bozuk fotoğraf mesajı (T06):** hatanın bir kısmı İngilizce ("The selected file is not a valid image.", 1. kişinin modülünden). Altındaki bilgi kutusu "Görüntü tanıma kullanılamıyor" diyor; oysa sorun fotoğrafta, görüntü tanıma çalışıyor. Kullanıcıyı yanıltabilir.
+- ~~**Bozuk fotoğraf mesajı (T06):** hatanın bir kısmı İngilizce ("The selected file is not a valid image.", 1. kişinin modülünden). Altındaki bilgi kutusu "Görüntü tanıma kullanılamıyor" diyor; oysa sorun fotoğrafta, görüntü tanıma çalışıyor. Kullanıcıyı yanıltabilir.~~ **Düzeltildi:** bozuk dosyada artık "Bu dosya geçerli bir resim değil. Lütfen başka bir fotoğraf seçin." uyarısı çıkıyor; model yokken "Görüntü tanıma modeli bulunamadı" mesajı. Gerçek modülle yeniden denendi: `ciktilar/T06_yeni_mesaj.txt`, `ekran/T06_bozuk_foto_yeni_mesaj.png` (rapor notları §13).
 - **WEBP (T05):** aynı fotoğraf WEBP'ye çevrilince model biraz farklı sonuç verdi (milk 2 yerine 3). Kayıplı sıkıştırmanın resmi değiştirmesinden kaynaklanıyor; hata değil.
 
 ## Yeniden çalıştırma
@@ -63,7 +63,8 @@ git worktree add --detach <K>/repo main
 pip install playwright            # Chrome'u kullanır, tarayıcı indirmez
 python scriptler/ui_part1.py <K>  # T02, T03, T04 (boş veritabanıyla başlamalı)
 python scriptler/ui_part2.py <K>  # T05, T07, T08, T11, T12
-python scriptler/ui_t06.py <K>    # T06 (arayüz)
+python scriptler/ui_t06.py <K>    # T06 (arayüz, ilk çalıştırma)
+python scriptler/ui_t06b.py <K>   # T06 (düzeltilmiş mesaj)
 python scriptler/harness.py <K>   # veri ve kural testleri
 ```
 

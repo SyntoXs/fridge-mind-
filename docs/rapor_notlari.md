@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 210/210 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`). Ekip onayı bekleniyor.
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 218/218 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Ekip onayı bekleniyor.
 
 ---
 
@@ -672,12 +672,12 @@ V3 el kitabındaki 16 final kabul testi (sayfa 24–25) `main` @ `5d30252b` üze
 - `README.md`: sonuç tablosu, yöntem, bulgular ve ekip onayı tablosu.
 
 **Bulgular (testi düşürmedi):**
-- Bozuk fotoğrafta hata mesajının bir kısmı İngilizce (1. kişinin modülünden) ve altındaki bilgi kutusu "Görüntü tanıma kullanılamıyor" diyor; oysa sorun fotoğrafta. Kullanıcıyı yanıltabilir; düzeltilmesi önerilir.
+- ~~Bozuk fotoğrafta hata mesajının bir kısmı İngilizce (1. kişinin modülünden) ve altındaki bilgi kutusu "Görüntü tanıma kullanılamıyor" diyor; oysa sorun fotoğrafta. Kullanıcıyı yanıltabilir; düzeltilmesi önerilir.~~ Düzeltildi (§13).
 - WEBP'ye çevrilen fotoğrafta model biraz farklı sonuç verdi (kayıplı sıkıştırma); hata değil.
 
 **Script yeniden çalıştırmaları:** T11/T12 arayüz script'i ve veri testleri script'i ilk denemede script kaynaklı hatalar verdi (zamanlama, dosya yolu, birim etiketi); uygulama hatası değildi. Script'ler düzeltilip yeniden çalıştırıldı; sonuçlar ikinci çalıştırmadandır.
 
-### 12.1 Güncel durum
+### 12.1 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -685,11 +685,65 @@ V3 el kitabındaki 16 final kabul testi (sayfa 24–25) `main` @ `5d30252b` üze
 | `main`'deki tüm testler (görüntü tanıma dahil) | **210/210 geçti** |
 | Temiz kurulum (Python 3.12) | Başarılı |
 
+---
+
+## 13. Fotoğraf hata mesajlarının düzeltilmesi (29 Kasım 2026)
+
+### 13.1 Sorun
+
+Kabul testi T06'da bozuk bir dosya (`.jpg` uzantılı ama içinde resim olmayan bir dosya) yüklendiğinde uygulama çökmedi ve manuel giriş çalıştı; test geçti. Ancak ekranda şu iki mesaj çıkıyordu:
+- "Görüntü tanıma hatası: ValueError: The selected file is not a valid image." Mesajın bir kısmı İngilizceydi ve teknik bir hata adı içeriyordu (1. kişinin modülünden).
+- "Görüntü tanıma kullanılamıyor. Malzemeleri aşağıdan manuel ekleyebilirsiniz." Bu mesaj yanıltıcıydı: görüntü tanıma çalışıyordu, sorun yüklenen dosyadaydı. Kullanıcı sistemin bozuk olduğunu sanabilirdi.
+
+Arayüz, hatanın türünü ancak İngilizce mesaj metnine bakarak ayırt edebilirdi. Bu da 1. kişi mesajı değiştirdiğinde kırılacak bir çözüm olurdu.
+
+### 13.2 Çözüm
+
+**1. kişi (`feature/image-recognition`), `fridgemind/image_recognition.py`:** hata türleri için ayrı sınıflar eklendi. Sınıflar eski hataların alt sınıfı olduğu için `ValueError` / `FileNotFoundError` yakalayan mevcut kod ve testler değişmeden çalışıyor.
+
+| Durum | Yeni sınıf | Eski (üst) sınıf |
+|---|---|---|
+| Bozuk veya resim olmayan dosya | `InvalidImageError` | `ValueError` |
+| Desteklenmeyen uzantı | `UnsupportedImageFormatError` | `InvalidImageError` |
+| Model ağırlık dosyası yok | `ModelNotFoundError` | `FileNotFoundError` |
+
+`README_CV.md` güncellendi; `tests/test_image_recognition.py`'ye 4 test eklendi (sınıf ilişkileri ve üç durumun doğru sınıfla bildirilmesi).
+
+**4. kişi (`feature/ui-analytics`):** `app.py` hatayı türüne göre gösteriyor:
+
+| Durum | Önce | Sonra |
+|---|---|---|
+| Bozuk dosya | 🔴 "Görüntü tanıma hatası: ValueError: The selected file is not a valid image." + ℹ️ "Görüntü tanıma kullanılamıyor…" | 🟡 "Bu dosya geçerli bir resim değil. Lütfen başka bir fotoğraf seçin." |
+| Desteklenmeyen biçim | 🔴 teknik mesaj + "kullanılamıyor" | 🟡 "Bu dosya türü desteklenmiyor. Lütfen jpg, png veya webp fotoğraf seçin." |
+| Model dosyası yok | 🔴 dosya yolunu içeren teknik mesaj + "kullanılamıyor" | 🔴 "Görüntü tanıma modeli bulunamadı. Malzemeleri aşağıdan manuel ekleyebilirsiniz." |
+| Beklenmeyen hata | 🔴 teknik mesaj + "kullanılamıyor" | Değişmedi |
+
+- Teknik ayrıntılar her durumda sunucu kaydına (log) yazılmaya devam ediyor.
+- 1. kişinin modülü eski bir sürümse (yeni sınıflar yoksa) hatalar "beklenmeyen hata" gibi gösteriliyor; uygulama çökmüyor.
+- `translations.py`: üç yeni mesaj, Türkçe, İngilizce ve Almanca.
+- `tests/fakes/image_recognition.py`: yeni hata sınıflarının taklitleri.
+- `tests/test_app.py`: 4 yeni test (bozuk dosya, desteklenmeyen biçim, model yok, beklenmeyen hata).
+
+Commit'ler:
+- 1. kişinin branch'inde: `99d5aafd` (birleştirme: `6a2ff827`)
+- 4. kişinin branch'inde: `cf5e21eb` (birleştirme: `28e835c9`)
+
+### 13.3 Doğrulama
+
+- 1. kişinin testleri 37/37, 4. kişinin testleri 58/58, `main`'deki tüm testler 218/218 geçti.
+- Gerçek modülle yeniden denendi (`docs/kabul_testleri/ciktilar/T06_yeni_mesaj.txt`):
+  - tarayıcıda bozuk dosya yüklendiğinde yalnız "Bu dosya geçerli bir resim değil…" uyarısı çıktı; teknik ad, İngilizce metin ve "kullanılamıyor" mesajı görünmedi; ardından manuel ekleme çalıştı (`ekran/T06_bozuk_foto_yeni_mesaj.png`),
+  - model dosyası silinmiş bir kopyada yalnız "Görüntü tanıma modeli bulunamadı…" mesajı çıktı.
+
+### 13.4 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti**; T16 ekip onayı bekleniyor |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **218/218 geçti** |
+| T06 bulgusu (bozuk fotoğraf mesajı) | Düzeltildi |
+
 **Kalan işler:**
 - Ekip onayı (`docs/kabul_testleri/README.md` sonundaki tablo).
-- Bozuk fotoğraf mesajının düzeltilmesi (1. kişi ve 4. kişi; öneri).
 - 1. kişinin yeni paketleri bundan sonra kök `requirements.txt`'e eklemesi (branch'indeki eski `fridgemind/requirements.txt` dosyası artık kullanılmıyor).
-- Ekip üyelerinin `git pull` yapması:
-  - 1. kişinin branch'ine iki commit eklendi (Pillow sürümü ve `weights/` klasörü),
-  - 2. kişinin branch'ine üç commit eklendi (fotoğrafın parmak izi özelliği `photo_uploads`; README'de ve kod yorumlarında "özet" yerine "parmak izi" terimi),
-  - ikisi de çalışmaya devam etmeden önce `git pull` yapmalı.
+- 1. kişinin branch'ine yeni bir commit eklendi (hata sınıfları, `99d5aafd`); 1. kişi çalışmaya devam etmeden önce yeniden `git pull` yapmalı. Önceki commit'ler için ekip `git pull` yaptığını bildirdi.
