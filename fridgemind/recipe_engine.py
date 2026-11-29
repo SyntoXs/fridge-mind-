@@ -65,12 +65,28 @@ def _is_string_list(value) -> bool:
             and all(isinstance(s, str) and s.strip() for s in value))
 
 
+QUANTITY_UNITS = {"piece", "g", "kg", "ml", "l"}
+
+
+def _validate_quantities(quantities, ingredients, where) -> None:
+    """Optional "quantities": {ingredient: {"amount": > 0, "unit": piece/g/kg/ml/l}} for every ingredient."""
+    if not isinstance(quantities, dict) or set(map(normalize_name, quantities)) != set(ingredients):
+        raise ValueError(f"{where}: quantities must list every ingredient exactly once")
+    for name, item in quantities.items():
+        amount = item.get("amount") if isinstance(item, dict) else None
+        unit = item.get("unit") if isinstance(item, dict) else None
+        if (isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount <= 0
+                or unit not in QUANTITY_UNITS):
+            raise ValueError(f"{where}: invalid quantity for {name!r}")
+
+
 def validate_recipes(data) -> list[dict]:
     """Validate recipe data and return a cleaned copy.
 
     Rules: a list of dicts; unique int ids (not bool); non-empty name;
     non-empty string lists for ingredients and instructions; positive int
-    preparation_minutes; optional step_minutes (one positive int per
+    preparation_minutes; optional servings (positive int) and quantities
+    ({ingredient: {"amount", "unit"}} for every ingredient); optional step_minutes (one positive int per
     instruction). Ingredient names are normalized, and duplicates
     (after normalizing) are rejected. Raises ValueError on any problem.
     """
@@ -107,9 +123,16 @@ def validate_recipes(data) -> list[dict]:
                     or any(type(m) is not int or m <= 0 for m in step_minutes)):
                 raise ValueError(f"{where}: step_minutes must be one positive integer per instruction")
 
+        servings = recipe.get("servings")
+        if servings is not None and (type(servings) is not int or servings <= 0):
+            raise ValueError(f"{where}: servings must be a positive integer")
+
         ingredients = [normalize_name(item) for item in recipe["ingredients"]]
         if len(set(ingredients)) != len(ingredients):
             raise ValueError(f"{where}: duplicate ingredients")
+        quantities = recipe.get("quantities")
+        if quantities is not None:
+            _validate_quantities(quantities, ingredients, where)
         cleaned.append({**recipe, "ingredients": ingredients})
     return cleaned
 
