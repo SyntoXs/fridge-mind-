@@ -30,3 +30,11 @@ CREATE TABLE IF NOT EXISTS consumption_events (
 
 CREATE INDEX IF NOT EXISTS ix_consumption_date
     ON consumption_events (event_type, event_date);
+
+-- Kaydedilen fotoğrafların SHA-256 özeti: aynı fotoğraf farklı oturumlarda da ikinci kez
+-- kaydedilmez (V3 §16, oturumlar arası idempotency). Fotoğrafın kendisi saklanmaz.
+CREATE TABLE IF NOT EXISTS photo_uploads (
+    photo_hash  TEXT    PRIMARY KEY CHECK (length(photo_hash) = 64),
+    item_count  INTEGER NOT NULL CHECK (item_count >= 0),
+    saved_at    TEXT    NOT NULL                    -- YYYY-MM-DDTHH:MM:SS
+);
