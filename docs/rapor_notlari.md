@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 375/375 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29). Tercihler sayfası yeni özelliklerle birlikte yeniden kontrol edildi (bkz. §30). `requirements.txt`'teki watchdog sürümünün Windows ve Linux'ta Streamlit ile çakışması düzeltildi (bkz. §31). Pişirdiklerim sayfası yeniden kontrol edildi; dil değişince seçili sekmenin kaybolması düzeltildi (bkz. §32).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 401/401 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29). Tercihler sayfası yeni özelliklerle birlikte yeniden kontrol edildi (bkz. §30). `requirements.txt`'teki watchdog sürümünün Windows ve Linux'ta Streamlit ile çakışması düzeltildi (bkz. §31). Pişirdiklerim sayfası yeniden kontrol edildi; dil değişince seçili sekmenin kaybolması düzeltildi (bkz. §32). Fotoğraf sayfasına market fişi okuma (OCR) eklendi (bkz. §33).
 
 ---
 
@@ -1701,7 +1701,7 @@ Commit: `c0635046` (birleştirme: `e79e2e29`).
 - **1 yeni test:** Geçmiş sekmesi açıkken dil değişince yeni dilde de Geçmiş sekmesinin seçili kalması.
 - `main`'deki testlerin hepsi geçti: **375/375** (1. kişi 37, 2. kişi 47, 3. kişi 92, 4. kişi 199).
 
-### 32.4 Güncel durum
+### 32.4 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -1709,9 +1709,72 @@ Commit: `c0635046` (birleştirme: `e79e2e29`).
 | `main`'deki tüm testler (görüntü tanıma dahil) | **375/375 geçti** |
 | Pişirdiklerim sayfası | Yeniden kontrol edildi; dil değişiminde sekme sorunu düzeltildi |
 
+---
+
+## 33. Market fişi okuma (29 Kasım 2026)
+
+### 33.1 Amaç ve ön deneme
+
+Fotoğraf sayfasına market fişi yüklendiğinde hiçbir şey okunmadığı bildirildi. Neden: 1. kişinin YOLO modeli buzdolabı fotoğrafında 9 sınıf **nesne** arıyor, yazı okumuyor; projede OCR paketi de yoktu. Fiş okumak için iki adım gerekiyordu: yazıyı okumak (OCR) ve satırları malzeme, miktar ve birime çevirmek.
+
+Üç seçenek karşılaştırıldı: bilgisayarda çalışan EasyOCR, ayrı program kurulumu isteyen Tesseract, bulut yapay zekâ (API anahtarı, internet, ücret; fiş bilgisi bilgisayardan çıkar). Geliştiricinin kararıyla **EasyOCR** seçildi ve önce projeye dokunmadan ayrı bir klasörde denendi:
+- **Paket çakışması:** EasyOCR `opencv-python-headless` istiyor; 1. kişinin `ultralytics`'i `opencv-python` kullanıyor. İkisi de aynı `cv2` modülünü kuruyor, birlikte kurulunca biri diğerinin dosyalarının üzerine yazıyor.
+- **Okuma başarısı:** elde gerçek fiş olmadığı için tipik Türk market fişi satırlarıyla bir örnek fiş oluşturuldu (temiz ve "telefonla çekilmiş" hâli: 2,5 derece eğik, bulanık, gürültülü). EasyOCR satırları okudu ama parça parça verdi; eğik fotoğrafta satırlar karıştı.
+
+### 33.2 Modül: `fridgemind/receipt_reader.py`
+
+| Adım | Nasıl |
+|---|---|
+| Eğim düzeltme (`deskew`) | -10..+10 derece arası açılar denenir; yazı satırları yatayken satır toplamlarının varyansı en yüksektir (projeksiyon profili). EasyOCR kutuları düz dikdörtgen verdiği için açı kutulardan çıkarılamıyordu |
+| Okuma | EasyOCR (Türkçe + İngilizce), bir kez yüklenip önbellekte tutulur; kurulu değilse `ReceiptReaderUnavailableError` |
+| Satırlar (`group_lines`) | Aynı yükseklikteki parçalar soldan sağa tek satır |
+| Ürün adı (`match_ingredient`) | Türkçe karaktersiz fiş yazımları (SUT, SOGAN), üç dildeki malzeme adları, eş anlamlılar ve fiş kelimeleri (KASAR → peynir); önce iki kelimelik adlar; 4 harf ve üstünde bulanık eşleşme (3 harfte "SUT"~"SET" gibi yanlış eşleşme olmasın diye yok) |
+| Miktar (`parse_quantity`) | Tartılı ürün alt satırdan ("1,234 KG x 24,90" → 1,234 kg), "10LU" → 10 adet, "1 LT"/"1,5L" → l, "200 ML", "200 G", "2 x" çarpanı. OCR'ın düşürdüğü baştaki sıfır (",850" → 0,850) ve rakama bitişik O harfi ("1OLU" → 10) düzeltilir |
+| Atlananlar | Toplam, KDV, ödeme, poşet, mağaza adı, tarih/saat ve yalnız fiyat satırları; tam kelime olarak eşleştirilir ("BAR" yüzünden "BARBUNYA" atlanmaz) |
+
+Sonuç `{"items", "unknown", "lines", "angle"}`; gıda dışı ürünler ve tanınmayan kısaltmalar `unknown`'da.
+
+### 33.3 Arayüz
+
+- Fotoğraf sayfasında **"Ne yükleyeceksin?"**: Buzdolabı fotoğrafı / Market fişi. Başlık seçime göre değişiyor.
+- **Fişi oku** (OCR yalnız butona basılınca çalışır, geçici dosya her durumda silinir) → okunan ürünler mevcut fotoğraf onay formuna gelir: birim ve miktar fişten önceden dolu, altında fiş satırı ve eşleşme yüzdesi. Miktarı okunamayan satırda miktar boş gelir; kullanıcı girmeden ya da satırı kaldırmadan kaydedilemez.
+- **Tanınmayan satırlar** ayrı bir listede; kullanıcı gerekirse elle ekler.
+- Envantere yalnız onaylananlar eklenir; aynı fiş ikinci kez kaydedilmez (buzdolabı fotoğraflarındaki fotoğraf özeti koruması, §11).
+- EasyOCR kurulu değilse kurulum komutunu gösteren bir uyarı çıkar; uygulamanın geri kalanı çalışır.
+- Ek düzeltmeler: kg ve l miktarları onay formunda 3 ondalıkla gösteriliyor (1,234 kg "1,23" görünmesin); İngilizcede onay kutusu etiketi kesilmesin diye ilk sütun genişletildi.
+
+### 33.4 Paketler
+
+- `requirements.txt`: `easyocr==1.7.2` ve `opencv-python-headless==5.0.0.93`. Headless paketi `opencv-python` ile **aynı sürüme** sabitlendi; iki paketin kurduğu `cv2` aynı olsun diye.
+- Geliştirme ortamına kuruldu; `pip check` sorun bulmadı, görüntü tanıma testleri dahil testlerin hepsi geçti (1. kişinin modeli etkilenmedi).
+- Okuma modelleri ilk kullanımda internetten indiriliyor (~100 MB, `~/.EasyOCR/model`). Sunumdan önce her bilgisayarda bir kez fiş okutulmalı.
+- EasyOCR'ın kullandığı bir `torch` özelliği (quantization) ileride kaldırılacak; testlerde 6 uyarı olarak görünüyor. Sürümler sabit olduğu için şu an etkilemiyor.
+- README'ye "Market fişi okuma" bölümü, `docs/rapor_virtual_environment.md`'deki paket tablosuna iki paket eklendi.
+
+### 33.5 Doğrulama
+
+- **26 yeni test:**
+  - Modül (22): Türkçe karakter katlama; örnek fişin tamamı (7 ürün, miktar ve birimler, gıda dışı ürün); 12 miktar biçimi (O/0 ve düşen sıfır dahil); tam, Türkçe karakterli, Almanca ve bulanık eşleşme, 3 harfte eşleşmeme; atlanacak kelimelerin tam kelime olması; satır birleştirme; eğim bulma (3 derece); sahte OCR okuyucusuyla `read_receipt`; bozuk görüntü; EasyOCR yokken hata; gerçek EasyOCR ile eğik fiş (modeller yoksa atlanır).
+  - Arayüz (4): okunan ürünlerin birim ve miktarla gelmesi, miktarsız satırda kaydın kapalı olması, onaylananların kaydedilmesi; aynı fişin ikinci kez kaydedilmemesi; EasyOCR yokken uyarı; bozuk görüntü mesajı.
+- `main`'deki testlerin hepsi geçti: **401/401** (1. kişi 37, 2. kişi 47, 3. kişi 92, 4. kişi 225).
+- **Tarayıcıda uçtan uca** (ayrı kopya, geçici veritabanı, gerçek EasyOCR, eğik ve bulanık örnek fiş): 7 ürün kaydedildi (domates 1,234 kg, yumurta 10 adet, süt 1 l, peynir 400 g, patates 2 kg, soğan 0,85 kg, muz 1,1 kg); gıda dışı ürün "Tanınmayan satırlar"da; aynı fiş tekrar okununca "daha önce kaydedildi" uyarısı; İngilizce görünüm doğru.
+- **Sınırlar:** yalnız oluşturulan örnek fişlerle denendi; gerçek kâğıt fişte (soluk baskı, kıvrım, kısaltmalar, marka adları) sonuç daha zayıf olabilir. İki opencv paketinin birlikte kurulması Windows'ta denenmedi. Fişte domates kg gelir, tarifler adet ister; birimler çevrilmediği için "Bunu pişirdim" domatesi yetersiz gösterir (§27).
+- Commit: `51c1ba65` (birleştirme: `cfa028b8`).
+
+### 33.6 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **401/401 geçti** |
+| Market fişi okuma | Örnek fişlerde 7/7 ürün; gerçek fişle denenmedi |
+
 **Kalan işler:**
-- Sunum sayfasındaki test sayılarının güncellenmesi (4. kişi 199, toplam 375).
-- 1. kişinin Windows'ta `git pull` ve `python -m pip install -r requirements.txt` ile kurulumu denemesi (watchdog düzeltmesinin kesin sınaması, §31).
+- Gerçek bir market fişiyle deneme.
+- Ekibin fiş okuma özelliğinden haberdar edilmesi (kitapçıkta olmayan ek özellik; OCR görüntü işleme olduğu için 1. kişinin alanına yakın).
+- 1. kişinin Windows'ta `git pull` ve `python -m pip install -r requirements.txt` ile kurulumu denemesi (watchdog düzeltmesi §31 ve iki opencv paketi birlikte).
+- Sunum öncesi her bilgisayarda bir kez fiş okutulması (okuma modelleri ~100 MB iner).
+- Sunum sayfasının güncellenmesi (yeni özellik; 4. kişi 225, toplam 401).
 - 100 tarife eklenen miktarların bir ekip üyesi (tercihen 3. kişi) tarafından gözden geçirilmesi.
 - 2. kişinin, branch'ine eklenen yeni tablolardan (`user_preferences`, `preference_ingredients`, `cooking_history`, `cooking_history_items`, `favorites`) ve `InsufficientIngredientsError`'dan haberdar edilmesi ve `git pull` yapması.
 - 3. kişinin, branch'ine eklenen tarif genişletmesi, ayrıntılı adımlar ve miktarlardan haberdar edilmesi ve `git pull` yapması.
