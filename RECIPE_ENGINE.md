@@ -34,17 +34,18 @@ The API does not return instructions or time; get them from `by_id[recipe_id]`.
 
 ## Ingredient names (shared list for Persons 1 and 2)
 Names are English, lower case, normalized with `models.normalize_name`.
-The 28 recipes use exactly these 17 names:
+The 100 recipes (28 general recipes plus 24 Turkish, 24 British and 24 German
+dishes, ids 29-100) use exactly these 37 names:
 
-bread, butter, carrot, cheese, chicken, egg, flour, garlic, lentil, milk,
-mushroom, onion, pasta, pepper, potato, rice, tomato
+apple, banana, bean, beef, bread, broccoli, bulgur, butter, cabbage, carrot,
+cheese, chicken, chickpea, cream, cucumber, egg, eggplant, fish, flour,
+garlic, leek, lemon, lentil, milk, mushroom, onion, pasta, pea, pepper,
+potato, rice, sausage, spinach, sugar, tomato, yogurt, zucchini
 
 - The image model recognizes apple, banana, tomato, potato, carrot, broccoli,
-  egg, milk and cheese. Of the recipe names, tomato, potato, carrot, egg, milk
-  and cheese can come from a photo. The others (bread, butter, chicken, flour,
-  garlic, lentil, mushroom, onion, pasta, pepper, rice) must be added manually.
-- apple, banana and broccoli are not used by any recipe, so they never produce
-  a suggestion until a recipe with them is added.
+  egg, milk and cheese. All nine are used by at least one recipe, so every
+  class the model detects can lead to a suggestion. The other names must be
+  added manually.
 - Pantry staples (salt, oil, water) are assumed available and are not listed.
 - A test fails if `recipes.json` uses a name outside the list above.
 
