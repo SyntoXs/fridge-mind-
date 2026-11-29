@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10). `main`'de görüntü tanıma dahil 197/197 test geçiyor; uygulama gerçek modellerle çalışıyor. Elle yapılacak uçtan uca kontroller (T01–T16) kaldı.
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 210/210 test geçiyor; uygulama gerçek modellerle çalışıyor. Elle yapılacak uçtan uca kontroller (T01–T16) kaldı.
 
 ---
 
@@ -251,11 +251,11 @@ Testler Streamlit **1.66** sürümüne göre düzenlendi. Uyum yalnız `tests/te
 ## 6. Açık kalanlar ve riskler
 
 - `feature/ui-analytics` branch'inde gerçek `fridgemind/inventory.py`, `recipe_engine.py`, `models.py` ve `image_recognition.py` yok; bu branch tek başına `streamlit run app.py` ile açılmaz. Uygulama `main` üzerinden çalıştırılmalı; yalnız arayüz geliştirmesi için `tests/fakes/dev_app.py` kullanılabilir.
-- UI testleri bu branch'te sahte modüllerle, `main`'de gerçek modüllerle de geçiyor (§10.4). Elle yapılacak uçtan uca doğrulama (T01–T16) kaldı.
+- UI testleri bu branch'te sahte modüllerle, `main`'de gerçek modüllerle de geçiyor (§11.5). Elle yapılacak uçtan uca doğrulama (T01–T16) kaldı.
 - ~~Gerçek `ValidationError`'ın `fridgemind.models` içinde olduğu varsayıldı.~~ Deneme birleştirmesinde doğrulandı: `ValidationError` 2. kişinin `fridgemind/models.py` dosyasında.
 - `tests/fakes/recipes.json` 5 tarif içeriyor. Gerçek 28 tarifin 3. kişinin `data/recipes.json` dosyasından yüklendiği deneme birleştirmesinde doğrulandı.
 - ~~Görüntü tanıma (`ultralytics`/`torch`) gerçek modülle henüz test edilmedi.~~ Paketler kuruldu; gerçek model test fotoğrafında doğru sonuç verdi ve görüntü tanıma testleri geçti (§8.3). Arayüzden fotoğraf yükleyerek uçtan uca deneme de yapıldı (§10.1).
-- Aynı fotoğrafın tekrar kaydedilmesi yalnız aynı oturum içinde engelleniyor. Oturumlar arası engel için veritabanında upload hash kaydı gerekir (V3 §16). Uçtan uca denemede doğrulandı: yeni bir oturumda aynı fotoğraf ikinci kez kaydedilebildi (§10.2).
+- ~~Aynı fotoğrafın tekrar kaydedilmesi yalnız aynı oturum içinde engelleniyor.~~ Uçtan uca denemede yeni bir oturumda aynı fotoğrafın ikinci kez kaydedilebildiği görüldü (§10.2). Veritabanında fotoğraf özeti tutularak oturumlar arası engel eklendi (§11).
 - `requirements.txt` ve `.gitignore` birleştirme sırasında iki tarafın satırları korunarak birleştirildi; Streamlit sürümü sabitlendi (§8.4). Paket listeleri tek kök `requirements.txt` dosyasında toplandı (§8.6). 1. kişinin branch'inde eski `fridgemind/requirements.txt` hâlâ duruyor; o dosya branch'te değiştirilip yeniden birleştirilirse çakışma çıkar, yeni paketler kök dosyaya eklenmeli.
 - `fridgemind/__init__.py` ortak dosyadır; sadeleştirme ekiple paylaşılmalı.
 
@@ -546,7 +546,7 @@ Tarih seçicinin gerçek bir tarayıcıda elle denenmesi kalan işlere eklendi.
 - Veritabanında kod (`manual` / `image`) çevrilmeden kalıyor (§1'deki "veri anahtarları İngilizce kalır" kuralı).
 - `tests/test_app.py`: üç dilde sütunun çevrildiğini ve veritabanındaki kodların değişmediğini kontrol eden test eklendi (3 parametreli; UI testleri 19'dan 22'ye çıktı).
 
-### 10.4 Güncel durum
+### 10.4 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -555,9 +555,90 @@ Tarih seçicinin gerçek bir tarayıcıda elle denenmesi kalan işlere eklendi.
 | Fotoğraf akışı (tarayıcıda, gerçek modelle) | Uçtan uca çalışıyor (§10.1) |
 | `streamlit run app.py` | Hatasız açılıyor; dört sekme ve grafikler açık/koyu temada çalışıyor |
 
+---
+
+## 11. Oturumlar arası tekrar kayıt engeli (29 Kasım 2026)
+
+### 11.1 Sorun
+
+Aynı fotoğrafın ikinci kez kaydedilmesi yalnız aynı tarayıcı oturumunda engelleniyordu (`session_state["saved_photo_ids"]`, madde 4.5). Sayfa yenilendiğinde, başka bir sekmede ya da uygulama yeniden başlatıldıktan sonra aynı fotoğraf tekrar kaydedilebiliyordu (§10.2). Envanter aynı isim + birim + tarihli kaydı birleştirdiği için bu durumda yeni satır oluşmuyor, miktar ikiye katlanıyordu: 4 yumurta 8'e çıkıyordu.
+
+V3 el kitabı bu durumu öngörüyor: "Oturumlar arası kesin idempotency gerekiyorsa DB'de upload hash kaydı ayrıca tasarlanmalıdır." Çözüm bu öneriye göre yapıldı.
+
+### 11.2 Tasarım
+
+- Fotoğrafın içeriğinden SHA-256 özeti çıkarılıyor (arayüz bunu zaten 4.5'te `photo_id` olarak üretiyordu). Fotoğrafın kendisi saklanmıyor.
+- Özet, malzemelerle **aynı veritabanı işleminde (transaction)** yazılıyor. Böylece:
+  - kayıt başarısız olursa özet de yazılmıyor; kullanıcı hatayı düzeltip aynı fotoğrafı yeniden kaydedebiliyor,
+  - iki oturum aynı anda kaydetmeye çalışırsa yalnız biri başarılı oluyor (özet birincil anahtar).
+- Veritabanı 2. kişinin sorumluluğunda olduğu için tablo ve API onun branch'ine, arayüz kısmı 4. kişinin branch'ine eklendi (§8.2'deki yol). Arayüz yine SQL çalıştırmıyor, yalnız ortak API'yi çağırıyor (madde 4.2).
+
+### 11.3 Değişiklikler
+
+**2. kişi (`feature/inventory`)**
+
+| Dosya | Değişiklik |
+|---|---|
+| `database/schema.sql` | Yeni `photo_uploads` tablosu: `photo_hash` (64 karakter, birincil anahtar), `item_count`, `saved_at`. `CREATE TABLE IF NOT EXISTS` olduğu için eski veritabanları tabloyu `init_db()` ile kendiliğinden alıyor; mevcut veri değişmiyor. |
+| `fridgemind/models.py` | Yeni `DuplicatePhotoError` (`ValidationError` alt sınıfı). Mevcut `except ValidationError` / `except ValueError` blokları bunu da yakalar. |
+| `fridgemind/inventory.py` | `add_confirmed_ingredients(confirmed, photo_hash=None)`: özet verilirse kontrol, kayıt ve özetin yazılması tek işlemde; fotoğraf daha önce kaydedildiyse `DuplicatePhotoError` ve hiçbir malzeme eklenmez. Yeni `is_photo_saved(photo_hash) -> bool`. Özet biçimi doğrulanıyor (64 karakter küçük harf hex). `photo_hash` verilmezse davranış eskisiyle aynı. |
+| `README_ENVANTER.md` | API tablosu ve kurallar güncellendi. |
+| `tests/test_inventory.py` | 9 yeni test (aşağıda). |
+
+**4. kişi (`feature/ui-analytics`)**
+
+| Dosya | Değişiklik |
+|---|---|
+| `app.py` | Fotoğraf yüklenince `photo_already_saved()` önce oturuma, sonra `is_photo_saved()` ile veritabanına bakıyor; kaydedildiyse kaydet düğmesi kapalı ve "zaten kaydedildi" mesajı görünüyor. Kayıtta `photo_hash` gönderiliyor. Form açıkken başka bir oturum aynı fotoğrafı kaydetmişse `DuplicatePhotoError` yakalanıyor; hiçbir şey eklenmeden fotoğraf "kaydedildi" olarak işaretleniyor. Özet okunamazsa uygulama çökmüyor; kontrol kayıt sırasında yine yapılıyor. |
+| `tests/fakes/inventory.py`, `tests/fakes/models.py` | Sahte modüller yeni API'ye uyarlandı (`is_photo_saved`, `photo_hash`, `DuplicatePhotoError`). |
+| `tests/test_app.py` | 4 yeni test (aşağıda). |
+
+Commit'ler:
+- 2. kişinin branch'inde: `b2e8fd27` (birleştirme: `aaff18e6`)
+- 4. kişinin branch'inde: `3bf0e6e3` (birleştirme: `77134aff`)
+
+### 11.4 Testler ve doğrulama
+
+**`tests/test_inventory.py` (2. kişi), 9 yeni test:**
+- özet malzemelerle birlikte kaydediliyor; `is_photo_saved` doğru sonuç veriyor,
+- aynı fotoğraf ikinci kez kaydedilince `DuplicatePhotoError` veriyor ve miktarlar ikiye katlanmıyor,
+- `DuplicatePhotoError` hem `ValidationError` hem `ValueError` alt sınıfı,
+- geçersiz bir satır yüzünden kayıt başarısız olursa özet yazılmıyor; düzeltilip yeniden kaydedilebiliyor,
+- kayıt ortasında veritabanı hatası olursa özet yazılmıyor ve hiçbir malzeme eklenmiyor,
+- özet verilmezse davranış eskisiyle aynı,
+- geçersiz özetler reddediliyor,
+- farklı bağlantılar (farklı oturumlar) arasında engel çalışıyor,
+- `photo_uploads` tablosu olmayan eski bir veritabanı `init_db()` ile tabloyu alıyor ve veri korunuyor.
+
+**`tests/test_app.py` (4. kişi), 4 yeni test:**
+- kayıtta fotoğraf özeti envantere gönderiliyor,
+- önceki bir oturumda kaydedilmiş fotoğrafta kaydet düğmesi kapalı ve hiçbir şey eklenmiyor,
+- kayıt anında `DuplicatePhotoError` gelirse hata gösterilmeden fotoğraf "kaydedildi" olarak işaretleniyor ve hiçbir şey eklenmiyor,
+- özet okunamazsa uygulama çökmüyor.
+- Ayrıca başarısız kayıtta özetin yazılmadığı mevcut teste eklendi.
+
+**Gerçek modelle ve gerçek veritabanıyla deneme:** §10.2'deki senaryo, `main`'in geçici bir kopyasında Streamlit'in test aracıyla (AppTest) iki ayrı oturumla tekrarlandı:
+
+| Oturum | Kaydet düğmesi | Sonuç | Veritabanı |
+|---|---|---|---|
+| 1 | Açık | "2 malzeme envantere eklendi" | yumurta 4 adet, süt 2 adet; özet kayıtlı |
+| 2 (aynı fotoğraf) | **Kapalı** | "Bu fotoğrafın malzemeleri zaten kaydedildi" | **değişmedi** (yumurta 8'e çıkmadı) |
+
+### 11.5 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| `main`'deki tüm testler (görüntü tanıma dahil) | **210/210 geçti** |
+| `feature/inventory` testleri | **47/47 geçti** (`pytest` ve `unittest` ile) |
+| `feature/ui-analytics` testleri (sahte modüllerle) | **54/54 geçti** |
+| Aynı fotoğraf iki oturumda (gerçek model ve veritabanı) | İkinci oturumda engellendi (§11.4) |
+| `streamlit run app.py` | Hatasız açılıyor; mevcut veritabanı yeni tabloyu açılışta aldı |
+
 **Kalan işler:**
 - Son kullanma tarihi seçicisinin gerçek bir tarayıcıda elle denenmesi.
 - Elle yapılacak T01–T16 kontrolleri.
-- Aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesini önlemek için veritabanında fotoğraf özeti tutulması (2. kişiyle birlikte karar).
 - 1. kişinin yeni paketleri bundan sonra kök `requirements.txt`'e eklemesi (branch'indeki eski `fridgemind/requirements.txt` dosyası artık kullanılmıyor).
-- Ekip üyelerinin `git pull` yapması; 1. kişinin, branch'ine eklenen iki commit (Pillow sürümü ve `weights/` klasörü) nedeniyle çalışmaya devam etmeden önce `git pull` yapması gerekiyor.
+- Ekip üyelerinin `git pull` yapması:
+  - 1. kişinin branch'ine iki commit eklendi (Pillow sürümü ve `weights/` klasörü),
+  - 2. kişinin branch'ine bir commit eklendi (fotoğraf özeti, `photo_uploads`),
+  - ikisi de çalışmaya devam etmeden önce `git pull` yapmalı.
