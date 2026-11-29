@@ -641,5 +641,5 @@ Commit'ler:
 - 1. kişinin yeni paketleri bundan sonra kök `requirements.txt`'e eklemesi (branch'indeki eski `fridgemind/requirements.txt` dosyası artık kullanılmıyor).
 - Ekip üyelerinin `git pull` yapması:
   - 1. kişinin branch'ine iki commit eklendi (Pillow sürümü ve `weights/` klasörü),
-  - 2. kişinin branch'ine bir commit eklendi (fotoğrafın parmak izi, `photo_uploads`),
+  - 2. kişinin branch'ine üç commit eklendi (fotoğrafın parmak izi özelliği `photo_uploads`; README'de ve kod yorumlarında "özet" yerine "parmak izi" terimi),
   - ikisi de çalışmaya devam etmeden önce `git pull` yapmalı.
