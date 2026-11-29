@@ -650,6 +650,50 @@ def translate_source(source: str) -> str:
     return entry.get(get_language()) or entry.get("en") or source
 
 
+# ---------------------------------------------------------------------------
+# Tarif adları — data/recipes.json (Kişi 3) İngilizce tutulur; ekranda çevrilir.
+# Anahtar tarifin İngilizce adıdır; çevirisi olmayan tarif İngilizce gösterilir.
+# ---------------------------------------------------------------------------
+RECIPE_NAMES = {
+    "Menemen": {"tr": "Menemen", "de": "Menemen"},
+    "Omelette": {"tr": "Omlet", "de": "Omelett"},
+    "Cheese Omelette": {"tr": "Peynirli omlet", "de": "Käseomelett"},
+    "Tomato Pasta": {"tr": "Domatesli makarna", "de": "Tomatennudeln"},
+    "Cheesy Pasta": {"tr": "Peynirli makarna", "de": "Käsenudeln"},
+    "Roasted Potatoes with Onion": {"tr": "Soğanlı fırın patates", "de": "Ofenkartoffeln mit Zwiebeln"},
+    "Potato Omelette": {"tr": "Patatesli omlet", "de": "Kartoffelomelett"},
+    "Buttered Rice": {"tr": "Tereyağlı pilav", "de": "Butterreis"},
+    "Chicken Rice": {"tr": "Tavuklu pilav", "de": "Hähnchen mit Reis"},
+    "Chicken Saute": {"tr": "Tavuk sote", "de": "Hähnchenpfanne"},
+    "Tomato Soup": {"tr": "Domates çorbası", "de": "Tomatensuppe"},
+    "Mushroom Omelette": {"tr": "Mantarlı omlet", "de": "Pilzomelett"},
+    "Vegetable Pasta": {"tr": "Sebzeli makarna", "de": "Gemüsenudeln"},
+    "Garlic Butter Pasta": {"tr": "Sarımsaklı tereyağlı makarna", "de": "Nudeln mit Knoblauchbutter"},
+    "Crepes": {"tr": "Krep", "de": "Crêpes"},
+    "Pancakes": {"tr": "Pankek", "de": "Pfannkuchen"},
+    "Cheese Toast": {"tr": "Kaşarlı tost", "de": "Käsetoast"},
+    "French Toast": {"tr": "Yumurtalı ekmek", "de": "Arme Ritter"},
+    "Mashed Potatoes": {"tr": "Patates püresi", "de": "Kartoffelpüree"},
+    "Garlic Roasted Potatoes": {"tr": "Sarımsaklı fırın patates", "de": "Knoblauch-Ofenkartoffeln"},
+    "Carrot Rice": {"tr": "Havuçlu pilav", "de": "Karottenreis"},
+    "Vegetable Soup": {"tr": "Sebze çorbası", "de": "Gemüsesuppe"},
+    "Cheese Pie": {"tr": "Peynirli börek", "de": "Käsetarte"},
+    "Chicken Pasta": {"tr": "Tavuklu makarna", "de": "Hähnchennudeln"},
+    "Eggs with Tomato": {"tr": "Domatesli yumurta", "de": "Eier mit Tomaten"},
+    "Eggs with Onion": {"tr": "Soğanlı yumurta", "de": "Eier mit Zwiebeln"},
+    "Lentil Soup": {"tr": "Mercimek çorbası", "de": "Linsensuppe"},
+    "Chicken Vegetable Casserole": {"tr": "Sebzeli tavuk güveç", "de": "Hähnchen-Gemüse-Auflauf"},
+}
+
+
+def translate_recipe(name: str) -> str:
+    """Tarif adını mevcut dile çevirir; İngilizcede veya çevirisi yoksa adı aynen döner."""
+    entry = RECIPE_NAMES.get(name or "")
+    if not entry:
+        return name
+    return entry.get(get_language()) or name
+
+
 def translate_event_type(event_type: str) -> str:
     """'used'/'wasted' kodunu ekranda gösterilecek metne çevirir."""
     if event_type in ("used", "wasted"):
@@ -662,5 +706,5 @@ __all__ = [
     "translate_ingredient", "translate_ingredients",
     "translate_unit", "translate_units", "UNIT_VALUES",
     "translate_reason", "translate_event_type", "REASON_VALUES",
-    "translate_source", "ingredient_key",
+    "translate_source", "ingredient_key", "translate_recipe",
 ]

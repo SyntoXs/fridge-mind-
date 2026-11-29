@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 218/218 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 240/240 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme ve tarif adları seçilen dilde gösteriliyor (bkz. §18).
 
 ---
 
@@ -915,13 +915,58 @@ Her kişi bölümü üç kısımdan oluşur: el kitapçığındaki görevler (Pr
 - Model metriklerinin olumsuz yönleri (V2'de precision düşüşü; domates %0,98 ve yumurta %2,83 mAP@50) gizlenmeden yazıldı ve kullanıcı onayının neden zorunlu olduğunun gerekçesi olarak sunuldu.
 - El kitapçığında 4. kişiye verilen ama projede yapılmayan maddeler (CSV dışa aktarma; threading, socket gibi ileri konuların uygulanması) sayfada yer almaz.
 
-### 17.3 Güncel durum
+### 17.3 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
 | Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
 | `main`'deki tüm testler (görüntü tanıma dahil) | **218/218 geçti** |
 | Sunum sayfası | Hazır; bu notların eklendiği gönderimde feature branch'leri `main`'in son hâline ileri sarıldı |
+
+---
+
+## 18. Malzeme ve tarif adlarının seçilen dilde gösterilmesi (29 Kasım 2026)
+
+### 18.1 Sorun
+
+- **Malzeme adı alanları:** manuel ekleme formunun ipucu her dilde "(İngilizce, küçük harf — örn. tomato, egg, milk)" diyordu ve kullanıcıdan İngilizce ad bekliyordu. Türkçe arayüzde "domates" yazılırsa malzeme veritabanına "domates" olarak gidiyordu; tarif motoru bu adı tanımadığı için tarif önerilmiyordu. Fotoğraf onay ve düzenleme formlarında da ad İngilizce görünüyordu ("milk", "egg").
+- **Tarif adları:** 3. kişinin `data/recipes.json` dosyasındaki adlar ("Eggs with Tomato", "Omelette") her dilde İngilizce görünüyordu.
+- Sözlükte tariflerde kullanılan mercimek ve mantar ile görüntü tanıma modelinin tanıdığı brokoli yoktu.
+
+### 18.2 Çözüm
+
+Veritabanında malzeme adları İngilizce anahtar olarak kalıyor (görüntü tanıma ve tarif motoru bu adlarla çalışıyor, §1); yalnız ekrandaki gösterim ve kullanıcının yazdığı ad seçilen dile göre işleniyor. Değişiklikler yalnız 4. kişinin dosyalarında; `recipes.json` değiştirilmedi.
+
+| Değişiklik | Ayrıntı |
+|---|---|
+| `ingredient_key()` (`translations.py`) | Ekranda yazılan adı veritabanı anahtarına çevirir: "Domates" → `tomato`, "Ei" → `egg`. Önce seçili dilde, sonra İngilizce ve diğer dillerde arar (dil değiştirildiğinde formda kalan eski dildeki ad da tanınır). Türkçede İ/I doğru küçültülür ("ISPANAK" → `spinach`). Sözlükte olmayan ad (ör. "kinoa") küçük harfle olduğu gibi kaydedilir. |
+| İpucu ve örnek | Türkçe: "(Türkçe, küçük harf — örn. domates, yumurta, süt)", örnek `domates`; İngilizce: "tomato, egg, milk"; Almanca: "tomate, ei, milch". |
+| Üç form | Manuel ekleme, fotoğraf onay ve düzenleme formlarında ad seçilen dilde gösteriliyor ve kaydedilirken `ingredient_key()` ile anahtara çevriliyor. |
+| Sözlük | Mercimek (`lentil`), mantar (`mushroom`), brokoli (`broccoli`) üç dilde eklendi. |
+| `translate_recipe()` ve `RECIPE_NAMES` | 28 tarifin Türkçe ve Almanca adları (ör. Eggs with Tomato → Domatesli yumurta / Eier mit Tomaten; Lentil Soup → Mercimek çorbası / Linsensuppe). Anahtar tarifin İngilizce adı; çevirisi olmayan yeni bir tarif İngilizce gösterilir. Tarif önerilerindeki başlıklar bu fonksiyonla gösteriliyor. |
+
+Tarif adımları (`instructions`) `recipes.json`'da İngilizce yazılı olduğu için İngilizce gösterilmeye devam ediyor.
+
+### 18.3 Doğrulama
+
+- `tests/test_app.py`'ye 22 test eklendi:
+  - üç dilde manuel ekleme (Türkçe "Domates", "Soğan", "ISPANAK", "İncir"; Almanca "Tomate", "ei", "Milch"; sözlükte olmayan "kinoa"),
+  - ipucu ve örneğin dili,
+  - fotoğraf onay formunda Türkçe adların görünmesi ve İngilizce anahtarla kaydedilmesi,
+  - düzenleme formunda çevrilmiş ad ve Almanca adla yeniden adlandırma,
+  - tarif adlarının üç dilde gösterilmesi,
+  - gerçek `recipes.json`'daki her tarifin Türkçe ve Almanca adının bulunması,
+  - çevirisi olmayan tarif adının olduğu gibi kalması.
+- `main`'deki testlerin hepsi geçti: **240/240**.
+- Gerçek modüllerle, ayrı bir geçici veritabanında denendi: Türkçe "Domates" ve "Yumurta" `tomato` ve `egg` olarak kaydedildi; tarif önerileri Türkçede "Domatesli yumurta, Menemen, Omlet…", Almancada "Eier mit Tomaten, Menemen, Omelett…" olarak göründü.
+
+### 18.4 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **240/240 geçti** |
+| Malzeme ve tarif adları | Türkçe, İngilizce ve Almanca gösteriliyor; veritabanında İngilizce anahtar |
 
 **Kalan işler:**
 - Sunum sayfasının ve güncelleme sayfasının, paylaşılmadıysa, Paylaş menüsünden ekiple paylaşılması (§16, §17).
