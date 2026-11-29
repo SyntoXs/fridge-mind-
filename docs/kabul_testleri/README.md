@@ -7,7 +7,7 @@
 
 ## Sonuç
 
-15 testin hepsi geçti. T16'da kontrol edilebilir maddelerin hepsi tamam; **ekip onayı** maddesi ekip tarafından verilecek.
+15 testin hepsi geçti. T16'da kontrol edilebilir maddelerin hepsi tamam; **ekip onayı** 29 Kasım 2026'da alındı (aşağıdaki tablo).
 
 | Test | Konu | Sonuç | Kontrol | Kanıt |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@
 | T13 | Fazla stok / rollback | ✅ Stoktan fazla tüketim ve israf reddedildi; olay yazma hatasında stok değişmedi | 3 | `ciktilar/T04_..._api.txt` |
 | T14 | Birimler | ✅ 1 l + 500 ml ayrı toplam (1501 yok); top 5 birim bazında (g ve kg ayrı); dönemsel grafik yalnız seçili birimi çiziyor | 4 | `ciktilar/T04_..._api.txt` |
 | T15 | Silme ve migration | ✅ Silinen malzemenin olayı korundu (`ingredient_id` NULL, isim kaldı); eski `events` aktarımı iki kez çalışınca çift kayıt yok | 2 | `ciktilar/T04_..._api.txt` |
-| T16 | Son kontrol | ✅ Model dosyası erişilebilir (5.5 MB); `git status` temiz; çakışma yok; 4 feature branch `main`'de; `pytest -v` 210 geçti; `streamlit run app.py` açık. ⏳ Ekip onayı | — | `ciktilar/T16_kontrol.txt`, `ciktilar/T04_..._api.txt` |
+| T16 | Son kontrol | ✅ Model dosyası erişilebilir (5.5 MB); `git status` temiz; çakışma yok; 4 feature branch `main`'de; `pytest -v` 210 geçti; `streamlit run app.py` açık. ✅ Ekip onayı alındı | — | `ciktilar/T16_kontrol.txt`, `ciktilar/T04_..._api.txt` |
 
 `ciktilar/T04_..._api.txt` = `ciktilar/T04_T05_T06_T08_T09_T10_T13_T14_T15_T16_api.txt`
 
@@ -70,9 +70,11 @@ python scriptler/harness.py <K>   # veri ve kural testleri
 
 ## Ekip onayı
 
-| Kişi | Rol | Onay |
-|---|---|---|
-| 1. kişi | Görüntü tanıma | ☐ |
-| 2. kişi | Envanter | ☐ |
-| 3. kişi | Tarif motoru | ☐ |
-| 4. kişi | Arayüz ve analiz | ☐ |
+| Kişi | Rol | Onay | Tarih |
+|---|---|---|---|
+| 1. kişi | Görüntü tanıma | ☑ | 29 Kasım 2026 |
+| 2. kişi | Envanter | ☑ | 29 Kasım 2026 |
+| 3. kişi | Tarif motoru | ☑ | 29 Kasım 2026 |
+| 4. kişi | Arayüz ve analiz | ☑ | 29 Kasım 2026 |
+
+Onaylar ekip üyeleri tarafından 4. kişiye bildirildi; dosyada çakışma olmaması için tablo 4. kişi tarafından işaretlendi.

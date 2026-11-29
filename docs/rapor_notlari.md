@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 218/218 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı bekleniyor.
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 218/218 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1).
 
 ---
 
@@ -322,7 +322,7 @@ Bu önerilerin durumu §8'de işlendi.
 - ✅ Streamlit sürümü sabitlenmeli (`streamlit>=1.66,<2`). → Yapıldı (§8.4). ✅ Paket listeleri tek `requirements.txt` içinde toplanmalı. → Yapıldı (§8.6).
 - ✅ `fridgemind/models/` (1. kişinin model ağırlıkları) ile `fridgemind/models.py` (2. kişinin veri modelleri) aynı adı taşıyordu; klasörün adı değiştirilmeli. → Yapıldı, klasör `fridgemind/weights/` oldu (§8.5).
 - ✅ `test_image_recognition.py` `ultralytics` ve `torch` kurulu ortamda çalıştırılmalı. → Yapıldı (§8.3). ✅ Arayüzden fotoğraf yükleyerek uçtan uca deneme yapıldı (§10.1).
-- ✅ Uçtan uca doğrulama (T01–T16) yapılmalı. → Yapıldı, 15/15 geçti; T16'da ekip onayı bekleniyor (§12).
+- ✅ Uçtan uca doğrulama (T01–T16) yapılmalı. → Yapıldı, 15/15 geçti; ekip onayı da alındı (§12, §16.1).
 
 ---
 
@@ -642,7 +642,7 @@ Commit'ler:
 
 V3 el kitabındaki 16 final kabul testi (sayfa 24–25) `main` @ `5d30252b` üzerinde yapıldı. Proje El Kitapçığı entegrasyon testlerinin koordinasyonunu 4. kişiye verdiği için testler ve kanıtlar 4. kişinin branch'inde tutuluyor.
 
-**Sonuç:** 15 testin hepsi geçti. T16'nın kontrol edilebilir maddeleri tamam; **ekip onayı** bekleniyor.
+**Sonuç:** 15 testin hepsi geçti. T16'nın kontrol edilebilir maddeleri tamam; **ekip onayı** bekleniyordu, 29 Kasım 2026'da alındı (§16.1).
 
 | Test | Konu | Sonuç |
 |---|---|---|
@@ -661,7 +661,7 @@ V3 el kitabındaki 16 final kabul testi (sayfa 24–25) `main` @ `5d30252b` üze
 | T13 | Fazla stok / rollback | ✅ Fazla işlem reddedildi; olay yazma hatasında stok değişmedi |
 | T14 | Birimler | ✅ l ve ml ayrı; top 5 birim bazında; dönemsel grafik doğru |
 | T15 | Silme ve migration | ✅ Geçmiş olay korundu; aktarım çift kayıt üretmedi |
-| T16 | Son kontrol | ✅ Model erişilebilir, git temiz, çakışma yok, testler geçti, uygulama açık; ⏳ ekip onayı |
+| T16 | Son kontrol | ✅ Model erişilebilir, git temiz, çakışma yok, testler geçti, uygulama açık; ✅ ekip onayı (§16.1) |
 
 **Yöntem:** Arayüz testleri `main`'in geçici bir kopyasında, temiz veritabanıyla, Playwright ile Chrome'da kullanıcı gibi yapıldı ve her adım veritabanından doğrulandı. Veri ve kural testleri gerçek modüllerle, her test için ayrı geçici veritabanıyla çalıştırıldı. Geliştiricinin kendi veritabanı kullanılmadı. Ayrıntılar, kontrol sayıları ve yeniden çalıştırma talimatı `docs/kabul_testleri/README.md` dosyasında.
 
@@ -869,8 +869,26 @@ Sayfanın içeriği:
 
 Bu notların eklendiği gönderimde feature branch'leri yine `main`'in son hâline ileri sarıldı (§15.2).
 
+### 16.1 Ekip onayı
+
+Dört ekip üyesi final kabul testlerinin sonuçlarını (`docs/kabul_testleri/README.md`) onayladı. Onaylar ekip üyeleri tarafından 4. kişiye bildirildi; dosyada çakışma olmaması için onay tablosu 4. kişi tarafından işaretlendi (29 Kasım 2026). Böylece T16'nın son maddesi de tamamlandı ve **T01–T16 final kabul testlerinin hepsi kapandı.**
+
+| Kişi | Rol | Onay |
+|---|---|---|
+| 1. kişi | Görüntü tanıma | ☑ |
+| 2. kişi | Envanter | ☑ |
+| 3. kişi | Tarif motoru | ☑ |
+| 4. kişi | Arayüz ve analiz | ☑ |
+
+### 16.2 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **218/218 geçti** |
+| Feature branch'leri | Bu notların eklendiği gönderimde `main`'in son hâline ileri sarıldı |
+
 **Kalan işler:**
-- Sayfanın ekiple paylaşılması (Paylaş menüsü).
-- Ekip onayı (`docs/kabul_testleri/README.md` sonundaki tablo).
+- Güncelleme sayfası ekiple henüz paylaşılmadıysa Paylaş menüsünden paylaşılması (§16).
 - Windows'ta README kurulum adımlarının bir ekip üyesi tarafından denenmesi (1. kişi Windows kullanıyor, `README_CV.md`).
-- 1., 2. ve 3. kişinin sayfadaki adımları uygulaması (`git pull`, `python -m pip install -r requirements.txt`).
+- 1., 2. ve 3. kişinin güncelleme sayfasındaki adımları uygulaması (`git pull`, `python -m pip install -r requirements.txt`), henüz yapmadılarsa.
