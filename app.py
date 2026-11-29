@@ -141,7 +141,14 @@ def show_chart(chart, alt_text: str) -> None:
 
 
 def fmt_qty(value) -> str:
-    return f"{float(value):g}"
+    """Miktar metni; Türkçe ve Almancada ondalık ayırıcı virgül ("0,5"), İngilizcede nokta."""
+    text = f"{float(value):g}"
+    return text if get_language() == "en" else text.replace(".", ",")
+
+
+def date_format() -> str:
+    """Tarih alanlarının biçimi tablolardakiyle aynı olsun: TR/DE 27.11.2026, EN 2026/11/27."""
+    return "YYYY/MM/DD" if get_language() == "en" else "DD.MM.YYYY"
 
 
 def ingredient_label(ing: dict) -> str:
@@ -354,7 +361,7 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
                                        # kg ve l'de 3 ondalık: fişteki 1,234 kg "1,23" görünmesin
                                        format="%.3f" if unit in ("kg", "l") else "%.2f",
                                        key=f"{key}_qty_{unit}")
-            expiry = cols[4].date_input(t("field_date"), value=None, key=f"{key}_date")
+            expiry = cols[4].date_input(t("field_date"), value=None, format=date_format(), key=f"{key}_date")
 
             confidence = det.get("confidence")
             conf_text = f"{confidence:.0%}" if isinstance(confidence, (int, float)) else "—"
@@ -596,7 +603,7 @@ if page == "photo":
         m_unit = remember("manual_unit", st.selectbox(
             t("field_unit"), options=UNIT_VALUES, index=remembered_index("manual_unit", UNIT_VALUES),
             format_func=translate_unit, key=lang_key("manual_unit")))
-        m_date = st.date_input(t("field_date"), value=None, key="manual_date")
+        m_date = st.date_input(t("field_date"), value=None, format=date_format(), key="manual_date")
         submitted = st.form_submit_button(t("btn_add"), type="primary", icon=":material/add:")
 
     if submitted:
@@ -633,7 +640,7 @@ def render_edit(selected: dict) -> None:
             t("field_new_unit"), options=UNIT_VALUES,
             index=remembered_index(f"edit_unit_{sid}", UNIT_VALUES, unit_index),
             format_func=translate_unit, key=lang_key(f"edit_unit_{sid}")))
-        new_date = st.date_input(t("field_new_date"), value=safe_date(selected.get("expiry_date")),
+        new_date = st.date_input(t("field_new_date"), value=safe_date(selected.get("expiry_date")), format=date_format(),
                                  key=f"edit_date_{sid}")
         update_clicked = st.form_submit_button(t("btn_update"), type="primary", icon=":material/save:")
 
@@ -678,9 +685,10 @@ def render_use_and_waste(selected: dict) -> None:
 
     with col_use.container(border=True):
         st.subheader(t("use_header"), icon=":material/restaurant:")
+        # max_value verilmez: stoktan büyük değer tarayıcıda reddedilip alan 0'da kalıyor ve
+        # kullanıcı yanlış mesaj ("sıfırdan büyük olmalı") görüyordu; sınır aşağıda kontrol edilir.
         use_amount = st.number_input(f"{t('field_use_amount')} ({unit_text})",
-                                     min_value=0.0, max_value=stock, value=0.0,
-                                     key=f"use_amount_{sid}")
+                                     min_value=0.0, value=0.0, key=f"use_amount_{sid}")
         if st.button(t("btn_use"), key=f"use_btn_{sid}", icon=":material/check:"):
             if use_amount <= 0:
                 st.error(t("error_invalid_quantity"))
@@ -700,8 +708,7 @@ def render_use_and_waste(selected: dict) -> None:
     with col_waste.container(border=True):
         st.subheader(t("waste_header"), icon=":material/delete_sweep:")
         waste_amount = st.number_input(f"{t('field_waste_amount')} ({unit_text})",
-                                       min_value=0.0, max_value=stock, value=0.0,
-                                       key=f"waste_amount_{sid}")
+                                       min_value=0.0, value=0.0, key=f"waste_amount_{sid}")
         reason = remember(f"waste_reason_{sid}", st.selectbox(
             t("field_reason"), REASON_VALUES, index=remembered_index(f"waste_reason_{sid}", REASON_VALUES),
             format_func=translate_reason, key=lang_key(f"waste_reason_{sid}")))

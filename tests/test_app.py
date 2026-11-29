@@ -762,6 +762,35 @@ def test_empty_fridge_detection_suggests_receipt_tab(uploaded, monkeypatch):
     assert any("Market fişi" in str(c.value) for c in at.caption)
 
 
+# --- Envanter: stoktan fazla miktar, ondalık ve tarih biçimi ---
+def test_using_more_than_stock_shows_exceeds_stock_message():
+    item_id = fake_inv.add_ingredient("milk", 1, "l")
+    at = run_app("tr", page="inventory")
+    at.number_input(key=f"use_amount_{item_id}").set_value(5.0).run()      # sınır yok: değer kabul edilir
+    button(at, f"use_btn_{item_id}").click()
+    at.run()
+    assert "Miktar mevcut stoktan fazla olamaz." in texts(at.error)
+    assert fake_inv.get_ingredients()[0]["quantity"] == 1                   # stok değişmedi
+    at.number_input(key=f"waste_amount_{item_id}").set_value(2.0).run()
+    button(at, f"waste_btn_{item_id}").click()
+    at.run()
+    assert "Miktar mevcut stoktan fazla olamaz." in texts(at.error)
+
+
+@pytest.mark.parametrize("lang, label, date_fmt", [
+    ("tr", "#1 muz — 0,5 kilogram", "DD.MM.YYYY"),
+    ("de", "#1 Banane — 0,5 Kilogramm", "DD.MM.YYYY"),
+    ("en", "#1 banana — 0.5 kilogram", "YYYY/MM/DD"),
+])
+def test_inventory_decimal_and_date_format_follow_language(lang, label, date_fmt):
+    fake_inv.add_ingredient("banana", 0.5, "kg")
+    at = run_app(lang, page="inventory")
+    box = next(s for s in at.selectbox if s.key == f"selected_ingredient_{lang}")
+    assert box.options[0] == label
+    edit_date = next(d for d in at.date_input if (d.key or "").startswith("edit_date_"))
+    assert edit_date.proto.format == date_fmt
+
+
 # --- Dönemsel grafik: malzeme seçimi ---
 def test_period_section_counts_events_by_default_and_quantity_for_one_ingredient():
     egg = fake_inv.add_ingredient("egg", 10, "piece")
