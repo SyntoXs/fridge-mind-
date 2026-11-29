@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Kod tamamlandı ve `f0010881` commit'iyle GitHub'a gönderildi. Testler Streamlit 1.66 ile geçiyor (44/44). Dört branch'in yerel deneme birleştirmesi yapıldı; birleşmiş kodda 162/162 test geçti (bkz. §7). `main`'e gerçek birleştirme henüz yapılmadı.
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). `main`'de görüntü tanıma dahil 191/191 test geçiyor; uygulama gerçek modellerle çalışıyor. Elle yapılacak uçtan uca kontroller (T01–T16) kaldı.
 
 ---
 
@@ -247,13 +247,13 @@ Testler Streamlit **1.66** sürümüne göre düzenlendi. Uyum yalnız `tests/te
 
 ## 6. Açık kalanlar ve riskler
 
-- Bu branch'te gerçek `fridgemind/inventory.py`, `recipe_engine.py`, `models.py` ve `image_recognition.py` yok. Bu yüzden `streamlit run app.py` merge öncesinde import hatası verir. Geliştirme için `tests/fakes/dev_app.py` kullanılmalı.
-- UI testleri bu branch'te sahte modüllerle çalışıyor. Deneme birleştirmesinde gerçek modüllerle de geçtiler (§7.3). Elle yapılacak uçtan uca doğrulama (T01–T16) gerçek merge sonrasına kaldı.
+- `feature/ui-analytics` branch'inde gerçek `fridgemind/inventory.py`, `recipe_engine.py`, `models.py` ve `image_recognition.py` yok; bu branch tek başına `streamlit run app.py` ile açılmaz. Uygulama `main` üzerinden çalıştırılmalı; yalnız arayüz geliştirmesi için `tests/fakes/dev_app.py` kullanılabilir.
+- UI testleri bu branch'te sahte modüllerle, `main`'de gerçek modüllerle de geçiyor (§8.5). Elle yapılacak uçtan uca doğrulama (T01–T16) kaldı.
 - ~~Gerçek `ValidationError`'ın `fridgemind.models` içinde olduğu varsayıldı.~~ Deneme birleştirmesinde doğrulandı: `ValidationError` 2. kişinin `fridgemind/models.py` dosyasında.
 - `tests/fakes/recipes.json` 5 tarif içeriyor. Gerçek 28 tarifin 3. kişinin `data/recipes.json` dosyasından yüklendiği deneme birleştirmesinde doğrulandı.
-- Görüntü tanıma (`ultralytics`/`torch`) gerçek modülle henüz test edilmedi; geliştirme ortamında bu paketler kurulu değil (§7.4).
+- ~~Görüntü tanıma (`ultralytics`/`torch`) gerçek modülle henüz test edilmedi.~~ Paketler kuruldu; gerçek model test fotoğrafında doğru sonuç verdi ve görüntü tanıma testleri geçti (§8.3). Arayüzden fotoğraf yükleyerek uçtan uca deneme henüz yapılmadı.
 - Aynı fotoğrafın tekrar kaydedilmesi yalnız aynı oturum içinde engelleniyor. Oturumlar arası engel için veritabanında upload hash kaydı gerekir (V3 §16).
-- `requirements.txt` ve `.gitignore` ortak dosyalar olduğu için değiştirilmedi. V3 §22'deki paket listesi ve gitignore önerileri ekipçe uygulanmalı.
+- `requirements.txt` ve `.gitignore` birleştirme sırasında iki tarafın satırları korunarak birleştirildi; Streamlit sürümü sabitlendi (§8.4). Paketler hâlâ iki dosyada duruyor (kök `requirements.txt` ve `fridgemind/requirements.txt`); tek dosyada toplanması ekipçe kararlaştırılmalı.
 - `fridgemind/__init__.py` ortak dosyadır; sadeleştirme ekiple paylaşılmalı.
 
 ---
@@ -313,8 +313,79 @@ Birleşmiş kodda ayrıca `app.py` Streamlit AppTest ile gerçek modüllerle ça
 
 ### 7.4 Gerçek birleştirme için öneriler
 
-- Branch'ler §7.1'deki sırayla birleştirilmeli; iki "add/add" çakışması iki tarafın satırları korunarak çözülmeli.
-- Paket listeleri tek bir `requirements.txt` içinde toplanmalı ve Streamlit sürümü sabitlenmeli (ör. `streamlit>=1.66,<2`). Sürüm sabit olmazsa AppTest'in iç davranışı değiştiğinde UI testleri yeniden kırılabilir.
-- `fridgemind/models/` (1. kişinin model ağırlıkları) ile `fridgemind/models.py` (2. kişinin veri modelleri) aynı adı taşıyor. Şu an Python `models.py`'yi seçtiği için sorun yok. Yine de karışıklığı önlemek için klasörün adının değiştirilmesi önerilir (ör. `fridgemind/weights/`).
-- `test_image_recognition.py` ve fotoğraftan gerçek tespit akışı, `ultralytics` ve `torch` kurulu bir ortamda ayrıca test edilmeli.
-- Gerçek birleştirmeden sonra elle yapılacak uçtan uca doğrulama (T01–T16) `streamlit run app.py` ile yapılmalı.
+Bu önerilerin durumu §8'de işlendi.
+
+- ✅ Branch'ler §7.1'deki sırayla birleştirilmeli; iki "add/add" çakışması iki tarafın satırları korunarak çözülmeli. → Yapıldı (§8.1).
+- ✅ Streamlit sürümü sabitlenmeli (`streamlit>=1.66,<2`). → Yapıldı (§8.4). ⏳ Paket listelerinin tek `requirements.txt` içinde toplanması ekip kararına bırakıldı.
+- ⏳ `fridgemind/models/` (1. kişinin model ağırlıkları) ile `fridgemind/models.py` (2. kişinin veri modelleri) aynı adı taşıyor. Şu an Python `models.py`'yi seçtiği için sorun yok. Yine de karışıklığı önlemek için klasörün adının değiştirilmesi önerilir (ör. `fridgemind/weights/`).
+- ✅ `test_image_recognition.py` `ultralytics` ve `torch` kurulu ortamda çalıştırılmalı. → Yapıldı (§8.3). ⏳ Arayüzden fotoğraf yükleyerek uçtan uca deneme kaldı.
+- ⏳ Elle yapılacak uçtan uca doğrulama (T01–T16) `streamlit run app.py` ile yapılmalı.
+
+---
+
+## 8. `main`'e birleştirme ve sonrası düzeltmeler (29 Kasım 2026)
+
+### 8.1 Birleştirme
+
+§7'deki deneme başarılı olduktan sonra dört branch GitHub'daki son hâlleriyle `main`'e birleştirildi. Her branch ayrı bir merge commit'iyle eklendi; böylece kimin kodunun ne zaman geldiği geçmişte ayrı ayrı görülebiliyor.
+
+| Sıra | Branch | Merge commit'i | Çakışma ve çözümü |
+|---|---|---|---|
+| 1 | `feature/inventory` (2. kişi) | `ec1dda44` | Yok |
+| 2 | `feature/recipe-engine` (3. kişi) | `773c7399` | Yok |
+| 3 | `feature/image-recognition` (1. kişi) | `e65a2bed` | `.gitignore`: iki tarafın satırları birleştirildi, tekrar eden satırlar atıldı |
+| 4 | `feature/ui-analytics` (4. kişi) | `a0966eb4` | `.gitignore`: aynı yöntem. `requirements.txt`: 2. kişinin açıklama satırı ve 4. kişinin paket listesi alt alta yazıldı |
+
+- 1. kişinin branch'i deneme birleştirmesinden sonra güncellenmişti (`52687853`, "Complete CV integration fixes and add 33 passing tests"); `main`'e bu son hâli birleştirildi.
+- Birleştirme, çalışma klasöründen bağımsız geçici bir kopyada yapıldı. `main`'e göndermeden önce çakışma işareti kalmadığı, testlerin geçtiği ve `origin/main`'in bu sırada değişmediği kontrol edildi.
+- Gönderimden önceki sonuç: 178/178 test geçti (görüntü tanıma testleri hariç; paketler henüz kurulmamıştı), `app.py` gerçek modüllerle hatasız açıldı.
+
+### 8.2 Sonraki düzeltmelerde izlenen yol
+
+Birleştirmeden sonraki her düzeltme, ilgili dosyanın sahibinin branch'inde tek bir commit olarak yapıldı ve ardından o branch `main`'e birleştirildi. Aynı değişiklik iki ayrı commit olarak yazılmadığı için, branch'ler ileride tekrar birleştirilirse çakışma çıkmaz ve branch'ler `main` ile tutarlı kalır.
+
+### 8.3 Görüntü tanıma paketleri ve Pillow sürümü
+
+**Sorun:** Geliştirme ortamında `ultralytics` kurulu olmadığı için fotoğraf sekmesi "Görüntü tanıma kullanılamıyor" uyarısı veriyordu (§4.3'teki yedek davranış).
+
+**Kurulum:** 1. kişinin `fridgemind/requirements.txt` dosyasındaki sürümler kuruldu: `ultralytics` 8.4.197, `torch` 2.15.0, `opencv-python` 5.0.0.93, `PyYAML` 6.0.4, `pytest` 9.2.0.
+
+**Sürüm çakışması:** Aynı dosya `Pillow==13.0.0` istiyordu; Streamlit 1.66 ise `pillow<13` şartı koyuyor. İki dosya birlikte kurulduğunda arayüz paketiyle çakışma çıkıyordu. Pillow 12.3 sürümünde tutuldu ve `pip check` ile paketler arasında uyumsuzluk kalmadığı doğrulandı.
+
+**Düzeltme:** `fridgemind/requirements.txt` içindeki satır `Pillow>=12,<13` yapıldı.
+- 1. kişinin branch'inde commit: `18d60d6f`
+- `main`'e birleştirme: `eb4383cc`
+
+**Doğrulama:**
+- Gerçek model (`fridgemind/models/fridgemind_best.pt`) veri setinin test fotoğraflarından birinde 2 yumurta ve 1 süt tespit etti.
+- Görüntü tanıma testleri dahil 191/191 test geçti.
+- Uygulama yeniden başlatıldığında fotoğraf sekmesindeki uyarı kalktı.
+
+### 8.4 Streamlit uyarıları ve sürüm sabitleme
+
+**`use_container_width` uyarısı:** Streamlit 1.66, `st.dataframe` için `use_container_width=True` parametresinin kaldırılacağını bildiren uyarılar veriyordu. `app.py`'deki 7 tablonun hepsinde önerilen karşılığı `width="stretch"` kullanıldı. Tabloların görünümü değişmedi.
+- 4. kişinin branch'inde commit: `81ed3e31`
+- `main`'e birleştirme: `87a104bc`
+
+**Streamlit sürümü:** Kök `requirements.txt` içinde `streamlit` satırı `streamlit>=1.66,<2` yapıldı.
+- Alt sınır 1.66: UI testlerindeki AppTest uyumu (§7.2) ve `width="stretch"` bu sürümü gerektiriyor.
+- Üst sınır 2: ana sürüm değiştiğinde AppTest'in iç davranışı yeniden değişebilir ve testler kırılabilir.
+- 4. kişinin branch'inde commit: `8f7b482f`
+- `main`'e birleştirme: `55d98454`. Burada `main`'deki birleştirme başlıkları ile yeni satır arasında küçük bir içerik çakışması çıktı; başlıklar korunup yeni satır yazılarak çözüldü.
+
+### 8.5 Son durum
+
+| Kontrol | Sonuç |
+|---|---|
+| `main`'deki tüm testler (görüntü tanıma dahil) | **191/191 geçti** |
+| `feature/ui-analytics` testleri (sahte modüllerle) | **44/44 geçti** |
+| `streamlit run app.py` | Hatasız açılıyor; dört sekme çalışıyor, fotoğraf sekmesinde uyarı yok |
+| Sunucu kaydı | `use_container_width` uyarısı kalmadı |
+| `pip check` | Paketler arasında uyumsuzluk yok |
+
+**Kalan işler:**
+- Arayüzden gerçek fotoğraf yükleyerek tespit → onay → kayıt akışının uçtan uca denenmesi.
+- Elle yapılacak T01–T16 kontrolleri.
+- Paket listelerinin tek `requirements.txt` dosyasında toplanması (ekip kararı).
+- `fridgemind/models/` klasörünün yeniden adlandırılması (1. kişiye öneri).
+- Ekip üyelerinin `git pull` yapması; 1. kişinin, branch'ine eklenen Pillow commit'i nedeniyle çalışmaya devam etmeden önce `git pull` yapması gerekiyor.
