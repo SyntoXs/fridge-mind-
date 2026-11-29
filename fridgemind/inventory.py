@@ -39,9 +39,9 @@ _PHOTO_HASH_RE = re.compile(r"[0-9a-f]{64}")
 
 
 def validate_photo_hash(photo_hash) -> str:
-    """Fotoğraf özeti: küçük harfli 64 karakterlik SHA-256 hex."""
+    """Fotoğrafın parmak izi: dosyanın SHA-256 hash'i, küçük harfli 64 karakter hex."""
     if not isinstance(photo_hash, str) or not _PHOTO_HASH_RE.fullmatch(photo_hash):
-        raise ValidationError("Fotoğraf özeti 64 karakterlik SHA-256 hex olmalı.")
+        raise ValidationError("Fotoğrafın parmak izi 64 karakterlik SHA-256 hex olmalı.")
     return photo_hash
 
 
@@ -75,7 +75,7 @@ class Inventory:
         Her öğede name, quantity, unit zorunlu; expiry_date isteğe bağlı.
         Biri hatalıysa hiçbiri eklenmez.
         photo_hash verilirse fotoğraf daha önce kaydedilmişse DuplicatePhotoError verir;
-        başarılı kayıtta özet aynı transaction içinde photo_uploads tablosuna yazılır."""
+        başarılı kayıtta parmak izi aynı transaction içinde photo_uploads tablosuna yazılır."""
         if photo_hash is not None:
             photo_hash = validate_photo_hash(photo_hash)
         if isinstance(confirmed, (str, bytes, dict)):

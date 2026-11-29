@@ -276,7 +276,7 @@ class TestBatchAdd(unittest.TestCase):
         self.assertEqual(self.inv.list_all(include_empty=True), [])
 
 
-# ---------------------------------------------------------------- fotoğraf özeti
+# ---------------------------------------------------------------- fotoğrafın parmak izi
 PHOTO_A = "a" * 64
 PHOTO_B = "b" * 64
 ITEMS = [{"name": "egg", "quantity": 4, "unit": "piece"},
