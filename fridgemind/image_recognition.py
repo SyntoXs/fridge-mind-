@@ -1,10 +1,35 @@
-
 from pathlib import Path
+from functools import lru_cache
+from threading import Lock
 from PIL import Image, UnidentifiedImageError
-from ultralytics import YOLO
+
+from .ingredient_counter import group_ingredients, is_valid_bbox
+from .ingredient_filter import filter_ingredients
+from .models import normalize_name
+
+_model_lock = Lock()
 
 
-def detect_ingredients(image_path: str) -> list[dict]:
+@lru_cache(maxsize=1)
+def load_model():
+
+    from ultralytics import YOLO
+
+    model_path = (
+        Path(__file__).resolve().parent
+        / "models"
+        / "fridgemind_best.pt"
+    )
+
+    if not model_path.is_file():
+        raise FileNotFoundError(
+            f"Model file not found: {model_path}"
+        )
+
+    return YOLO(str(model_path))
+
+
+def _detect_raw(image_path: str) -> list[dict]:
     image_file = Path(image_path)
 
     # Check supported image formats
@@ -12,7 +37,7 @@ def detect_ingredients(image_path: str) -> list[dict]:
         raise ValueError("Unsupported image format.")
 
     # Check if the image file exists
-    if not image_file.exists():
+    if not image_file.is_file():
         raise FileNotFoundError(
             f"Image file not found: {image_path}"
         )
@@ -21,31 +46,24 @@ def detect_ingredients(image_path: str) -> list[dict]:
     try:
         with Image.open(image_file) as image:
             image.verify()
+
+        with Image.open(image_file) as image:
+            image.load()
+
     except (UnidentifiedImageError, OSError):
         raise ValueError("The selected file is not a valid image.")
 
-    # Locate the trained model
-    model_path = (
-        Path(__file__).resolve().parent
-        / "models"
-        / "fridgemind_best.pt"
-    )
+    # Load model and detect ingredients
+    with _model_lock:
 
-    # Check if the model file exists
-    if not model_path.is_file():
-        raise FileNotFoundError(
-            f"Model file not found: {model_path}"
-        )
+        model = load_model()
 
-    model = YOLO(str(model_path))
-
-    # Detect ingredients
-    results = model.predict(
-        source=str(image_file),
-        imgsz=416,
-        conf=0.25,
-        device="cpu",
-        verbose=False
+        results = model.predict(
+            source=str(image_file),
+            imgsz=416,
+            conf=0.25,
+            device="cpu",
+            verbose=False
     )
 
     detected_items = []
@@ -55,7 +73,25 @@ def detect_ingredients(image_path: str) -> list[dict]:
             class_id = int(box.cls[0])
             name = model.names[class_id]
             confidence = float(box.conf[0])
+
             x1, y1, x2, y2 = box.xyxy[0].tolist()
+
+            bbox = {
+                "x1": x1,
+                "y1": y1,
+                "x2": x2,
+                "y2": y2
+                }
+
+            if not is_valid_bbox(bbox):
+                continue
+
+            detected_items.append({
+                "name": name,
+                "confidence": confidence,
+                "source": "image",
+                "bbox": bbox
+            })
 
             detected_items.append({
                 "name": name,
@@ -70,3 +106,14 @@ def detect_ingredients(image_path: str) -> list[dict]:
             })
 
     return detected_items
+
+def detect_ingredients(image_path: str) -> list[dict]:
+    raw = _detect_raw(image_path)
+
+    for item in raw:
+        item["name"] = normalize_name(item["name"])
+
+    grouped = group_ingredients(raw)
+    filtered = filter_ingredients(grouped)
+
+    return filtered["ingredients"]

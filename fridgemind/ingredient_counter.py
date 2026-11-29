@@ -1,16 +1,42 @@
+from math import isfinite
+
+
+def is_valid_bbox(box: dict) -> bool:
+
+    try:
+        x1 = box["x1"]
+        y1 = box["y1"]
+        x2 = box["x2"]
+        y2 = box["y2"]
+
+        if not all(isfinite(v) for v in [x1, y1, x2, y2]):
+            return False
+
+        if x2 <= x1 or y2 <= y1:
+            return False
+
+        return True
+
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return False
+
 
 def calculate_iou(box1: dict, box2: dict) -> float:
     """
     Calculate the overlap ratio between two bounding boxes.
     """
 
-    # İki kutunun kesişim alanının koordinatları
+    # Check bounding boxes
+    if not is_valid_bbox(box1) or not is_valid_bbox(box2):
+        return 0.0
+
+    # Intersection coordinates
     x_left = max(box1["x1"], box2["x1"])
     y_top = max(box1["y1"], box2["y1"])
     x_right = min(box1["x2"], box2["x2"])
     y_bottom = min(box1["y2"], box2["y2"])
 
-    # Kesişim alanı yoksa IoU sıfırdır
+    # No intersection
     if x_right <= x_left or y_bottom <= y_top:
         return 0.0
 
@@ -19,7 +45,7 @@ def calculate_iou(box1: dict, box2: dict) -> float:
         (y_bottom - y_top)
     )
 
-    # İki kutunun ayrı ayrı alanları
+    # Bounding box areas
     area1 = (
         (box1["x2"] - box1["x1"]) *
         (box1["y2"] - box1["y1"])
@@ -30,10 +56,14 @@ def calculate_iou(box1: dict, box2: dict) -> float:
         (box2["y2"] - box2["y1"])
     )
 
-    # Birleşim alanı
+    # Union area
     union = area1 + area2 - intersection
 
+    if union <= 0 or not isfinite(union):
+        return 0.0
+
     return intersection / union
+
 
 def remove_duplicate_detections(
     detected_items: list[dict],
@@ -46,7 +76,7 @@ def remove_duplicate_detections(
 
     sorted_items = sorted(
         detected_items,
-        key=lambda item: item["confidence"],
+        key=lambda item: item["confidence"] if item["confidence"] is not None else 0,
         reverse=True
     )
 
@@ -56,7 +86,8 @@ def remove_duplicate_detections(
         is_duplicate = False
 
         for kept_item in kept_items:
-            # Sadece aynı isimli nesneleri karşılaştır
+
+            # Compare only objects with the same name
             if item["name"] != kept_item["name"]:
                 continue
 
@@ -74,9 +105,11 @@ def remove_duplicate_detections(
 
     return kept_items
 
+
 def group_ingredients(detected_items: list[dict]) -> list[dict]:
+
     detected_items = remove_duplicate_detections(detected_items)
-   
+
     grouped = {}
 
     for item in detected_items:
@@ -90,15 +123,21 @@ def group_ingredients(detected_items: list[dict]) -> list[dict]:
     ingredients = []
 
     for name, detections in grouped.items():
-        confidence_values = [
-            item["confidence"] for item in detections
-        ]
 
-        average_confidence = sum(confidence_values) / len(confidence_values)
+        confidence_values = []
+
+        for item in detections:
+            if item["confidence"] is not None:
+                confidence_values.append(item["confidence"])
+
+        if len(confidence_values) > 0:
+            average_confidence = sum(confidence_values) / len(confidence_values)
+        else:
+            average_confidence = None
 
         ingredients.append({
             "name": name,
-            "quantity": len(detections),
+            "detected_count": len(detections),
             "confidence": average_confidence,
             "source": "image",
             "detections": detections
