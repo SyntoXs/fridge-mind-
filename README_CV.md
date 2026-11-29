@@ -238,10 +238,10 @@ python -m venv .venv
 Activate the virtual environment on Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 Install the required dependencies:
-python -m pip install -r fridgemind/requirements.txt
+python -m pip install -r requirements.txt
 The module was developed and tested on Windows using Python 3.14.3 and a CPU-based PyTorch environment.
 
-The existing branch-specific requirements file is fridgemind/requirements.txt. Its six pinned dependencies were checked against the observed local environment; pip check reported no broken requirements. The shared root requirements file, common Python version (V3 proposes Python 3.11), and clean installation test remain pending team agreement. Dependency compatibility and CPU-specific PyTorch installation requirements may vary across operating systems.
+All project dependencies are listed in the shared root requirements.txt (the former fridgemind/requirements.txt was merged into it). The CV pins (ultralytics, torch, opencv-python, PyYAML) are unchanged; Pillow is constrained to >=12,<13 for compatibility with Streamlit 1.66, and pip check reports no broken requirements. The common Python version (V3 proposes Python 3.11) and a clean installation test remain pending team agreement. Dependency compatibility and CPU-specific PyTorch installation requirements may vary across operating systems.
 Standalone CV branch preparation
 The CV module imports the shared normalize_name function from fridgemind/models.py, owned by Person 2. For standalone CV branch tests, if that file is absent, retrieve the exact tested version from the inventory branch history:
 git fetch origin
@@ -350,7 +350,8 @@ Local automated testing	33/33 passed
 Local real-image and cache smoke tests	Completed; recognition limitations observed
 Person 4 output contract review	Compatible on code inspection
 Shared normalize_name()	Implemented and tested with Person 2 commit a05e700a; final merge pending
-Shared requirements and Python version	Pending team agreement
+Shared requirements	Merged into root requirements.txt
+Common Python version	Pending team agreement
 Clean environment and cross-machine verification	Pending
 Test image provenance and distribution review	Pending
 Full system integration and integration testing	Pending

@@ -1,6 +1,0 @@
-ultralytics==8.4.197  # YOLO modelini eğitmek ve nesne tespiti yapmak için
-opencv-python==5.0.0.93  # Görüntü işleme işlemlerini gerçekleştirmek için
-Pillow>=12,<13  # Fotoğrafları açmak ve doğrulamak için (Streamlit 1.66 pillow<13 gerektirir)
-pytest==9.2.0  # Otomatik yazılım testlerini çalıştırmak için
-PyYAML==6.0.4  # YAML yapılandırma dosyalarını okumak ve düzenlemek için
-torch==2.15.0  # Derin öğrenme modelini eğitmek ve çalıştırmak için
