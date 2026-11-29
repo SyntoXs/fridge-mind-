@@ -11,7 +11,7 @@ PyYAML==6.0.4  # YAML yapılandırma dosyalarını okumak ve düzenlemek için
 
 # Arayüz ve analitik (Kişi 4)
 streamlit>=1.66,<2  # testler (AppTest) ve width="stretch" 1.66 gerektirir
-matplotlib  # analiz grafikleri
+altair>=5,<7  # analiz grafikleri (Streamlit ile birlikte de gelir)
 watchdog  # geliştirmede dosya değişince uygulamayı yenilemek için
 
 # Ortak
