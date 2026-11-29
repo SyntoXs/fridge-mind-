@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 373/373 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 374/374 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29). Tercihler sayfası yeni özelliklerle birlikte yeniden kontrol edildi (bkz. §30).
 
 ---
 
@@ -1583,7 +1583,7 @@ Geliştiricinin onayıyla hepsi düzeltildi:
 - Tarayıcıda: pişirme grafikleri (tam ad, eşit yükseklik, eşitlikte sıra), dönemsel grafikte günlük/haftalık ve malzeme seçimi, Türkçeden İngilizceye geçince Analiz ve Envanter'deki kutular ("#2 domates" → "#2 tomato — 5 piece", seçim korunuyor).
 - Commit'ler: `2ba12017` (pişirme grafikleri), `671b4205` (malzeme seçimi), `877e8e6c` (dil değişimi); birleştirmeler: `5f78b94d`, `fe9220ee`, `7814b9aa`.
 
-### 29.6 Güncel durum
+### 29.6 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -1591,8 +1591,44 @@ Geliştiricinin onayıyla hepsi düzeltildi:
 | `main`'deki tüm testler (görüntü tanıma dahil) | **373/373 geçti** |
 | Analiz sayfası | Yeniden kontrol edildi; dört nokta ve dil değişimi sorunu düzeltildi |
 
+---
+
+## 30. Tercihler sayfasının yeniden kontrolü (29 Kasım 2026)
+
+### 30.1 Kontrol
+
+Tercihler sayfası, sonradan eklenen özelliklerle (tarif miktarları, "Bunu pişirdim" penceresi, dil değişimi) birlikte yeniden kontrol edildi. Kontrol, geliştiricinin veritabanına dokunmadan ayrı bir önizleme kopyasında, tarayıcıda yapıldı.
+
+**Sorunsuz çalışanlar:**
+- Diyet "Vejetaryen" ve 4 kişi kaydedildi; başarı mesajı çıktı.
+- Almanca çoğul "Eier" alerjisi listede "yumurta", "mantarlar" sevilmeyeni "mantar" olarak göründü (bkz. §26).
+- Tarif önerilerinde "Tercihlerine göre 58 tarif gizlendi" yazdı; kalan 32 tarifte et, balık, yumurta ya da mantar yoktu.
+- "Bunu pişirdim" penceresi kaydedilen 4 kişiyle açıldı ve miktarlar ölçeklendi (2 kişilik tarifte 4 domates → 8 adet).
+- Almanca görünümde hata yok.
+
+### 30.2 Düzeltme
+
+Kişi sayısının yardım metni hâlâ "tariflere porsiyon ve miktar bilgisi eklendiğinde miktarlar ölçeklenecek" diyordu (§26'da yazılmıştı). Tariflerde artık miktar olduğu ve pişirme penceresi bu kişi sayısıyla açıldığı için metin üç dilde güncellendi: "Bunu pişirdim" penceresi bu kişi sayısıyla açılır; envanterden düşülecek miktarlar buna göre ölçeklenir (tarifler 2 kişiliktir).
+
+Commit: `89df0ba2` (birleştirme: `10fa4457`).
+
+### 30.3 Doğrulama
+
+- **1 yeni test:** kaydedilen kişi sayısının pişirme penceresinde varsayılan olması, miktarların ölçeklenmesi ve yardım metninin pişirmeden söz etmesi.
+- `main`'deki testlerin hepsi geçti: **374/374** (1. kişi 37, 2. kişi 47, 3. kişi 92, 4. kişi 198).
+
+### 30.4 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **374/374 geçti** |
+| Tercihler sayfası | Yeniden kontrol edildi; yardım metni güncellendi |
+
+**Öneri (yapılmadı):** tarif kartlarında yalnız malzeme adları görünüyor. Tariflerde miktar olduğu için kartta kişi sayısına göre ölçeklenmiş bir malzeme listesi ("Malzemeler (4 kişilik): 4 adet yumurta, 400 ml süt…") gösterilebilir; geliştiricinin kararına bırakıldı.
+
 **Kalan işler:**
-- Sunum sayfasındaki test sayılarının güncellenmesi (4. kişi 197, toplam 373) ve dönemsel grafikteki malzeme seçiminin eklenmesi.
+- Sunum sayfasındaki test sayılarının güncellenmesi (4. kişi 198, toplam 374).
 - 100 tarife eklenen miktarların bir ekip üyesi (tercihen 3. kişi) tarafından gözden geçirilmesi.
 - 2. kişinin, branch'ine eklenen yeni tablolardan (`user_preferences`, `preference_ingredients`, `cooking_history`, `cooking_history_items`, `favorites`) ve `InsufficientIngredientsError`'dan haberdar edilmesi ve `git pull` yapması.
 - 3. kişinin, branch'ine eklenen tarif genişletmesi, ayrıntılı adımlar ve miktarlardan haberdar edilmesi ve `git pull` yapması.
