@@ -16,7 +16,7 @@ matches = recommend_recipes(recipes, get_ingredients(), date.today().isoformat()
 # -> list[RecipeMatch], best recipe first
 
 for m in matches:
-    recipe = by_id[m["recipe_id"]]             # instructions and preparation_minutes
+    recipe = by_id[m["recipe_id"]]             # instructions, step_minutes, preparation_minutes
 ```
 Each `RecipeMatch` has `recipe_id`, `recipe_name`, `matched_ingredients`,
 `missing_ingredients`, `match_ratio` (0.0-1.0, show as a percentage) and
