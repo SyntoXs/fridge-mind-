@@ -278,3 +278,22 @@ def test_period_chart_labels_keep_chronological_order_and_cap_bar_width():
     assert spec["mark"]["size"] == 48                                       # az tarih: sınırlı
     many = [{"date": f"2026-11-{d:02d}", "type": "used", "unit": "l", "quantity": 1.0} for d in range(1, 11)]
     assert "size" not in period_chart(many, "l").to_dict()["mark"]
+
+
+def test_most_cooked_chart_and_empty():
+    from fridgemind.analytics import most_cooked_chart
+    assert most_cooked_chart([]) is None
+    spec = most_cooked_chart([("Omelette", 3), ("Menemen", 1)], label_fn=str.upper).to_dict()
+    assert {v["label"] for v in spec["data"]["values"]} == {"OMELETTE", "MENEMEN"}
+    assert spec["encoding"]["y"]["sort"] == "-x" and spec["mark"]["size"] == 48
+
+
+def test_cooks_per_week_chart_keeps_chronological_labels_and_zero_weeks():
+    from fridgemind.analytics import cooks_per_week_chart
+    assert cooks_per_week_chart([]) is None
+    rows = [("2026-11-09", 0), ("2026-11-16", 2), ("2026-11-23", 1)]
+    labels = {"2026-11-09": "9 Kas", "2026-11-16": "16 Kas", "2026-11-23": "23 Kas"}
+    spec = cooks_per_week_chart(rows, date_label_fn=labels.get).to_dict()
+    assert spec["encoding"]["x"]["sort"] == ["9 Kas", "16 Kas", "23 Kas"]
+    assert [v["count"] for v in spec["data"]["values"]] == [0, 2, 1]
+    assert spec["mark"]["type"] == "line"

@@ -67,10 +67,11 @@ def fake_modules(tmp_path, monkeypatch):
     fakes.install()
     fakes.reset()
     # Tercihler gerçek SQLite modülüyle çalışır; her test geçici bir veritabanı kullanır.
-    from fridgemind import database, preferences
+    from fridgemind import database, history, preferences
     db = tmp_path / "prefs.db"
     database.init_db(db)
     monkeypatch.setattr(preferences, "DB_PATH", db)
+    monkeypatch.setattr(history, "DB_PATH", db)
     yield
     fakes.reset()
     fakes.uninstall()
@@ -106,7 +107,7 @@ def button(at: AppTest, key: str):
 def test_app_opens_with_four_pages_on_empty_db():
     at = run_app()
     assert [b.key for b in at.button if (b.key or "").startswith("nav_")] == [
-        "nav_photo", "nav_inventory", "nav_recipes", "nav_preferences", "nav_analytics"]
+        "nav_photo", "nav_inventory", "nav_recipes", "nav_cooked", "nav_preferences", "nav_analytics"]
     info = ""
     for page in ("inventory", "recipes", "analytics"):
         at = go_to(at, page)
@@ -494,6 +495,112 @@ def test_disliked_recipes_return_with_checkbox(pref_recipes):
     assert "Rice with Mushrooms" not in recipe_titles(at)
     at.checkbox(key="show_disliked").check().run()
     assert "Rice with Mushrooms" in recipe_titles(at) and len(recipe_titles(at)) == 4
+
+
+# --- "Bunu pişirdim", favoriler, Pişirdiklerim ---
+COOK_RECIPE = {"id": 25, "name": "Eggs with Tomato", "ingredients": ["egg", "tomato"],
+               "instructions": ["Cook"], "preparation_minutes": 10, "servings": 2,
+               "quantities": {"egg": {"amount": 2, "unit": "piece"}, "tomato": {"amount": 1, "unit": "piece"}}}
+
+
+@pytest.fixture
+def cook_setup(monkeypatch):
+    """Tarif kartı sahte envanterden, pişirme gerçek SQLite (geçici) envanterden okur."""
+    import sqlite3
+    from fridgemind import history
+    monkeypatch.setattr(fakes.recipe_engine, "load_recipes", lambda *a, **k: [COOK_RECIPE])
+    fake_inv.add_ingredient("egg", 6, "piece")
+    fake_inv.add_ingredient("tomato", 3, "piece")
+    conn = sqlite3.connect(history.DB_PATH)
+    conn.executemany("INSERT INTO ingredients (name, quantity, unit, created_at) VALUES (?, ?, 'piece', '2026-11-29T10:00:00')",
+                     [("egg", 6), ("tomato", 3)])
+    conn.commit()
+    conn.close()
+    return history
+
+
+def db_eggs(history):
+    import sqlite3
+    conn = sqlite3.connect(history.DB_PATH)
+    n = conn.execute("SELECT SUM(quantity) FROM ingredients WHERE name = 'egg'").fetchone()[0]
+    conn.close()
+    return n
+
+
+def click(at, key):
+    next(b for b in at.button if b.key == key).click()
+    return at.run()
+
+
+def test_cook_dialog_confirm_deducts_and_undo_restores(cook_setup):
+    history = cook_setup
+    at = run_app("tr", page="recipes")
+    at = click(at, "rec_cook_25")
+    assert not at.exception
+    assert "Yeterli" in " ".join(str(v) for v in at.dataframe[-1].value.iloc[:, 4])
+    at = click(at, "cook_confirm")
+    assert db_eggs(history) == 4                                  # 6 yumurta − 2 = 4
+    assert any("pişirildi" in str(s.value) for s in at.success)
+    at = click(at, "undo_cook")
+    assert db_eggs(history) == 6 and history.get_history() == []
+    assert any("geri alındı" in str(s.value) for s in at.success)
+
+
+def test_cook_dialog_shows_shortage_and_cook_anyway(cook_setup):
+    import sqlite3
+    history = cook_setup
+    conn = sqlite3.connect(history.DB_PATH)
+    conn.execute("UPDATE ingredients SET quantity = 1 WHERE name = 'egg'")
+    conn.commit()
+    conn.close()
+    at = run_app("tr", page="recipes")
+    at = click(at, "rec_cook_25")
+    confirm = next(b for b in at.button if b.key == "cook_confirm")
+    assert confirm.disabled and "Yetersiz" in " ".join(str(v) for v in at.dataframe[-1].value.iloc[:, 4])
+    at = click(at, "cook_anyway")
+    assert db_eggs(history) == 0 and len(history.get_history()) == 1
+
+
+def test_favorite_button_and_cooked_page(cook_setup):
+    history = cook_setup
+    at = run_app("en", page="recipes")
+    assert next(b for b in at.button if b.key == "rec_fav_25").label.startswith("☆")
+    at = click(at, "rec_fav_25")
+    assert history.is_favorite(25)
+    assert next(b for b in at.button if b.key == "rec_fav_25").label.startswith("★")
+    history.cook_recipe(COOK_RECIPE, 2)
+    at = go_to(at, "cooked")
+    labels = texts(at.markdown)
+    assert "Eggs with Tomato" in labels and "2 servings" in labels
+    assert any(b.key == "fav_cook_25" for b in at.button) and any(b.key.startswith("hist_cook_") for b in at.button)
+    at = click(at, "fav_del_25")
+    assert not history.is_favorite(25) and "No favorite recipes yet" in texts(at.caption)
+
+
+def test_cooked_page_history_filter(cook_setup):
+    import sqlite3
+    history = cook_setup
+    old = history.cook_recipe(COOK_RECIPE, 2)
+    conn = sqlite3.connect(history.DB_PATH)
+    conn.execute("UPDATE cooking_history SET cooked_at = '2020-01-01T10:00:00' WHERE id = ?", (old,))
+    conn.commit()
+    conn.close()
+    at = run_app("tr", page="cooked")
+    assert any(b.key == f"hist_cook_{old}" for b in at.button)
+    at.get("button_group")[0].set_value("7").run()
+    assert not any(b.key == f"hist_cook_{old}" for b in at.button)
+    assert "Bu dönemde pişirme kaydı yok." in texts(at.caption)
+
+
+def test_analytics_cooking_section_empty_then_charts(cook_setup):
+    history = cook_setup
+    at = run_app("tr", page="analytics")
+    assert "Henüz pişirme kaydı yok." in texts(at.info)
+    history.cook_recipe(COOK_RECIPE, 2)
+    at = run_app("tr", page="analytics")
+    assert "Henüz pişirme kaydı yok." not in texts(at.info) and not at.exception
+    charts = at.get("vega_lite_chart")
+    assert len(charts) >= 2
 
 
 # --- Tarif adları seçilen dilde ---

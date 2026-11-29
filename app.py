@@ -55,6 +55,7 @@ from fridgemind.inventory import (  # noqa: E402
 )
 from fridgemind.recipe_engine import load_recipes, recommend_recipes  # noqa: E402
 from fridgemind import preferences as prefs_store  # noqa: E402
+from fridgemind import history as cook_store  # noqa: E402
 
 try:
     from fridgemind.models import DuplicatePhotoError, ValidationError  # Kişi 2
@@ -93,6 +94,8 @@ from fridgemind.analytics import (  # noqa: E402
     get_expiring_soon,
     get_top_wasted_ingredients,
     consumption_chart,
+    cooks_per_week_chart,
+    most_cooked_chart,
     period_chart,
     waste_reason_chart,
     summarize_by_period,
@@ -181,6 +184,7 @@ PAGES = [
     ("photo", ":material/photo_camera:", "tab_photo"),
     ("inventory", ":material/inventory_2:", "tab_inventory"),
     ("recipes", ":material/menu_book:", "tab_recipes"),
+    ("cooked", ":material/skillet:", "tab_cooked"),
     ("preferences", ":material/tune:", "tab_preferences"),
     ("analytics", ":material/insights:", "tab_analytics"),
 ]
@@ -193,6 +197,7 @@ def choose_language(code: str) -> None:
 
 def go_to(page_key: str) -> None:
     st.session_state["page"] = page_key
+    st.session_state.pop("cook_target", None)
 
 
 # İlk açılış: dil seçilmeden diğer ekranlar gösterilmez.
@@ -613,10 +618,126 @@ if page == "inventory":
 
 
 # ===========================================================================
+# "Bunu pişirdim", favoriler ve geri alma
+# ===========================================================================
+def default_servings() -> int:
+    try:
+        return prefs_store.get_preferences().servings
+    except Exception:
+        logger.exception("Tercihler okunamadı")
+        return prefs_store.DEFAULT_SERVINGS
+
+
+def favorite_ids() -> set:
+    try:
+        return {f["recipe_id"] for f in cook_store.get_favorites()}
+    except Exception:
+        logger.exception("Favoriler okunamadı")
+        return set()
+
+
+def toggle_favorite_cb(recipe_id, recipe_name) -> None:
+    cook_store.toggle_favorite({"id": recipe_id, "name": recipe_name})
+
+
+def undo_last_cook() -> None:
+    last = st.session_state.pop("last_cook", None)
+    if last:
+        cook_store.undo_cook(last["history_id"])
+        st.session_state["flash"] = t("cook_undone")
+
+
+def render_last_cook() -> None:
+    """Bu oturumdaki son pişirmenin mesajı ve "Geri al" butonu."""
+    last = st.session_state.get("last_cook")
+    if not last:
+        return
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.success(t("cooked_success").format(name=translate_recipe(last["name"])), icon=":material/skillet:")
+        st.button(t("undo_button"), key="undo_cook", icon=":material/undo:", on_click=undo_last_cook)
+
+
+def _amount_text(value, unit) -> str:
+    return f"{value:g} {translate_unit(unit)}"
+
+
+def cook_dialog_body(recipe: dict, servings_default: int) -> None:
+    st.markdown(f"**{translate_recipe(recipe['name'])}**")
+    servings = st.number_input(t("field_servings"), min_value=prefs_store.MIN_SERVINGS,
+                               max_value=prefs_store.MAX_SERVINGS, value=servings_default, step=1,
+                               key="cook_servings")
+    try:
+        preview = cook_store.preview_cooking(recipe, int(servings))
+    except cook_store.ValidationError as exc:
+        st.error(str(exc), icon=":material/error:")
+        return
+    st.caption(t("cook_dialog_intro"))
+    rows = [{
+        t("col_name"): translate_ingredient(p["ad"]),
+        t("col_required"): _amount_text(p["gereken"], p["birim"]),
+        t("col_in_stock"): _amount_text(p["envanterde_olan"], p["birim"]),
+        t("col_to_deduct"): _amount_text(p["düşülecek"], p["birim"]),
+        t("col_status"): t("status_not_enough") if p["yetersiz_mi"] else t("status_enough"),
+    } for p in preview]
+    short = [p["yetersiz_mi"] for p in preview]
+    import pandas as pd
+    styled = pd.DataFrame(rows).style.apply(
+        lambda row: ["color: #c62828; font-weight: 600" if short[row.name] else "" for _ in row], axis=1)
+    st.dataframe(styled, hide_index=True, width="stretch")
+    insufficient = any(short)
+    if insufficient:
+        st.error(t("cook_insufficient"), icon=":material/warning:")
+    with st.container(horizontal=True):
+        confirm = st.button(t("confirm_button"), key="cook_confirm", type="primary", icon=":material/check:",
+                            disabled=insufficient)
+        anyway = insufficient and st.button(t("cook_anyway"), key="cook_anyway", icon=":material/skillet:")
+    if confirm or anyway:
+        try:
+            history_id = cook_store.cook_recipe(recipe, int(servings), allow_partial=bool(anyway))
+        except cook_store.InsufficientIngredientsError as exc:
+            st.error(f"{t('cook_insufficient')} ({', '.join(translate_ingredient(m['name']) for m in exc.missing)})")
+            return
+        st.session_state["last_cook"] = {"history_id": history_id, "name": recipe["name"]}
+        st.session_state.pop("cook_target", None)
+        st.rerun()
+
+
+def request_cook(recipe_id, servings=None) -> None:
+    """Onay penceresini açar; pencere kapatılana ya da pişirme onaylanana kadar açık kalır."""
+    st.session_state["cook_target"] = {"recipe_id": str(recipe_id), "servings": servings}
+
+
+def close_cook_dialog() -> None:
+    st.session_state.pop("cook_target", None)
+
+
+def render_cook_dialog(recipes_by_key: dict) -> None:
+    target = st.session_state.get("cook_target")
+    if not target:
+        return
+    recipe = recipes_by_key.get(target["recipe_id"])
+    if recipe is None:
+        close_cook_dialog()
+        return
+    st.dialog(t("cook_dialog_title"), width="large", on_dismiss=close_cook_dialog)(cook_dialog_body)(
+        recipe, target["servings"] or default_servings())
+
+
+def render_recipe_actions(recipe: dict, favorites: set, key_prefix: str) -> None:
+    rid = str(recipe["id"])
+    with st.container(horizontal=True):
+        st.button(t("cook_button"), key=f"{key_prefix}_cook_{rid}", icon=":material/skillet:", type="primary",
+                  on_click=request_cook, args=(rid,))
+        st.button(t("favorite_remove") if rid in favorites else t("favorite_add"), key=f"{key_prefix}_fav_{rid}",
+                  on_click=toggle_favorite_cb, args=(rid, recipe["name"]))
+
+
+# ===========================================================================
 # SEKME 3: Tarif Önerileri (4.14)
 # ===========================================================================
 if page == "recipes":
     st.header(t("recipes_header"), icon=":material/menu_book:")
+    render_last_cook()
 
     if inventory_failed():
         pass
@@ -634,6 +755,7 @@ if page == "recipes":
         hidden = 0
         if matches:
             recipes_by_id = {r["id"]: r for r in recipes}
+            favorites = favorite_ids()
             try:
                 user_prefs = prefs_store.get_preferences()
             except Exception as exc:
@@ -656,6 +778,7 @@ if page == "recipes":
             else:
                 st.info(t("no_matches"), icon=":material/search_off:")
         elif matches:
+            render_cook_dialog({str(r["id"]): r for r in recipes})
             for m in matches:
                 matched_tr = translate_ingredients(m["matched_ingredients"])
                 missing_tr = translate_ingredients(m["missing_ingredients"])
@@ -677,6 +800,7 @@ if page == "recipes":
                     if recipe is None:
                         st.caption(t("recipe_details_missing"))
                         continue
+                    render_recipe_actions(recipe, favorites, "rec")
                     st.write(
                         f"**{t('preparation_time')}:** "
                         f"{recipe.get('preparation_minutes', '—')} {t('minutes_short')}"
@@ -937,3 +1061,81 @@ if page == "analytics":
         st.info(t("no_events"), icon=":material/history:")
     elif events:
         render_event_analytics(events)
+
+
+    # Pişirme geçmişinden: en çok pişirilen tarifler ve haftalık pişirme sayısı
+    st.subheader(t("cooking_section"), icon=":material/skillet:")
+    try:
+        top_cooked = cook_store.most_cooked(5)
+        weekly_cooks = cook_store.cooks_per_week(8)
+    except Exception as exc:
+        logger.exception("Pişirme geçmişi okunamadı")
+        st.error(f"{t('history_error')}: {exc}", icon=":material/error:")
+        top_cooked = None
+    if top_cooked is not None and not top_cooked:
+        st.info(t("no_cooking_records"), icon=":material/skillet:")
+    elif top_cooked:
+        colors = chart_colors()
+        c1, c2 = st.columns(2)
+        with c1:
+            show_chart(most_cooked_chart(top_cooked, title=t("most_cooked_title"), count_label=t("col_times_cooked"),
+                                         name_label=t("col_recipe"), label_fn=translate_recipe,
+                                         color=colors["main"]), alt_text=t("most_cooked_title"))
+        with c2:
+            show_chart(cooks_per_week_chart(weekly_cooks, title=t("cooks_per_week_title"),
+                                            count_label=t("col_times_cooked"), week_label=t("col_week"),
+                                            date_label_fn=format_date_short, color=colors["main"]),
+                       alt_text=t("cooks_per_week_title"))
+
+
+# ===========================================================================
+# Pişirdiklerim: favoriler ve geçmiş
+# ===========================================================================
+if page == "cooked":
+    st.header(t("tab_cooked"), icon=":material/skillet:")
+    render_last_cook()
+    try:
+        all_recipes = {str(r["id"]): r for r in load_recipes()}
+        favorites_list = cook_store.get_favorites()
+    except Exception as exc:
+        logger.exception("Pişirdiklerim okunamadı")
+        st.error(f"{t('history_error')}: {exc}", icon=":material/error:")
+        all_recipes, favorites_list = None, []
+
+    if all_recipes is not None:
+        fav_tab, hist_tab = st.tabs([t("favorites_tab"), t("history_tab")])
+        with fav_tab:
+            if not favorites_list:
+                st.caption(t("no_favorites"))
+            for fav in favorites_list:
+                recipe = all_recipes.get(fav["recipe_id"])
+                with st.container(border=True, horizontal=True, vertical_alignment="center"):
+                    st.markdown(f"**{translate_recipe(fav['recipe_name'])}**")
+                    if recipe is None:
+                        st.caption(t("recipe_not_found"))
+                    else:
+                        st.button(t("cook_now"), key=f"fav_cook_{fav['recipe_id']}", icon=":material/skillet:",
+                                  type="primary", on_click=request_cook, args=(fav["recipe_id"],))
+                    st.button(t("remove_favorite"), key=f"fav_del_{fav['recipe_id']}", icon=":material/star:",
+                              type="tertiary", on_click=toggle_favorite_cb,
+                              args=(fav["recipe_id"], fav["recipe_name"]))
+        with hist_tab:
+            choice = st.segmented_control(t("history_filter"), options=["7", "30", "all"], default="all",
+                                          required=True, key="history_days",
+                                          format_func=lambda o: {"7": t("last_7_days"), "30": t("last_30_days"),
+                                                                 "all": t("all_time")}[o])
+            entries = cook_store.get_history(None if choice == "all" else int(choice))
+            if not entries:
+                st.caption(t("no_history"))
+            for entry in entries:
+                recipe = all_recipes.get(entry["recipe_id"])
+                with st.container(border=True, horizontal=True, vertical_alignment="center"):
+                    st.markdown(f"{format_date(entry['cooked_at'][:10])} {entry['cooked_at'][11:16]}")
+                    st.markdown(f"**{translate_recipe(entry['recipe_name'])}**")
+                    st.markdown(t("servings_n").format(n=entry["servings"]))
+                    if recipe is None:
+                        st.caption(t("recipe_not_found"))
+                    else:
+                        st.button(t("cook_again"), key=f"hist_cook_{entry['id']}", icon=":material/replay:",
+                                  on_click=request_cook, args=(entry["recipe_id"], entry["servings"]))
+        render_cook_dialog(all_recipes)

@@ -14,6 +14,12 @@ class ValidationError(ValueError):
     """Geçersiz veri."""
 
 
+class InsufficientIngredientsError(ValidationError):
+    def __init__(self, missing):
+        self.missing = list(missing)
+        super().__init__("Envanterde yetersiz malzeme")
+
+
 class DuplicatePhotoError(ValidationError):
     """Bu fotoğrafın malzemeleri daha önce kaydedildi."""
 
