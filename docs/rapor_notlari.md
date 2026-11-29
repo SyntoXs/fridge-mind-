@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 274/274 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 315/315 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25).
 
 ---
 
@@ -1256,7 +1256,7 @@ Hata olmayan ama iyileştirilebilecek beş nokta bulundu:
 - `main`'deki testlerin hepsi geçti: **274/274** (1. kişi 37, 2. kişi 47, 3. kişi 84, 4. kişi 106).
 - Geliştiricinin verisine benzer bir önizleme kopyasında Analiz sayfasının günlük ve haftalık görünümü ekran görüntüleriyle kontrol edildi.
 
-### 24.4 Güncel durum
+### 24.4 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -1264,8 +1264,90 @@ Hata olmayan ama iyileştirilebilecek beş nokta bulundu:
 | `main`'deki tüm testler (görüntü tanıma dahil) | **274/274 geçti** |
 | Analiz sayfası | Hata yok; tarih biçimi, hafta etiketi, çubuk genişliği ve boş grafik yazıları düzeltildi |
 
+---
+
+## 25. Tercihler sayfası: diyet, alerjiler, sevilmeyen malzemeler (29 Kasım 2026)
+
+### 25.1 Amaç
+
+Tarif önerileri yalnız eldeki malzemelere göre yapılıyordu. Kullanıcının diyetini, alerjilerini ve sevmediği malzemeleri dikkate almak için yeni bir **Tercihler** sayfası eklendi; tarif önerileri bu tercihlere göre süzülüyor.
+
+**Kabul kriteri:**
+- Alerjiye "fıstık" eklenince fıstıklı hiçbir tarif önerilerde görünmez.
+- Diyet "vegan" yapılınca yumurtalı ve sütlü tarifler kaybolur.
+- Uygulama kapatılıp açılınca tercihler yerinde durur.
+
+### 25.2 Veri: yeni tablolar
+
+`database/schema.sql`'e `CREATE TABLE IF NOT EXISTS` ile iki tablo eklendi. Şema dosyası 2. kişinin sorumluluğunda olduğu için değişiklik onun branch'inde (`feature/inventory`) commit'lendi.
+
+| Tablo | İçerik |
+|---|---|
+| `user_preferences` | Tek satırlık tablo (`id = 1` kısıtı). `diet`: hepsi, vejetaryen, vegan veya pesketaryen (varsayılan: hepsi). `servings`: 1–12 (varsayılan: 2) |
+| `preference_ingredients` | Alerjiler ve sevilmeyen malzemeler. `kind`: alerji veya sevilmeyen. Aynı malzeme aynı türde bir kez tutulur (`UNIQUE(name, kind)`) |
+
+- Mevcut bir veritabanı, uygulama açılırken `init_db` çağrıldığında yeni tabloları alıyor; eski veri değişmiyor. Bu bir testle doğrulandı (eski veritabanı → `init_db` iki kez → tablolar var, eski malzeme kaydı aynı).
+- `photo_uploads` tablosuna ve mevcut tabloların kolonlarına dokunulmadı.
+
+### 25.3 Modül: `fridgemind/preferences.py`
+
+| Fonksiyon | Görev |
+|---|---|
+| `Preferences` | Veri sınıfı: `diet`, `servings`, `allergies` (küme), `dislikes` (küme) |
+| `get_preferences()` | Kayıtlı tercihleri okur; kayıt yoksa varsayılanları döndürür |
+| `save_preferences(diet, servings)` | Diyeti ve kişi sayısını kaydeder |
+| `add_ingredient(name, kind)` / `remove_ingredient(name, kind)` | Alerji ya da sevilmeyen malzeme ekler/çıkarır; aynı malzeme ikinci kez eklenirse sessizce yoksayılır |
+| `filter_recipes(recipes, prefs, include_disliked=False)` | (gösterilecek tarifler, gizlenen sayısı) döndürür |
+| `recipe_diet(recipe)` / `fits_diet(recipe, diet)` | Tarifin uyduğu en kısıtlı diyet; tarif kullanıcının diyetine uyuyor mu |
+| `scale_servings(recipe, servings)` | Porsiyon ve miktar bilgisi varsa miktarları orantılı ölçekler, yoksa tarifi değiştirmez |
+| `normalize_term(text)` | Türkçe uyumlu küçük harf (I→ı, İ→i) ve boşluk temizliği |
+
+**Süzme kuralları:**
+- Alerjen içeren tarif **her zaman** çıkarılır.
+- Sevilmeyen malzeme içeren tarif `include_disliked=False` ise çıkarılır.
+- Diyet kontrolü: tarifte diyet etiketi varsa o kullanılır; yoksa `ET_URUNLERI`, `BALIK_URUNLERI` ve `HAYVANSAL_URUNLER` (süt, yumurta, peynir, bal vb.) anahtar kelime kümelerine bakılır. Vejetaryen: et ve balık yok; pesketaryen: et yok; vegan: hiçbir hayvansal ürün yok.
+
+**Tasarım kararları:**
+- **Hata türü:** hatalı girdide `PreferenceError` fırlatılıyor; bu, `models.py`'deki `ValidationError`'ın alt sınıfı. Düz `ValueError` kullanılmadı.
+- **Ayrı normalleştirme fonksiyonu:** `models.py`'deki `normalize_name` Türkçe harfleri doğru çevirmiyor ("IRMIK" → "irmik"). Envanteri etkilememek için ona dokunulmadı; karşılaştırma tek bir yardımcıda (`normalize_term`) toplandı.
+- **Kelime bazında eşleşme:** "tavuk göğsü" tavuk sayılıyor, ama "domates" et, "balkabağı" bal, "eggplant" yumurta sayılmıyor.
+- **Üç dilde eşleşme:** tariflerdeki malzeme adları İngilizce anahtar ("egg"). Kullanıcının yazdığı ad, malzemenin Türkçe, İngilizce ve Almanca adlarıyla ve eş anlamlılarıyla karşılaştırılıyor; "yumurta", "egg" ve "Ei" aynı malzemeyi yakalıyor.
+- **Tarif motoru değişmedi:** 3. kişinin fonksiyonlarının imzasına dokunulmadı. Öneriler `recommend_recipes`'ten sonra arayüzde `filter_recipes` ile süzülüyor.
+- **Yeni paket eklenmedi.**
+
+### 25.4 Arayüz
+
+- **Tercihler sayfası** (sol menüde, Tarif önerileri ile Analiz arasında):
+  - diyet seçimi ve kişi sayısı (1–12), "Kaydet" butonu ve başarı mesajı;
+  - alerjiler ve sevilmeyen malzemeler için ayrı bölümler: metin kutusu, "Ekle" butonu, her malzemenin yanında "Sil" butonu. Boş ad eklenmek istenirse hata mesajı çıkıyor.
+- **Tarif önerileri sayfası:**
+  - Öneriler tercihlere göre süzülüyor; üstte "Tercihlerine göre N tarif gizlendi." bilgisi var.
+  - "Sevmediklerimi de göster" kutusu sevilmeyen malzemeli tarifleri geri getiriyor; alerji filtresini etkilemiyor.
+  - Uygun tariflerin hepsi gizlendiyse bunu belirten bir yazı çıkıyor.
+- Bütün yeni metinler üç dilde (Türkçe, İngilizce, Almanca).
+- README'ye "Tercihler sayfası" bölümü eklendi.
+
+### 25.5 Doğrulama
+
+- **41 yeni test:** `tests/test_preferences.py`'de 36, arayüz testlerinde 5.
+  - Modül: varsayılan tercihler; kaydet-oku ve tek satır kalması; geçersiz diyet ve kişi sayısında `ValidationError`; boş ad ve geçersiz türde hata; aynı malzemeyi iki kez ekleme; silme; alerjen tarifin her durumda gizlenmesi; başka dilde yazılan alerji; `include_disliked`; dört diyet filtresi; gerçek tarif verisinde vegan süzme; diyet etiketinin önceliği; yanlış eşleşme olmaması; çok kelimeli ad; Türkçe büyük-küçük harf ("IRMIK" = "ırmık"); porsiyon ölçekleme; eski veritabanına tabloların eklenmesi; şema kısıtları.
+  - Arayüz: diyeti ve kişi sayısını kaydedip uygulama yeniden açılınca görme; alerji ekleme ve silme; fıstık alerjisinin kutu işaretliyken de geçerli olması; veganın yumurtalı/sütlü tarifi gizlemesi; sevilmeyen tariflerin kutuyla geri gelmesi.
+- `main`'deki testlerin hepsi geçti: **315/315** (1. kişi 37, 2. kişi 47, 3. kişi 84, 4. kişi 147).
+- Ayrı bir önizleme kopyasında (geçici veritabanı, vegan, fıstık alerjisi, mantar sevilmeyen) iki sayfa ekran görüntüleriyle kontrol edildi; 100 tariften uygun olanların 79'u gizlendi, kalanlarda hayvansal ürün yoktu.
+- **Not:** gerçek tarif verisinde fıstık geçmiyor; fıstık alerjisi testlerde örnek tariflerle denendi. Tariflerde porsiyon ve miktar bilgisi olmadığı için kişi sayısı şimdilik kaydediliyor ama önerileri değiştirmiyor; `scale_servings` bu bilgi eklendiğinde çalışacak.
+- Commit'ler: `13519ab8` (tablolar, `feature/inventory`), `64a8304a` (modül, sayfa, testler, README); birleştirmeler: `6906cc37`, `4068dac8`.
+
+### 25.6 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **315/315 geçti** |
+| Tercihler sayfası | Kabul kriterinin üçü de sağlanıyor |
+
 **Kalan işler:**
-- Sunum sayfasındaki test sayılarının güncellenmesi (4. kişi 106, toplam 274).
+- Sunum sayfasındaki test sayılarının ve 4. kişinin bölümünün güncellenmesi (4. kişi 147, toplam 315; Tercihler sayfası).
+- 2. kişinin, branch'ine eklenen iki yeni tablodan (`user_preferences`, `preference_ingredients`) haberdar edilmesi ve `git pull` yapması.
 - Yeni tarif adımlarının, sürelerinin ve çevirilerinin (Türkçe ve Almanca) bir ekip üyesi tarafından gözden geçirilmesi.
 - 3. kişinin, branch'ine eklenen tarif genişletmesi ve ayrıntılı adımlardan haberdar edilmesi ve `git pull` yapması.
 - Sunum sayfasının ve güncelleme sayfasının, paylaşılmadıysa, Paylaş menüsünden ekiple paylaşılması (§16, §17).
