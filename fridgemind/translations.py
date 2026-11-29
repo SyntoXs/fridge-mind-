@@ -567,13 +567,31 @@ def t(key: str) -> str:
     return entry.get(lang) or entry.get("en") or key
 
 
+def _key_from_any_label(name: str) -> str | None:
+    """Herhangi bir dildeki malzeme adının (veya eş anlamlısının) anahtarı; yoksa None."""
+    for code in ("tr", "en", "de"):
+        folded = _fold(name, code)
+        for key, label in INGREDIENT_DICTS[code].items():
+            if _fold(label, code) == folded:
+                return key
+        if folded in INGREDIENT_SYNONYMS.get(code, {}):
+            return INGREDIENT_SYNONYMS[code][folded]
+    return None
+
+
 def translate_ingredient(name: str) -> str:
-    """Malzeme adını mevcut dile çevirir."""
+    """
+    Malzeme adını mevcut dile çevirir. Kayıtlı ad İngilizce anahtar değil de
+    başka bir dildeki ad ise (eski kayıtlarda "domates" gibi) önce anahtarına
+    çevrilir; tanınmayan ad olduğu gibi gösterilir.
+    """
     if not name:
         return name
-    lang = get_language()
-    dictionary = INGREDIENT_DICTS.get(lang, INGREDIENT_EN)
-    return dictionary.get(name.lower().strip(), name)
+    dictionary = INGREDIENT_DICTS.get(get_language(), INGREDIENT_EN)
+    key = name.lower().strip()
+    if key not in dictionary:
+        key = _key_from_any_label(name) or key
+    return dictionary.get(key, name)
 
 
 # Kullanıcının yazabileceği eş anlamlılar (gösterilmez, yalnız tanınır).
