@@ -26,6 +26,11 @@ UI_STRINGS = {
     },
 
     # --- Sekmeler ---
+    "menu_label": {
+        "tr": "Menü",
+        "en": "Menu",
+        "de": "Menü",
+    },
     "tab_photo": {
         "tr": "Fotoğraf",
         "en": "Photo",

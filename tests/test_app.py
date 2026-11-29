@@ -71,11 +71,21 @@ def fake_modules():
     fakes.uninstall()
 
 
-def run_app(lang: str = "en") -> AppTest:
+def run_app(lang: str = "en", page: str = "photo") -> AppTest:
+    """Dil seçilmiş ve verilen sayfa açık olarak uygulamayı başlatır."""
     at = AppTest.from_file(APP, default_timeout=20)
     at.session_state["language"] = lang
+    at.session_state["language_chosen"] = True
+    at.session_state["page"] = page
     at.run()
     assert not at.exception, at.exception
+    return at
+
+
+def go_to(at: AppTest, page: str) -> AppTest:
+    """Sol menüdeki düğmeyle sayfa değiştirir."""
+    next(b for b in at.button if b.key == f"nav_{page}").click()
+    at.run()
     return at
 
 
@@ -88,19 +98,57 @@ def button(at: AppTest, key: str):
 
 
 # --- Açılış ve boş DB (T02) ---
-def test_app_opens_with_four_tabs_on_empty_db():
+def test_app_opens_with_four_pages_on_empty_db():
     at = run_app()
-    assert len(at.tabs) == 4
-    info = texts(at.info)
+    assert [b.key for b in at.button if (b.key or "").startswith("nav_")] == [
+        "nav_photo", "nav_inventory", "nav_recipes", "nav_analytics"]
+    info = ""
+    for page in ("inventory", "recipes", "analytics"):
+        at = go_to(at, page)
+        assert not at.exception
+        info += texts(at.info)
     assert "Inventory is empty" in info
     assert "Add ingredients to inventory first" in info
     assert "No consumption/waste records yet" in info
 
 
+# --- İlk açılışta dil seçimi; sol menüyle sayfa değişimi ---
+def test_language_must_be_chosen_before_any_page():
+    at = AppTest.from_file(APP, default_timeout=20).run()
+    assert not at.exception
+    assert [b.key for b in at.button] == ["lang_tr", "lang_en", "lang_de"]
+    assert not at.text_input and not at.dataframe and not at.header   # hiçbir sayfa yok
+
+
+@pytest.mark.parametrize("code, page_title", [("tr", "Buzdolabı fotoğrafı yükle"),
+                                              ("en", "Upload fridge photo"), ("de", "Kühlschrankfoto hochladen")])
+def test_language_button_opens_app_in_that_language(code, page_title):
+    at = AppTest.from_file(APP, default_timeout=20).run()
+    next(b for b in at.button if b.key == f"lang_{code}").click()
+    at.run()
+    assert at.session_state["language"] == code
+    assert page_title in texts(at.header)
+    assert any(b.key == "nav_photo" for b in at.button)
+
+
+def test_sidebar_buttons_switch_pages_and_mark_active():
+    fake_inv.add_ingredient("egg", 2, "piece")
+    at = run_app()
+    assert "Upload fridge photo" in texts(at.header)
+    at = go_to(at, "inventory")
+    assert "Inventory" in texts(at.header) and "Upload fridge photo" not in texts(at.header)
+    active = [b.key for b in at.button if (b.key or "").startswith("nav_") and b.proto.type == "primary"]
+    assert active == ["nav_inventory"]
+    at = go_to(at, "recipes")
+    assert "Recipe suggestions" in texts(at.header)
+    at = go_to(at, "analytics")
+    assert "Consumption and waste analytics" in texts(at.header)
+
+
 @pytest.mark.parametrize("lang, title", [("tr", "Envanter"), ("en", "Inventory"), ("de", "Inventar")])
 def test_language_switch_does_not_change_stock_keys(lang, title):
     fake_inv.add_ingredient("egg", 2, "piece")
-    at = run_app(lang)
+    at = run_app(lang, page="inventory")
     assert title in texts(at.header)
     assert fake_inv.get_ingredients()[0]["name"] == "egg"
 
@@ -131,7 +179,7 @@ def test_missing_cv_module_shows_error_and_manual_add_still_works():
 def test_inventory_source_column_is_translated(lang, manual, photo):
     fake_inv.add_ingredient("egg", 2, "piece")
     fake_inv.add_ingredient("milk", 1, "l", source="image")
-    at = run_app(lang)
+    at = run_app(lang, page="inventory")
     table = next(df.value for df in at.dataframe if len(df.value) == 2)
     assert set(table.iloc[:, -1]) == {manual, photo}
     assert {i["source"] for i in fake_inv.get_ingredients()} == {"manual", "image"}
@@ -186,7 +234,7 @@ def test_photo_rows_show_names_in_selected_language_and_save_keys(uploaded):
 
 def test_edit_form_shows_translated_name_and_keeps_key():
     item_id = fake_inv.add_ingredient("tomato", 3, "piece")
-    at = run_app("tr")
+    at = run_app("tr", page="inventory")
     assert at.text_input(key=f"edit_name_{item_id}").value == "domates"
     at.number_input(key=f"edit_qty_{item_id}").set_value(5.0)
     next(b for b in at.button if f"edit_form_{item_id}" in b.id).click()
@@ -196,7 +244,7 @@ def test_edit_form_shows_translated_name_and_keeps_key():
 
 def test_edit_form_renames_with_name_in_selected_language():
     item_id = fake_inv.add_ingredient("tomato", 3, "piece")
-    at = run_app("de")
+    at = run_app("de", page="inventory")
     at.text_input(key=f"edit_name_{item_id}").input("Kartoffel")
     next(b for b in at.button if f"edit_form_{item_id}" in b.id).click()
     at.run()
@@ -205,7 +253,7 @@ def test_edit_form_renames_with_name_in_selected_language():
 
 def test_update_and_delete_refresh_table():
     item_id = fake_inv.add_ingredient("tomato", 3, "piece")
-    at = run_app()
+    at = run_app(page="inventory")
 
     at.number_input(key=f"edit_qty_{item_id}").set_value(5.0)
     next(b for b in at.button if f"edit_form_{item_id}" in b.id).click()
@@ -222,7 +270,7 @@ def test_update_and_delete_refresh_table():
 # --- 4.7 Tüketim (T11) ---
 def test_use_ingredient_updates_stock_and_event():
     item_id = fake_inv.add_ingredient("egg", 10, "piece")
-    at = run_app()
+    at = run_app(page="inventory")
     at.number_input(key=f"use_amount_{item_id}").set_value(3.0)
     button(at, f"use_btn_{item_id}").click()
     at.run()
@@ -231,12 +279,13 @@ def test_use_ingredient_updates_stock_and_event():
     events = fake_inv.get_events()
     assert [(e["event_type"], e["quantity"]) for e in events] == [("used", 3.0)]
     assert "Use recorded." in texts(at.success)
+    at = go_to(at, "analytics")
     assert at.metric[0].value == "1"
 
 
 def test_use_zero_amount_is_rejected():
     item_id = fake_inv.add_ingredient("egg", 10, "piece")
-    at = run_app()
+    at = run_app(page="inventory")
     button(at, f"use_btn_{item_id}").click()
     at.run()
     assert "Quantity must be greater than zero." in texts(at.error)
@@ -246,7 +295,7 @@ def test_use_zero_amount_is_rejected():
 # --- 4.8 İsraf (T12) ---
 def test_record_waste_with_reason():
     item_id = fake_inv.add_ingredient("milk", 2, "l")
-    at = run_app()
+    at = run_app(page="inventory")
     at.number_input(key=f"waste_amount_{item_id}").set_value(0.5)
     at.selectbox(key=f"waste_reason_{item_id}").set_value("Expired")
     button(at, f"waste_btn_{item_id}").click()
@@ -264,7 +313,7 @@ def test_expiring_warning_shown_without_events():
     past = (date.today() - timedelta(days=1)).isoformat()
     fake_inv.add_ingredient("milk", 1, "l", expiry_date=soon)
     fake_inv.add_ingredient("egg", 2, "piece", expiry_date=past)
-    at = run_app()
+    at = run_app(page="analytics")
 
     assert "No consumption/waste records yet" in texts(at.info)
     tables = [df.value for df in at.dataframe]
@@ -275,7 +324,7 @@ def test_expiring_warning_shown_without_events():
 
 def test_db_error_is_not_shown_as_empty_events():
     fake_inv.FAIL_GET_EVENTS = True
-    at = run_app()
+    at = run_app(page="analytics")
     assert "Could not load consumption/waste records" in texts(at.error)
     assert "No consumption/waste records yet" not in texts(at.info)
 
@@ -285,7 +334,7 @@ def test_analytics_units_are_separate_rows():
     ml_id = fake_inv.add_ingredient("cream", 1000, "ml")
     fake_inv.use_ingredient(l_id, 1)
     fake_inv.use_ingredient(ml_id, 500)
-    at = run_app()
+    at = run_app(page="analytics")
     assert not at.exception
     by_ing = [df.value for df in at.dataframe
               if {"Ingredient", "Unit", "Quantity"} <= set(df.value.columns)]
@@ -299,7 +348,7 @@ def test_analytics_units_are_separate_rows():
 def test_recipe_details_show_time_and_steps():
     fake_inv.add_ingredient("egg", 2, "piece")
     fake_inv.add_ingredient("tomato", 2, "piece")
-    at = run_app()
+    at = run_app(page="recipes")
     labels = [e.label for e in at.expander]
     assert any("Menemen" in label for label in labels)
     body = texts(at.markdown)
@@ -318,7 +367,7 @@ def test_recipe_names_in_selected_language(lang, expected, monkeypatch):
     monkeypatch.setattr(fakes.recipe_engine, "load_recipes", lambda *a, **k: real_style)
     fake_inv.add_ingredient("egg", 2, "piece")
     fake_inv.add_ingredient("tomato", 2, "piece")
-    at = run_app(lang)
+    at = run_app(lang, page="recipes")
     assert any(e.label.startswith(expected + " — ") for e in at.expander), [e.label for e in at.expander]
 
 
@@ -350,7 +399,7 @@ def test_recipe_steps_in_selected_language(lang, first_step, monkeypatch):
     monkeypatch.setattr(fakes.recipe_engine, "load_recipes", lambda *a, **k: real_style)
     fake_inv.add_ingredient("egg", 2, "piece")
     fake_inv.add_ingredient("tomato", 2, "piece")
-    at = run_app(lang)
+    at = run_app(lang, page="recipes")
     assert first_step in texts(at.markdown)
 
 

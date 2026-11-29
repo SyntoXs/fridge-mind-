@@ -171,16 +171,58 @@ def units_of(rows: list[dict], key: str = "unit") -> list[str]:
 if "language" not in st.session_state:
     st.session_state["language"] = "tr"
 
+LANGUAGE_LABELS = {"tr": "🇹🇷 Türkçe", "en": "🇬🇧 English", "de": "🇩🇪 Deutsch"}
+# Sol menüdeki sayfalar: (anahtar, ikon, çeviri anahtarı)
+PAGES = [
+    ("photo", ":material/photo_camera:", "tab_photo"),
+    ("inventory", ":material/inventory_2:", "tab_inventory"),
+    ("recipes", ":material/menu_book:", "tab_recipes"),
+    ("analytics", ":material/insights:", "tab_analytics"),
+]
+
+
+def choose_language(code: str) -> None:
+    set_language(code)
+    st.session_state["language_chosen"] = True
+
+
+def go_to(page_key: str) -> None:
+    st.session_state["page"] = page_key
+
+
+# İlk açılış: dil seçilmeden diğer ekranlar gösterilmez.
+if not st.session_state.get("language_chosen"):
+    st.title("FridgeMind 2.0", icon=":material/kitchen:")
+    st.caption("Akıllı mutfak asistanı · Smart kitchen assistant · Intelligenter Küchenassistent")
+    st.subheader("Dil seçin · Choose your language · Sprache wählen", icon=":material/translate:")
+    with st.container(horizontal=True):
+        st.button(LANGUAGE_LABELS["tr"], key="lang_tr", on_click=choose_language, args=("tr",),
+                  type="primary", width="stretch")
+        st.button(LANGUAGE_LABELS["en"], key="lang_en", on_click=choose_language, args=("en",),
+                  type="primary", width="stretch")
+        st.button(LANGUAGE_LABELS["de"], key="lang_de", on_click=choose_language, args=("de",),
+                  type="primary", width="stretch")
+    st.stop()
+
+if st.session_state.get("page") not in {key for key, _, _ in PAGES}:
+    st.session_state["page"] = "photo"
+page = st.session_state["page"]
+
 st.title(t("app_title"), icon=":material/kitchen:")
 st.caption(t("app_subtitle"))
 
 with st.sidebar:
+    st.subheader(t("menu_label"), icon=":material/menu:")
+    for key, icon, label_key in PAGES:
+        st.button(t(label_key), key=f"nav_{key}", icon=icon, on_click=go_to, args=(key,),
+                  type="primary" if page == key else "tertiary", width="stretch")
+    st.space("medium")
     st.subheader(t("language_label"), icon=":material/translate:")
     lang = st.radio(
         "Language",
         options=["tr", "en", "de"],
         index=["tr", "en", "de"].index(get_language()),
-        format_func=lambda x: {"tr": "🇹🇷 Türkçe", "en": "🇬🇧 English", "de": "🇩🇪 Deutsch"}[x],
+        format_func=lambda x: LANGUAGE_LABELS[x],
         label_visibility="collapsed",
     )
     if lang != get_language():
@@ -209,12 +251,6 @@ def inventory_failed() -> bool:
     return False
 
 
-tab_photo, tab_inventory, tab_recipes, tab_analytics = st.tabs([
-    f":material/photo_camera: {t('tab_photo')}",
-    f":material/inventory_2: {t('tab_inventory')}",
-    f":material/menu_book: {t('tab_recipes')}",
-    f":material/insights: {t('tab_analytics')}",
-])
 
 
 # ===========================================================================
@@ -386,7 +422,7 @@ def render_photo_section() -> None:
         render_confirmation(detections, photo_id, photo_already_saved(photo_id))
 
 
-with tab_photo:
+if page == "photo":
     st.header(t("photo_header"), icon=":material/photo_camera:")
 
     if detect_ingredients is None:
@@ -534,7 +570,7 @@ def render_use_and_waste(selected: dict) -> None:
                     flash_and_rerun(t("success_wasted"))
 
 
-with tab_inventory:
+if page == "inventory":
     st.header(t("inventory_header"), icon=":material/inventory_2:")
 
     if inventory_failed():
@@ -574,7 +610,7 @@ with tab_inventory:
 # ===========================================================================
 # SEKME 3: Tarif Önerileri (4.14)
 # ===========================================================================
-with tab_recipes:
+if page == "recipes":
     st.header(t("recipes_header"), icon=":material/menu_book:")
 
     if inventory_failed():
@@ -775,7 +811,7 @@ def render_event_analytics(events: list[dict]) -> None:
         )
 
 
-with tab_analytics:
+if page == "analytics":
     st.header(t("analytics_header"), icon=":material/insights:")
 
     if not inventory_failed():
