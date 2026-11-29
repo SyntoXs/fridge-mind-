@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 259/259 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 268/268 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23).
 
 ---
 
@@ -1148,7 +1148,7 @@ Commit: `30faf14f` (birleştirme: `2bce444e`).
 - `main`'deki testlerin hepsi geçti: **259/259** (1. kişi 37, 2. kişi 47, 3. kişi 76, 4. kişi 99).
 - Düzeltilen üç kaydın son kullanma tarihi geçmiş olduğu için Analiz sayfasında "Tarihi geçmiş malzemeler" altında görünür ve tarif önerilerinde sayılmaz (§3, madde 4.9; `SCORING.md`).
 
-### 22.5 Güncel durum
+### 22.5 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -1156,9 +1156,63 @@ Commit: `30faf14f` (birleştirme: `2bce444e`).
 | `main`'deki tüm testler (görüntü tanıma dahil) | **259/259 geçti** |
 | Geliştirme veritabanı | Bütün malzeme adları İngilizce anahtar; yedek alındı |
 
+---
+
+## 23. Ayrıntılı ve süreli tarif adımları (29 Kasım 2026)
+
+### 23.1 Kontrol
+
+100 tarifin adımları incelendi:
+- Her tarifte yalnız 2 kısa adım vardı (ör. Omelette: "Whisk the eggs and milk", "Cook both sides in a pan").
+- Hiçbir adımda süre, ısı ya da pişmenin nasıl anlaşılacağı yazmıyordu; süre yalnız tarifin toplamı olarak (`preparation_minutes`) vardı.
+- Bazı tarifler eksik anlatılıyordu; ör. "Chicken Rice" pilavın pişirilmesini anlatmıyordu.
+
+### 23.2 Yapılan
+
+**Adımlar:** her tarif 3–4 ayrıntılı adıma çıkarıldı (toplam 383 adım; 17 tarifte 3, 83 tarifte 4 adım). Adımlarda ısı (kısık/orta/yüksek ateş), fırın derecesi (ör. 180 °C, 200 °C) ve bitme işareti ("altın rengi olana kadar", "kürdan temiz çıkana kadar") yazıyor. Adımlar İngilizce, Türkçe ve Almanca.
+
+**Süreler:** her adımın süresi yeni bir alanda, `step_minutes` içinde tutuluyor; tarifin `preparation_minutes` değeri adım sürelerinin toplamı. Süre metnin içine değil ayrı alana yazıldı; böylece üç dilde aynı sayı gösteriliyor ve çeviride kaybolmuyor. 47 tarifin toplam süresi değişmedi; diğerleri en çok ±12 dakika değişti (ör. Roasted Potatoes with Onion 35 → 47 dakika, çünkü fırının ısınması da hesaba katıldı). Hazırlama süresi eşit puanlı tarifleri sıralamada kullanıldığı için (`SCORING.md`, kural 3) bazı tariflerin sırası değişebilir.
+
+Örnek, Domatesli yumurta (toplam 12 dk):
+1. Domatesi küçük küpler hâlinde doğrayın (3 dk)
+2. Domatesi biraz yağda yumuşayana kadar pişirin (5 dk)
+3. Yumurtaları kırın ve kısık ateşte pişene kadar bekleyin (4 dk)
+
+**3. kişi (`feature/recipe-engine`), commit `92347b5c`:**
+- `data/recipes.json`: yeni İngilizce adımlar, `step_minutes`, güncellenen `preparation_minutes`.
+- `recipe_engine.py`: `step_minutes` isteğe bağlı alan olarak doğrulanıyor (varsa adım başına bir pozitif tam sayı); hatalıysa `ValueError`.
+- `tests/test_recipe_engine.py`: 8 yeni test (gerçek tariflerde en az 3 adım, adım sayısı kadar süre ve sürelerin toplamının hazırlama süresine eşitliği; hatalı `step_minutes` değerlerinin reddi; alanın isteğe bağlı olması).
+- `SCORING.md`, `RECIPE_ENGINE.md`: yeni alan açıklandı.
+
+**4. kişi (`feature/ui-analytics`):**
+- `translations.py`: `RECIPE_STEPS` 100 tarifin yeni Türkçe ve Almanca adımlarıyla yeniden oluşturuldu.
+- `app.py`: `step_minutes` varsa her adımın yanında süre gri renkte gösteriliyor ("(3 dk)", "(3 min)", "(3 Min.)"); süre bilgisi olmayan tarifte adımlar süresiz gösteriliyor.
+- `tests/test_app.py`: adımların üç dilde süreleriyle gösterilmesi ve süresiz tarif için testler.
+
+Birleştirme: `main`'e önce 3. kişinin, sonra 4. kişinin değişikliği birleştirildi.
+
+### 23.3 Doğrulama
+
+- Veri script'le kontrol edildi: 100 tarifin her biri bir kez yazılmış, adları `recipes.json` ile birebir; her adımın pozitif süresi ve üç dilde metni var; tarif başına 3–4 adım.
+- `main`'deki testlerin hepsi geçti: **268/268** (1. kişi 37, 2. kişi 47, 3. kişi 84, 4. kişi 100).
+- Gerçek tarif dosyasıyla Türkçe arayüzde denendi: Domatesli yumurtanın üç adımı süreleriyle gösterildi; hazırlama süresi (12 dk) adımların toplamına eşit.
+- Adımlar ve süreler ev mutfağına uygun, makul değerler olarak yazıldı; ölçülerek bulunmuş süreler değildir. Bir ekip üyesi tarafından gözden geçirilmesi önerilir.
+
+### 23.4 Sunum sayfası
+
+Sunum sayfası (§17) güncellendi: 3. kişi bölümüne ayrıntılı ve süreli adımlar ve `step_minutes` alanı; 4. kişi bölümüne 383 adım ve adımların yanındaki süre; test sayıları (3. kişi 84, 4. kişi 100, toplam 268).
+
+### 23.5 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **268/268 geçti** |
+| Tarif adımları | 100 tarif, 383 ayrıntılı adım, her adımın süresi; üç dilde |
+
 **Kalan işler:**
-- Yeni tarif çevirilerinin (Türkçe ve Almanca) bir ekip üyesi tarafından gözden geçirilmesi.
-- 3. kişinin, branch'ine eklenen genişletmeden haberdar edilmesi ve `git pull` yapması.
+- Yeni tarif adımlarının, sürelerinin ve çevirilerinin (Türkçe ve Almanca) bir ekip üyesi tarafından gözden geçirilmesi.
+- 3. kişinin, branch'ine eklenen tarif genişletmesi ve ayrıntılı adımlardan haberdar edilmesi ve `git pull` yapması.
 - Sunum sayfasının ve güncelleme sayfasının, paylaşılmadıysa, Paylaş menüsünden ekiple paylaşılması (§16, §17).
 - Windows'ta README kurulum adımlarının bir ekip üyesi tarafından denenmesi (1. kişi Windows kullanıyor, `README_CV.md`).
 - 1., 2. ve 3. kişinin güncelleme sayfasındaki adımları uygulaması (`git pull`, `python -m pip install -r requirements.txt`), henüz yapmadılarsa.
