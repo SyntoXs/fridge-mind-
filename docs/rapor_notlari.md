@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 401/401 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29). Tercihler sayfası yeni özelliklerle birlikte yeniden kontrol edildi (bkz. §30). `requirements.txt`'teki watchdog sürümünün Windows ve Linux'ta Streamlit ile çakışması düzeltildi (bkz. §31). Pişirdiklerim sayfası yeniden kontrol edildi; dil değişince seçili sekmenin kaybolması düzeltildi (bkz. §32). Fotoğraf sayfasına market fişi okuma (OCR) eklendi (bkz. §33).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 403/403 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29). Tercihler sayfası yeni özelliklerle birlikte yeniden kontrol edildi (bkz. §30). `requirements.txt`'teki watchdog sürümünün Windows ve Linux'ta Streamlit ile çakışması düzeltildi (bkz. §31). Pişirdiklerim sayfası yeniden kontrol edildi; dil değişince seçili sekmenin kaybolması düzeltildi (bkz. §32). Fotoğraf sayfasına market fişi okuma (OCR) eklendi (bkz. §33). Fotoğraf sayfası kontrol edildi: kaynak seçimi sekmeye çevrildi ve sekme tıklamalarının sıfırlanması (Pişirdiklerim'de de) düzeltildi (bkz. §34).
 
 ---
 
@@ -1761,7 +1761,7 @@ Sonuç `{"items", "unknown", "lines", "angle"}`; gıda dışı ürünler ve tan�
 - **Sınırlar:** yalnız oluşturulan örnek fişlerle denendi; gerçek kâğıt fişte (soluk baskı, kıvrım, kısaltmalar, marka adları) sonuç daha zayıf olabilir. İki opencv paketinin birlikte kurulması Windows'ta denenmedi. Fişte domates kg gelir, tarifler adet ister; birimler çevrilmediği için "Bunu pişirdim" domatesi yetersiz gösterir (§27).
 - Commit: `51c1ba65` (birleştirme: `cfa028b8`).
 
-### 33.6 Güncel durum
+### 33.6 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -1769,12 +1769,54 @@ Sonuç `{"items", "unknown", "lines", "angle"}`; gıda dışı ürünler ve tan�
 | `main`'deki tüm testler (görüntü tanıma dahil) | **401/401 geçti** |
 | Market fişi okuma | Örnek fişlerde 7/7 ürün; gerçek fişle denenmedi |
 
+---
+
+## 34. Fotoğraf sayfasının kontrolü: sekmeler ve sekme durumu (29 Kasım 2026)
+
+### 34.1 Kontrol
+
+Fotoğraf sayfası, fiş okuma eklendikten sonra kontrol edildi. Kontrol, geliştiricinin veritabanına dokunmadan ayrı bir önizleme kopyasında, tarayıcıda, gerçek YOLO modeli ve EasyOCR ile yapıldı. Kullanılan dosyalar: veri setinin test klasöründen bir buzdolabı fotoğrafı, §33'teki örnek fiş ve bozuk bir dosya. Denenenler:
+- buzdolabı modunda fotoğraf, fiş ve bozuk dosya;
+- fiş modunda fiş, buzdolabı fotoğrafı ve bozuk dosya;
+- fiş okuduktan sonra kaynak değiştirip geri dönme;
+- dil değişimi ve elle ekleme.
+
+### 34.2 Bulunan sorunlar ve çözümler
+
+| # | Sorun | Çözüm |
+|---|---|---|
+| 1 | Fiş okunduktan sonra "Buzdolabı fotoğrafı"na geçip geri dönünce yüklenen fiş de okunan ürünler de kayboluyordu. Kaynak seçimi segment kontrolüydü; Streamlit, gizlenen bölümün dosya yükleme alanını siliyordu | Kaynak seçimi **sekmeye** çevrildi: iki bölüm de çalışıyor, her birinin dosyası ve sonucu korunuyor. İki onay formu aynı anda ekranda olabildiği için anahtarları ayrıldı (fiş formunda `r_` öneki). Sayfa başlığı "Fotoğraf veya fiş yükle" oldu |
+| 2 | Buzdolabı modunda fiş yüklenince yalnız "malzeme tespit edilemedi" yazıyordu | Hiçbir şey bulunamazsa "Market fişi yüklediysen Market fişi sekmesini kullan" notu çıkıyor |
+| 3 | **Sekme tıklamaları sıfırlanıyordu:** sekmeler arasında art arda gidip gelince ikinci tıklama kaydedilmiyor, sayfa önceki sekmede kalıyordu. Nedeni §32'de yazılan kod: sekmenin `default` değeri her çalıştırmada son seçime göre güncelleniyordu; `default` değişince Streamlit sekmeyi yeni bir bileşen sayıp kullanıcının tıklamasını siliyordu. Aynı hata Pişirdiklerim sayfasında da vardı (§28, §32); orada tek bir sekme değişikliği denendiği için görülmemişti | Ortak yardımcı `remembered_tabs`: seçili sekme dilden bağımsız hatırlanıyor (§32), `default` ise bir anahtar ilk oluşturulduğunda **bir kez** belirlenip sabit kalıyor; yalnız dil değişip yeni anahtar oluşunca önceki seçimden yeniden hesaplanıyor. Fotoğraf ve Pişirdiklerim sayfaları bu fonksiyonu kullanıyor |
+
+**Sorunsuz çalışanlar:** buzdolabı fotoğrafında 2 malzeme tespit edildi; bozuk dosyada iki sekmede de anlaşılır uyarı; fiş sekmesine buzdolabı fotoğrafı yüklenince "tanınan malzeme bulunamadı"; okunan fiş dil değişince yerinde; elle eklemede Almanca "Kartoffel" "patates" olarak kaydedildi.
+
+**Düzeltme notu:** §28 ve §32'de "seçili sekme korunuyor" diye yazılan davranış yalnız tek bir sekme değişikliğinde doğruydu; art arda değişiklikte bu bölümdeki düzeltmeyle doğru çalışıyor.
+
+Commit: `0d2b2290` (birleştirme: `a233b0e6`).
+
+### 34.3 Doğrulama
+
+- **2 yeni test:** sekme değiştirip geri dönünce okunan fişin ekranda kalması ve yeniden okunmaması; boş tespitte fiş sekmesi notu.
+- **Güncellenen testler:** sekme testleri artık kullanıcı tıklamasını sekmenin kendi değerini değiştirerek taklit ediyor ve art arda üç değişikliği kontrol ediyor (önceki test iç değeri doğrudan değiştirdiği için 3 numaralı hatayı yakalayamamıştı). Başlık ve fiş testleri sekmelere göre güncellendi; kullanılmayan iki metin kaldırıldı.
+- `main`'deki testlerin hepsi geçti: **403/403** (1. kişi 37, 2. kişi 47, 3. kişi 92, 4. kişi 227).
+- Tarayıcıda: Fotoğraf sayfasında fiş okunduktan sonra buzdolabı → fiş → Almanca sırasında doğru sekme ("Kassenbon") açık; Pişirdiklerim'de Geçmiş → Favoriler → Geçmiş → İngilizce sırasında doğru sekme ("History") açık.
+- README'deki fiş bölümü sekmelere göre güncellendi.
+
+### 34.4 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **403/403 geçti** |
+| Fotoğraf sayfası | Kontrol edildi; sekmeler ve sekme durumu düzeltildi |
+
 **Kalan işler:**
+- Sunum sayfasındaki test sayılarının güncellenmesi (4. kişi 227, toplam 403).
 - Gerçek bir market fişiyle deneme.
 - Ekibin fiş okuma özelliğinden haberdar edilmesi (kitapçıkta olmayan ek özellik; OCR görüntü işleme olduğu için 1. kişinin alanına yakın).
 - 1. kişinin Windows'ta `git pull` ve `python -m pip install -r requirements.txt` ile kurulumu denemesi (watchdog düzeltmesi §31 ve iki opencv paketi birlikte).
 - Sunum öncesi her bilgisayarda bir kez fiş okutulması (okuma modelleri ~100 MB iner).
-- Sunum sayfasının güncellenmesi (yeni özellik; 4. kişi 225, toplam 401).
 - 100 tarife eklenen miktarların bir ekip üyesi (tercihen 3. kişi) tarafından gözden geçirilmesi.
 - 2. kişinin, branch'ine eklenen yeni tablolardan (`user_preferences`, `preference_ingredients`, `cooking_history`, `cooking_history_items`, `favorites`) ve `InsufficientIngredientsError`'dan haberdar edilmesi ve `git pull` yapması.
 - 3. kişinin, branch'ine eklenen tarif genişletmesi, ayrıntılı adımlar ve miktarlardan haberdar edilmesi ve `git pull` yapması.
