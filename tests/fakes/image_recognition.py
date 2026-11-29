@@ -8,6 +8,18 @@ DETECTIONS = [
     {"name": "milk", "confidence": 0.62, "source": "image", "detected_count": 1},
 ]
 
+class InvalidImageError(ValueError):
+    """Kişi 1'in hata sınıfının taklidi."""
+
+
+class UnsupportedImageFormatError(InvalidImageError):
+    """Kişi 1'in hata sınıfının taklidi."""
+
+
+class ModelNotFoundError(FileNotFoundError):
+    """Kişi 1'in hata sınıfının taklidi."""
+
+
 # Testlerde istisna simülasyonu (ör. FileNotFoundError: model yok).
 RAISE: Exception | None = None
 CALLS: list[str] = []
