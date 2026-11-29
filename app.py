@@ -20,8 +20,6 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import matplotlib.pyplot as plt  # noqa: E402
-
 from fridgemind.translations import (  # noqa: E402
     REASON_VALUES,
     UNIT_VALUES,
@@ -71,9 +69,9 @@ from fridgemind.analytics import (  # noqa: E402
     get_expired,
     get_expiring_soon,
     get_top_wasted_ingredients,
-    plot_consumption_by_ingredient,
-    plot_period,
-    plot_waste_by_reason,
+    consumption_chart,
+    period_chart,
+    waste_reason_chart,
     summarize_by_period,
     summarize_consumption,
     summarize_waste,
@@ -94,14 +92,24 @@ def flash_and_rerun(message: str) -> None:
     st.rerun()
 
 
-def show_figure(fig) -> None:
-    """4.16 — Figure'ı gösterir ve her durumda kapatır."""
-    if fig is None:
+# Grafik renkleri temanın ana rengine bağlı (.streamlit/config.toml).
+# Tüketim/israf ikilisi iki temada da renk körlüğü için doğrulandı.
+CHART_COLORS = {
+    "light": {"main": "#2E7D5B", "used": "#2E7D5B", "wasted": "#f47230"},
+    "dark": {"main": "#4CB685", "used": "#4CB685", "wasted": "#e76624"},
+}
+
+
+def chart_colors() -> dict:
+    theme_type = getattr(st.context.theme, "type", None) or "light"
+    return CHART_COLORS.get(theme_type, CHART_COLORS["light"])
+
+
+def show_chart(chart, alt_text: str) -> None:
+    """4.16 — Altair grafiğini temaya uygun gösterir; veri yoksa bir şey çizmez."""
+    if chart is None:
         return
-    try:
-        st.pyplot(fig)
-    finally:
-        plt.close(fig)
+    st.altair_chart(chart, width="stretch", alt=alt_text)
 
 
 def fmt_qty(value) -> str:
@@ -629,39 +637,55 @@ def render_event_analytics(events: list[dict]) -> None:
 
     # 4.16 — Grafikler bellekte; tüketim grafikleri birim bazında ayrı
     st.subheader(t("charts_header"), icon=":material/bar_chart:")
+    colors = chart_colors()
     g1, g2 = st.columns(2)
     with g1:
         for unit in units_of(summary_rows(cons_summary)):
-            show_figure(plot_consumption_by_ingredient(
+            title = f"{t('consumption_chart_title')} ({translate_unit(unit)})"
+            show_chart(consumption_chart(
                 cons_summary,
                 unit,
-                title=f"{t('consumption_chart_title')} ({translate_unit(unit)})",
-                ylabel=translate_unit(unit),
+                title=title,
+                value_label=translate_unit(unit),
+                name_label=t("col_name"),
                 label_fn=translate_ingredient,
-            ))
+                color=colors["main"],
+            ), alt_text=title)
     with g2:
-        show_figure(plot_waste_by_reason(
+        show_chart(waste_reason_chart(
             waste_summary,
             title=t("waste_chart_caption"),
+            count_label=t("col_event_count"),
+            name_label=t("field_reason"),
             label_fn=translate_reason,
-        ))
+            color=colors["main"],
+        ), alt_text=t("waste_chart_caption"))
 
     # 4.13 — Dönemsel grafik (miktar), her birim ayrı
     st.subheader(t("period_header"), icon=":material/calendar_month:")
-    period = st.radio(
+    period = st.segmented_control(
         t("period"),
         options=["day", "week"],
+        default="day",
+        required=True,
         format_func=lambda p: t(f"period_{p}"),
-        horizontal=True,
         key="period",
     )
     period_rows = summarize_by_period(events, period)
     type_labels = {"used": t("event_used"), "wasted": t("event_wasted")}
     for unit in units_of(period_rows):
         st.markdown(f"**{t('unit_section')}: {translate_unit(unit)}**")
-        show_figure(plot_period(period_rows, unit,
-                                title=f"{t(f'period_{period}')} ({translate_unit(unit)})",
-                                type_labels=type_labels))
+        title = f"{t(f'period_{period}')} ({translate_unit(unit)})"
+        show_chart(period_chart(
+            period_rows,
+            unit,
+            title=title,
+            type_labels=type_labels,
+            date_label=t("col_date"),
+            type_title=t("col_type"),
+            value_label=translate_unit(unit),
+            colors={"used": colors["used"], "wasted": colors["wasted"]},
+        ), alt_text=title)
         st.dataframe(
             [
                 {

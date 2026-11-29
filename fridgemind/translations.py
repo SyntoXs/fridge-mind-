@@ -382,6 +382,7 @@ UI_STRINGS = {
     "period_week": {"tr": "Haftalık", "en": "Weekly", "de": "Wöchentlich"},
     "col_date": {"tr": "Tarih", "en": "Date", "de": "Datum"},
     "col_type": {"tr": "Tür", "en": "Type", "de": "Typ"},
+    "col_event_count": {"tr": "Olay sayısı", "en": "Events", "de": "Ereignisse"},
     "unit_section": {"tr": "Birim", "en": "Unit", "de": "Einheit"},
     "consumption_chart_title": {
         "tr": "Malzemeye göre tüketim",

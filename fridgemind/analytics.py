@@ -16,8 +16,9 @@ Ortak veri sözleşmesi (Event, V3):
 
 Kurallar:
 - Farklı birimler asla birbirine eklenmez; toplamlar (isim, birim) anahtarlıdır.
-- Grafik fonksiyonları dosya yazmaz; matplotlib Figure veya None döndürür.
-  Figure'ı kapatmak (plt.close) çağıranın sorumluluğundadır.
+- Grafik fonksiyonları dosya yazmaz; Altair grafiği (alt.Chart) veya veri
+  yoksa None döndürür. Streamlit'e bağımlı değildir; renkler ve ekran
+  metinleri UI tarafından parametre olarak verilir.
 - Veri anahtarları (malzeme, birim, neden kodları) İngilizce kalır; çeviri
   yalnızca ekranda, UI tarafından verilen etiketlerle yapılır.
 """
@@ -27,10 +28,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta
 from typing import Callable, Optional
 
-import matplotlib
-matplotlib.use("Agg")  # Streamlit için sunucu modu
-import matplotlib.pyplot as plt
-from matplotlib.figure import Figure
+import altair as alt
 
 UNSPECIFIED_REASON = "unspecified"
 
@@ -231,59 +229,94 @@ def summarize_by_period(events: list[dict], period: str = "day") -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# 5) Grafikler — dosya yazmaz, Figure veya None döndürür
+# 5) Grafikler — dosya yazmaz, Altair grafiği veya None döndürür
 # ---------------------------------------------------------------------------
+# Varsayılan renkler açık tema içindir; UI koyu temada kendi renklerini verir.
+# Tüketim/israf ikilisi renk körlüğü (protan/deutan/tritan) için doğrulandı.
+DEFAULT_COLOR = "#2E7D5B"
+DEFAULT_TYPE_COLORS = {"used": "#2E7D5B", "wasted": "#f47230"}
+_QTY_FORMAT = ",.2~f"
+
+
 def _identity(x: str) -> str:
     return x
 
 
-def plot_consumption_by_ingredient(
+def _bar(**kwargs) -> dict:
+    """İnce çubuk, değer ucunda 4px yuvarlatma."""
+    return {"cornerRadiusEnd": 4, **kwargs}
+
+
+def consumption_chart(
     summary: dict,
     unit: str,
     title: str = "Consumption",
-    ylabel: Optional[str] = None,
+    value_label: Optional[str] = None,
+    name_label: str = "Ingredient",
     label_fn: Callable[[str], str] = _identity,
-) -> Optional[Figure]:
-    """Verilen birimdeki malzeme toplamları için çubuk grafik."""
-    rows = [r for r in summary_rows(summary) if r["unit"] == unit]
+    color: str = DEFAULT_COLOR,
+) -> Optional[alt.Chart]:
+    """Verilen birimdeki malzeme toplamları için yatay çubuk grafik."""
+    rows = [
+        {"label": label_fn(r["name"]), "quantity": r["quantity"]}
+        for r in summary_rows(summary) if r["unit"] == unit
+    ]
     if not rows:
         return None
 
-    fig, ax = plt.subplots(figsize=(7, 4))
-    ax.bar([label_fn(r["name"]) for r in rows], [r["quantity"] for r in rows],
-           color="#4CAF50")
-    ax.set_title(title)
-    ax.set_ylabel(ylabel or unit)
-    ax.tick_params(axis="x", labelrotation=45)
-    fig.tight_layout()
-    return fig
+    value_label = value_label or unit
+    return (
+        alt.Chart(alt.Data(values=rows), title=title)
+        .mark_bar(**_bar(color=color))
+        .encode(
+            y=alt.Y("label:N", sort="-x", title=None),
+            x=alt.X("quantity:Q", title=value_label),
+            tooltip=[
+                alt.Tooltip("label:N", title=name_label),
+                alt.Tooltip("quantity:Q", title=value_label, format=_QTY_FORMAT),
+            ],
+        )
+    )
 
 
-def plot_waste_by_reason(
+def waste_reason_chart(
     summary: dict,
     title: str = "Waste reasons",
+    count_label: str = "Events",
+    name_label: str = "Reason",
     label_fn: Callable[[str], str] = _identity,
-) -> Optional[Figure]:
-    """İsraf nedenleri (olay sayısı) için pasta grafik."""
+    color: str = DEFAULT_COLOR,
+) -> Optional[alt.Chart]:
+    """İsraf nedenleri (olay sayısı) için yatay çubuk grafik."""
     by_reason = summary.get("by_reason", {})
     if not by_reason:
         return None
 
-    fig, ax = plt.subplots(figsize=(6, 6))
-    ax.pie(list(by_reason.values()),
-           labels=[label_fn(r) for r in by_reason],
-           autopct="%1.1f%%", startangle=140)
-    ax.set_title(title)
-    fig.tight_layout()
-    return fig
+    rows = [{"label": label_fn(reason), "count": n} for reason, n in by_reason.items()]
+    return (
+        alt.Chart(alt.Data(values=rows), title=title)
+        .mark_bar(**_bar(color=color))
+        .encode(
+            y=alt.Y("label:N", sort="-x", title=None),
+            x=alt.X("count:Q", title=count_label, axis=alt.Axis(tickMinStep=1, format="d")),
+            tooltip=[
+                alt.Tooltip("label:N", title=name_label),
+                alt.Tooltip("count:Q", title=count_label),
+            ],
+        )
+    )
 
 
-def plot_period(
+def period_chart(
     rows: list[dict],
     unit: str,
     title: str = "",
     type_labels: Optional[dict] = None,
-) -> Optional[Figure]:
+    date_label: str = "Date",
+    type_title: str = "Type",
+    value_label: Optional[str] = None,
+    colors: Optional[dict] = None,
+) -> Optional[alt.Chart]:
     """
     summarize_by_period çıktısından tek bir birim için kronolojik,
     used/wasted yan yana çubuk grafik (miktar).
@@ -293,25 +326,32 @@ def plot_period(
         return None
 
     type_labels = type_labels or {}
-    dates = sorted({r["date"] for r in rows})
-    index = {d: i for i, d in enumerate(dates)}
-    width = 0.4
-    colors = {"used": "#4CAF50", "wasted": "#E57373"}
-
-    fig, ax = plt.subplots(figsize=(7, 4))
-    for offset, event_type in ((-width / 2, "used"), (width / 2, "wasted")):
-        values = [0.0] * len(dates)
-        for r in rows:
-            if r["type"] == event_type:
-                values[index[r["date"]]] = r["quantity"]
-        if any(values):
-            ax.bar([i + offset for i in range(len(dates))], values, width,
-                   label=type_labels.get(event_type, event_type),
-                   color=colors[event_type])
-    ax.set_xticks(range(len(dates)))
-    ax.set_xticklabels(dates, rotation=45, ha="right")
-    ax.set_ylabel(unit)
-    ax.set_title(title)
-    ax.legend()
-    fig.tight_layout()
-    return fig
+    colors = {**DEFAULT_TYPE_COLORS, **(colors or {})}
+    types = [t for t in ("used", "wasted") if any(r["type"] == t for r in rows)]
+    domain = [type_labels.get(t, t) for t in types]
+    data = [
+        {"date": r["date"], "type": type_labels.get(r["type"], r["type"]),
+         "quantity": r["quantity"]}
+        for r in rows
+    ]
+    value_label = value_label or unit
+    return (
+        alt.Chart(alt.Data(values=data), title=title)
+        .mark_bar(**_bar())
+        .encode(
+            x=alt.X("date:N", sort="ascending", title=None,
+                    axis=alt.Axis(labelAngle=0 if len({r["date"] for r in rows}) <= 6 else -45)),
+            xOffset=alt.XOffset("type:N", sort=domain, scale=alt.Scale(paddingInner=0.08)),
+            y=alt.Y("quantity:Q", title=value_label),
+            color=alt.Color(
+                "type:N",
+                scale=alt.Scale(domain=domain, range=[colors[t] for t in types]),
+                legend=alt.Legend(title=None, orient="top"),
+            ),
+            tooltip=[
+                alt.Tooltip("date:N", title=date_label),
+                alt.Tooltip("type:N", title=type_title),
+                alt.Tooltip("quantity:Q", title=value_label, format=_QTY_FORMAT),
+            ],
+        )
+    )

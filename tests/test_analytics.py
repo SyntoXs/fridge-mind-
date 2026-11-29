@@ -2,17 +2,16 @@
 
 from datetime import date, timedelta
 
-import matplotlib.pyplot as plt
 import pytest
-from matplotlib.figure import Figure
+import altair as alt
 
 from fridgemind.analytics import (
     get_expired,
     get_expiring_soon,
     get_top_wasted_ingredients,
-    plot_consumption_by_ingredient,
-    plot_period,
-    plot_waste_by_reason,
+    consumption_chart,
+    period_chart,
+    waste_reason_chart,
     summarize_by_period,
     summarize_consumption,
     summarize_waste,
@@ -209,29 +208,61 @@ def test_period_invalid():
         summarize_by_period([], "month")
 
 
-# --- 4.16 grafikler: Figure veya None, dosya yazmaz ---
-def test_plots_return_none_for_empty_data():
-    assert plot_consumption_by_ingredient(summarize_consumption([]), "piece") is None
-    assert plot_waste_by_reason(summarize_waste([])) is None
-    assert plot_period([], "piece") is None
+# --- 4.16 grafikler: Altair grafiği veya None, dosya yazmaz ---
+def test_charts_return_none_for_empty_data():
+    assert consumption_chart(summarize_consumption([]), "piece") is None
+    assert waste_reason_chart(summarize_waste([])) is None
+    assert period_chart([], "piece") is None
 
 
-def test_plots_return_figures_without_files(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    events = [
+def _chart_events():
+    return [
         {"event_type": "used", "ingredient_name": "egg", "quantity": 3, "unit": "piece", "event_date": TODAY},
+        {"event_type": "used", "ingredient_name": "milk", "quantity": 1, "unit": "l", "event_date": TODAY},
         {"event_type": "wasted", "ingredient_name": "milk", "quantity": 0.5, "unit": "l",
          "event_date": TODAY, "reason": "expired"},
     ]
-    figs = [
-        plot_consumption_by_ingredient(summarize_consumption(events), "piece"),
-        plot_waste_by_reason(summarize_waste(events)),
-        plot_period(summarize_by_period(events), "l"),
+
+
+def test_charts_return_altair_without_files(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    events = _chart_events()
+    charts = [
+        consumption_chart(summarize_consumption(events), "piece"),
+        waste_reason_chart(summarize_waste(events)),
+        period_chart(summarize_by_period(events), "l"),
     ]
-    try:
-        assert all(isinstance(f, Figure) for f in figs)
-        assert plot_consumption_by_ingredient(summarize_consumption(events), "kg") is None
-        assert list(tmp_path.iterdir()) == []
-    finally:
-        for f in figs:
-            plt.close(f)
+    assert all(isinstance(c, alt.Chart) for c in charts)
+    for c in charts:
+        c.to_dict()  # geçerli Vega-Lite şeması üretir
+    assert consumption_chart(summarize_consumption(events), "kg") is None
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_consumption_chart_keeps_units_separate_and_translates():
+    events = _chart_events()
+    spec = consumption_chart(summarize_consumption(events), "l",
+                             label_fn=lambda n: n.upper(), color="#123456").to_dict()
+    assert spec["data"]["values"] == [{"label": "MILK", "quantity": 1.0}]
+    assert spec["mark"]["color"] == "#123456"
+
+
+def test_waste_reason_chart_counts_by_reason():
+    spec = waste_reason_chart(summarize_waste(_chart_events()),
+                              label_fn={"expired": "Süresi geçti"}.get).to_dict()
+    assert spec["data"]["values"] == [{"label": "Süresi geçti", "count": 1}]
+
+
+def test_period_chart_colors_follow_type_not_order():
+    rows = summarize_by_period(_chart_events())
+    labels = {"used": "Tüketildi", "wasted": "İsraf"}
+    spec = period_chart(rows, "l", type_labels=labels,
+                        colors={"used": "#00aa00", "wasted": "#ff8800"}).to_dict()
+    scale = spec["encoding"]["color"]["scale"]
+    assert scale["domain"] == ["Tüketildi", "İsraf"]
+    assert scale["range"] == ["#00aa00", "#ff8800"]
+    # Yalnız israf varsa israf yine turuncu kalır (renk sıraya göre kaymaz)
+    only_waste = [r for r in rows if r["type"] == "wasted"]
+    spec = period_chart(only_waste, "l", type_labels=labels,
+                        colors={"used": "#00aa00", "wasted": "#ff8800"}).to_dict()
+    assert spec["encoding"]["color"]["scale"]["range"] == ["#ff8800"]
