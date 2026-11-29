@@ -65,7 +65,7 @@ def test_save_and_read_back_persists_across_connections(db):
     preferences.add_ingredient("mantar", "sevilmeyen")
     prefs = preferences.get_preferences()                    # yeni bağlantı = uygulama yeniden açıldı
     assert (prefs.diet, prefs.servings) == ("pesketaryen", 6)
-    assert prefs.allergies == {"fıstık"} and prefs.dislikes == {"mantar"}
+    assert prefs.allergies == {"fıstık"} and prefs.dislikes == {"mushroom"}   # tanınan ad anahtara çevrilir
     conn = sqlite3.connect(db)
     assert conn.execute("SELECT COUNT(*) FROM user_preferences").fetchone()[0] == 1
     conn.close()
@@ -95,9 +95,23 @@ def test_add_ingredient_rejects_empty_name_or_bad_kind(db, name, kind):
 def test_adding_same_ingredient_twice_is_silently_ignored(db):
     preferences.add_ingredient("süt", "alerji")
     preferences.add_ingredient("  SÜT ", "alerji")
+    preferences.add_ingredient("Milch", "alerji")            # aynı malzeme başka dilde
     preferences.add_ingredient("süt", "sevilmeyen")         # farklı tür ayrı kayıt
     prefs = preferences.get_preferences()
-    assert prefs.allergies == {"süt"} and prefs.dislikes == {"süt"}
+    assert prefs.allergies == {"milk"} and prefs.dislikes == {"milk"}
+
+
+def test_canonical_term_keeps_unknown_and_category_words():
+    assert preferences.canonical_term("Eier") == "egg"
+    assert preferences.canonical_term(" Fıstık ") == "fıstık"
+    assert preferences.canonical_term("et") == "et"
+    assert preferences.canonical_term("Yumurtalar") == "egg"
+
+
+def test_remove_ingredient_in_another_language(db):
+    preferences.add_ingredient("Eier", "alerji")
+    assert preferences.remove_ingredient("yumurta", "alerji") is True
+    assert preferences.get_preferences().allergies == set()
 
 
 def test_remove_ingredient(db):
@@ -222,3 +236,25 @@ def test_scale_servings_returns_recipe_unchanged_without_quantity_info():
     assert scale_servings(no_qty, 4) is no_qty
     with pytest.raises(ValidationError):
         scale_servings(plain, 0)
+
+
+# ------------------------------------------------------------- çoğul, çekim ve genel adlar
+@pytest.mark.parametrize("term, key", [
+    ("Eggs", "egg"), ("Eier", "egg"), ("Yumurtalar", "egg"), ("Tomaten", "tomato"), ("domatesler", "tomato"),
+    ("mushrooms", "mushroom"), ("Pilze", "mushroom"), ("Champignons", "mushroom"), ("Äpfel", "apple"),
+])
+def test_plural_and_inflected_allergy_still_hides_recipe(term, key):
+    visible, hidden = filter_recipes([recipe(1, key, "rice"), recipe(2, "rice")], Preferences(allergies={term}))
+    assert [r["id"] for r in visible] == [2] and hidden == 1
+
+
+def test_general_meat_word_hides_all_meat_but_not_tomato():
+    recipes = [recipe(1, "beef"), recipe(2, "chicken"), recipe(3, "sausage"), recipe(4, "tomato")]
+    for word in ("et", "Fleisch", "meat"):
+        visible, hidden = filter_recipes(recipes, Preferences(dislikes={word}))
+        assert [r["id"] for r in visible] == [4] and hidden == 3
+
+
+def test_suffix_is_only_stripped_when_stem_is_a_known_ingredient():
+    assert preferences.term_keys("nuts") == set()
+    assert preferences.term_keys("balkabağı") == set()

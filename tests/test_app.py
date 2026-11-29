@@ -453,6 +453,10 @@ def test_preferences_page_adds_and_removes_allergy():
     assert at.text_input(key="pref_new_alerji").value == ""
     at.button(key="pref_del_alerji_fıstık").click().run()
     assert preferences.get_preferences().allergies == set()
+    at.text_input(key="pref_new_alerji").set_value("Eier")  # Almanca yazılan ad Türkçe görünür
+    at.button(key="pref_add_alerji").click().run()
+    assert "yumurta" in texts(at.markdown) and "eier" not in texts(at.markdown)
+    at.button(key="pref_del_alerji_egg").click().run()
     at.button(key="pref_add_alerji").click().run()          # boş ad: hata, kayıt yok
     assert at.error and preferences.get_preferences().allergies == set()
 
@@ -461,11 +465,18 @@ def test_peanut_allergy_hides_peanut_recipes_even_with_show_disliked(pref_recipe
     from fridgemind import preferences
     preferences.add_ingredient("fıstık", "alerji")
     preferences.add_ingredient("peanut", "alerji")
+    preferences.add_ingredient("mantar", "sevilmeyen")
     at = run_app("tr", page="recipes")
-    assert "Peanut Toast" not in recipe_titles(at) and len(recipe_titles(at)) == 3
-    assert "Tercihlerine göre 1 tarif gizlendi." in texts(at.info)
+    assert "Peanut Toast" not in recipe_titles(at) and len(recipe_titles(at)) == 2
+    assert "Tercihlerine göre 2 tarif gizlendi." in texts(at.info)
     at.checkbox(key="show_disliked").check().run()
-    assert len(recipe_titles(at)) == 3                      # alerji filtresi checkbox'tan etkilenmez
+    assert "Peanut Toast" not in recipe_titles(at)          # alerji filtresi checkbox'tan etkilenmez
+    assert len(recipe_titles(at)) == 3 and "Tercihlerine göre 1 tarif gizlendi." in texts(at.info)
+
+
+def test_show_disliked_checkbox_only_when_dislikes_exist(pref_recipes):
+    at = run_app("en", page="recipes")
+    assert not [c for c in at.checkbox if c.key == "show_disliked"] and not at.info
 
 
 def test_vegan_hides_egg_and_milk_recipes(pref_recipes):
@@ -473,7 +484,7 @@ def test_vegan_hides_egg_and_milk_recipes(pref_recipes):
     preferences.save_preferences("vegan", 2)
     at = run_app("en", page="recipes")
     assert "Omelette" not in recipe_titles(at)
-    assert "1 recipes hidden based on your preferences." in texts(at.info)
+    assert "1 recipe hidden based on your preferences." in texts(at.info)
 
 
 def test_disliked_recipes_return_with_checkbox(pref_recipes):

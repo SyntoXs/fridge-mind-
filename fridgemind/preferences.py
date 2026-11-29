@@ -97,7 +97,50 @@ def _names_of(ingredient: str) -> list[str]:
     return names
 
 
+# Çoğul ve çekim ekleri: "Eggs", "Eier", "Tomaten", "mantarlar" gibi yazımlar da
+# malzemeye bağlansın. Ek yalnız kalan kök bilinen bir malzeme adıysa kabul edilir;
+# böylece rastgele kelimeler kırpılmaz. Alerjide fazla gizlemek, eksik gizlemekten iyidir.
+_SUFFIXES = ("lar", "ler", "es", "en", "er", "s", "n", "e")
+EXTRA_SYNONYMS = {"champignon": "mushroom", "champignons": "mushroom", "möhre": "carrot", "möhren": "carrot",
+                  "äpfel": "apple"}
+# Genel adlar: "et" yazan kullanıcı bütün et ürünlerini kastediyor.
+CATEGORY_TERMS = {"et": ET_URUNLERI, "meat": ET_URUNLERI, "fleisch": ET_URUNLERI,
+                  "balık": BALIK_URUNLERI, "fish": BALIK_URUNLERI, "fisch": BALIK_URUNLERI}
+
+
+def _known_names() -> dict:
+    """Bilinen her malzeme adı (üç dil, eş anlamlılar, çoğul alias'ları) → veri anahtarı."""
+    from . import models
+    from .translations import INGREDIENT_DICTS, INGREDIENT_SYNONYMS
+    names = {}
+    for labels in INGREDIENT_DICTS.values():
+        for key, label in labels.items():
+            names[normalize_term(key)] = key
+            names[normalize_term(label)] = key
+    for syns in INGREDIENT_SYNONYMS.values():
+        names.update({normalize_term(syn): key for syn, key in syns.items()})
+    names.update(getattr(models, "ALIASES", {}))
+    names.update(EXTRA_SYNONYMS)
+    return names
+
+
+def term_keys(term: str) -> set:
+    """Kullanıcının yazdığı adın karşılık geldiği malzeme anahtarları ("Eier" → {"egg"})."""
+    known = _known_names()
+    text = normalize_term(term)
+    keys = {known[text]} if text in known else set()
+    if text in CATEGORY_TERMS:
+        keys |= {known[w] for w in CATEGORY_TERMS[text] if w in known}
+    for suffix in _SUFFIXES:
+        stem = text[: -len(suffix)]
+        if text.endswith(suffix) and len(stem) >= 2 and stem in known:
+            keys.add(known[stem])
+    return keys
+
+
 def _ingredient_mentions(ingredient: str, term: str) -> bool:
+    if normalize_term(ingredient) in term_keys(term):
+        return True
     return any(_mentions(name, term) for name in _names_of(ingredient))
 
 
@@ -155,12 +198,25 @@ def save_preferences(diet, servings) -> None:
         conn.close()
 
 
-def add_ingredient(name, kind) -> None:
-    """Alerji ya da sevilmeyen malzeme ekler; aynısı varsa sessizce yoksayar."""
-    kind = _validate_kind(kind)
+def canonical_term(name) -> str:
+    """
+    Kaydedilecek ad: tanınan malzeme veri anahtarına çevrilir ("Eier", "yumurta" → "egg");
+    böylece ekranda her dilde doğru gösterilir ve farklı dillerde iki kez eklenmez.
+    Tanınmayan ad ("fıstık") ve genel adlar ("et") normalize edilmiş hâliyle kalır.
+    """
     term = normalize_term(name)
     if not term:
         raise PreferenceError("Malzeme adı boş olamaz.")
+    keys = term_keys(term)
+    if len(keys) == 1 and term not in CATEGORY_TERMS:
+        return next(iter(keys))
+    return term
+
+
+def add_ingredient(name, kind) -> None:
+    """Alerji ya da sevilmeyen malzeme ekler; aynısı varsa sessizce yoksayar."""
+    kind = _validate_kind(kind)
+    term = canonical_term(name)
     conn = _connect()
     try:
         conn.execute("INSERT OR IGNORE INTO preference_ingredients (name, kind) VALUES (?, ?)", (term, kind))
@@ -171,9 +227,7 @@ def add_ingredient(name, kind) -> None:
 def remove_ingredient(name, kind) -> bool:
     """Malzemeyi listeden çıkarır; silinecek kayıt yoksa False."""
     kind = _validate_kind(kind)
-    term = normalize_term(name)
-    if not term:
-        raise PreferenceError("Malzeme adı boş olamaz.")
+    term = canonical_term(name)
     conn = _connect()
     try:
         cur = conn.execute("DELETE FROM preference_ingredients WHERE name = ? AND kind = ?", (term, kind))
