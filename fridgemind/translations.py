@@ -128,8 +128,13 @@ UI_STRINGS = {
         "en": "Quantities of different ingredients can't be added up, so the number of events is shown. Pick an ingredient to see its quantity.",
         "de": "Mengen verschiedener Zutaten lassen sich nicht addieren, daher wird die Anzahl der Ereignisse angezeigt. Wähle eine Zutat, um ihre Menge zu sehen.",
     },
-    "receipt_header": {"tr": "Market fişi yükle", "en": "Upload a grocery receipt", "de": "Kassenbon hochladen"},
-    "photo_source": {"tr": "Ne yükleyeceksin?", "en": "What are you uploading?", "de": "Was lädst du hoch?"},
+    "photo_page_header": {"tr": "Fotoğraf veya fiş yükle", "en": "Upload a photo or receipt",
+                          "de": "Foto oder Kassenbon hochladen"},
+    "no_detection_receipt_hint": {
+        "tr": "Market fişi yüklediysen \"Market fişi\" sekmesini kullan; bu sekme buzdolabı fotoğrafındaki ürünleri tanır.",
+        "en": "If you uploaded a grocery receipt, use the \"Grocery receipt\" tab; this tab recognizes items in a fridge photo.",
+        "de": "Wenn du einen Kassenbon hochgeladen hast, nutze den Tab \"Kassenbon\"; dieser Tab erkennt Lebensmittel auf einem Kühlschrankfoto.",
+    },
     "source_fridge": {"tr": "Buzdolabı fotoğrafı", "en": "Fridge photo", "de": "Kühlschrankfoto"},
     "source_receipt": {"tr": "Market fişi", "en": "Grocery receipt", "de": "Kassenbon"},
     "receipt_uploader_label": {"tr": "Market fişinin fotoğrafını yükle", "en": "Upload a photo of your grocery receipt", "de": "Foto des Kassenbons hochladen"},
@@ -190,11 +195,6 @@ UI_STRINGS = {
     },
 
     # --- Fotoğraf sekmesi ---
-    "photo_header": {
-        "tr": "Buzdolabı fotoğrafı yükle",
-        "en": "Upload fridge photo",
-        "de": "Kühlschrankfoto hochladen",
-    },
     "photo_uploader_label": {
         "tr": "Bir fotoğraf seçin (jpg, png, webp)",
         "en": "Select a photo (jpg, png, webp)",

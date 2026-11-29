@@ -217,6 +217,25 @@ def remember(base: str, value):
     return value
 
 
+def remembered_tabs(base: str, labels: dict):
+    """
+    Seçili sekmesi oturumda dilden bağımsız hatırlanan st.tabs. labels: {kimlik: etiket}.
+    Sekmeler etiketle saklandığı için anahtar dile bağlıdır; yeni dildeki sekme önceki
+    seçimle açılır. default bir anahtar için ilk oluşturulduğunda bir kez belirlenir ve
+    sabit kalır: default her çalıştırmada değişirse Streamlit sekmeyi yeni bileşen sayar
+    ve kullanıcının tıklamasını sıfırlar. (sekme kapları, seçili kimlik) döner.
+    """
+    key = lang_key(base)
+    ids = list(labels)
+    default = st.session_state.setdefault(
+        f"{key}__default", labels.get(st.session_state.get(f"{base}__value"), labels[ids[0]]))
+    tabs = st.tabs([labels[i] for i in ids], default=default, key=key, on_change="rerun")
+    current = st.session_state.get(key, default)
+    selected = next((i for i in ids if labels[i] == current), ids[0])
+    remember(base, selected)
+    return tabs, selected
+
+
 def go_to(page_key: str) -> None:
     st.session_state["page"] = page_key
     st.session_state.pop("cook_target", None)
@@ -307,8 +326,9 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
 
     confirmed: list[dict] = []
     errors: list[str] = []
+    prefix = "r_" if from_receipt else ""   # iki sekme aynı anda ekranda: anahtarlar ayrı
     for i, det in enumerate(detections):
-        key = f"{photo_id[:16]}_{i}"
+        key = f"{prefix}{photo_id[:16]}_{i}"
         with st.container(border=True):
             cols = st.columns([1.3, 3, 2, 2, 3])   # ilk sütun: "Confirm"/"Bestätigen" kesilmesin
             keep = cols[0].checkbox(t("confirm_item"), value=True, key=f"{key}_keep")
@@ -366,7 +386,7 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
         st.warning(message, icon=":material/warning:")
 
     disabled = already_saved or not confirmed or bool(errors)
-    if st.button(t("btn_add_confirmed"), disabled=disabled, key="save_confirmed",
+    if st.button(t("btn_add_confirmed"), disabled=disabled, key=f"{prefix}save_confirmed",
                  type="primary", icon=":material/add_task:"):
         try:
             ids = add_confirmed_ingredients(confirmed, photo_hash=photo_id)
@@ -434,7 +454,7 @@ def show_detect_error(error: dict) -> None:
 
 def render_photo_section() -> None:
     """4.5 — Inference yalnız 'Tespit et' ile çalışır, sonuç session_state'te."""
-    uploaded_file = st.file_uploader(t("photo_uploader_label"), type=PHOTO_TYPES)
+    uploaded_file = st.file_uploader(t("photo_uploader_label"), type=PHOTO_TYPES, key="photo_uploader")
     if uploaded_file is None:
         return
 
@@ -474,6 +494,7 @@ def render_photo_section() -> None:
         st.info(t("detect_first"), icon=":material/touch_app:")
     elif not detections:
         st.info(t("no_detection"), icon=":material/search_off:")
+        st.caption(t("no_detection_receipt_hint"))
     else:
         render_confirmation(detections, photo_id, photo_already_saved(photo_id))
 
@@ -541,30 +562,23 @@ def render_receipt_section() -> None:
 
 
 if page == "photo":
-    header = st.empty()   # başlık seçilen kaynağa göre (fotoğraf / fiş) aşağıda yazılır
+    st.header(t("photo_page_header"), icon=":material/photo_camera:")
 
-    source = st.segmented_control(
-        t("photo_source"),
-        options=["fridge", "receipt"],
-        default="fridge",
-        required=True,
-        format_func=lambda o: t(f"source_{o}"),
-        key="photo_source",
-    )
-    if source == "receipt":
-        header.header(t("receipt_header"), icon=":material/receipt_long:")
-    else:
-        header.header(t("photo_header"), icon=":material/photo_camera:")
-    if source == "receipt":
+    # Sekmeler: iki bölüm de çalışır, bu yüzden sekme değiştirince yüklenen dosya ve
+    # okunan sonuç kaybolmaz. Seçili sekme dilden bağımsız hatırlanır (Pişirdiklerim gibi).
+    (fridge_tab, receipt_tab), _ = remembered_tabs(
+        "photo_source", {"fridge": t("source_fridge"), "receipt": t("source_receipt")})
+    with fridge_tab:
+        if detect_ingredients is None:
+            st.error(
+                f"{t('image_module_unavailable')} "
+                f"({type(CV_IMPORT_ERROR).__name__}: {CV_IMPORT_ERROR})",
+                icon=":material/error:",
+            )
+        else:
+            render_photo_section()
+    with receipt_tab:
         render_receipt_section()
-    elif detect_ingredients is None:
-        st.error(
-            f"{t('image_module_unavailable')} "
-            f"({type(CV_IMPORT_ERROR).__name__}: {CV_IMPORT_ERROR})",
-            icon=":material/error:",
-        )
-    else:
-        render_photo_section()
 
     # 4.6 — Manuel ekleme
     st.subheader(t("manual_add_header"), icon=":material/edit_note:")
@@ -1266,12 +1280,8 @@ if page == "cooked":
     if all_recipes is not None:
         # Seçili sekme oturumda dilden bağımsız tutulur: "Tekrar pişir"den sonra ve dil
         # değişince de aynı sekmede kalınır (sekme durumu etiketle saklandığı için ayrıca hatırlanır).
-        tab_labels = {"favorites": t("favorites_tab"), "history": t("history_tab")}
-        open_tab = st.session_state.get("cooked_tab__value", "favorites")
-        fav_tab, hist_tab = st.tabs(list(tab_labels.values()), default=tab_labels.get(open_tab),
-                                    key=lang_key("cooked_tab"), on_change="rerun")
-        remember("cooked_tab", "history" if st.session_state.get(lang_key("cooked_tab")) == tab_labels["history"]
-                 else "favorites")
+        (fav_tab, hist_tab), _ = remembered_tabs(
+            "cooked_tab", {"favorites": t("favorites_tab"), "history": t("history_tab")})
         with fav_tab:
             if not favorites_list:
                 st.caption(t("no_favorites"))

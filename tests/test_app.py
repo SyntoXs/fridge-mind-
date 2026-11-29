@@ -126,8 +126,8 @@ def test_language_must_be_chosen_before_any_page():
     assert not at.text_input and not at.dataframe and not at.header   # hiçbir sayfa yok
 
 
-@pytest.mark.parametrize("code, page_title", [("tr", "Buzdolabı fotoğrafı yükle"),
-                                              ("en", "Upload fridge photo"), ("de", "Kühlschrankfoto hochladen")])
+@pytest.mark.parametrize("code, page_title", [("tr", "Fotoğraf veya fiş yükle"),
+                                              ("en", "Upload a photo or receipt"), ("de", "Foto oder Kassenbon hochladen")])
 def test_language_button_opens_app_in_that_language(code, page_title):
     at = AppTest.from_file(APP, default_timeout=20).run()
     next(b for b in at.button if b.key == f"lang_{code}").click()
@@ -140,9 +140,9 @@ def test_language_button_opens_app_in_that_language(code, page_title):
 def test_sidebar_buttons_switch_pages_and_mark_active():
     fake_inv.add_ingredient("egg", 2, "piece")
     at = run_app()
-    assert "Upload fridge photo" in texts(at.header)
+    assert "Upload a photo or receipt" in texts(at.header)
     at = go_to(at, "inventory")
-    assert "Inventory" in texts(at.header) and "Upload fridge photo" not in texts(at.header)
+    assert "Inventory" in texts(at.header) and "Upload a photo or receipt" not in texts(at.header)
     active = [b.key for b in at.button if (b.key or "").startswith("nav_") and b.proto.type == "primary"]
     assert active == ["nav_inventory"]
     at = go_to(at, "recipes")
@@ -644,9 +644,13 @@ def test_cooked_page_keeps_history_tab_when_language_changes(cook_setup):
     history = cook_setup
     history.cook_recipe(COOK_RECIPE, 2)
     at = run_app("tr", page="cooked")
-    at.session_state["cooked_tab__value"] = "history"           # kullanıcı Geçmiş sekmesini açtı
-    at.run()
-    assert at.session_state["cooked_tab_tr"] == "Geçmiş"
+    # Sekme tıklaması sekmenin kendi değerini değiştirir; art arda iki değişiklik de tutulmalı
+    # (default her çalıştırmada değişseydi ikinci tıklama sıfırlanırdı).
+    for label in ("Geçmiş", "Favoriler", "Geçmiş"):
+        at.session_state["cooked_tab_tr"] = label
+        at.run()
+        assert at.session_state["cooked_tab_tr"] == label
+    assert at.session_state["cooked_tab__value"] == "history"
     at.sidebar.radio[0].set_value("en").run()
     assert at.session_state["cooked_tab_en"] == "History"        # dil değişince de Geçmiş (History)
     assert at.session_state["cooked_tab__value"] == "history" and not at.exception
@@ -681,8 +685,8 @@ def receipt(monkeypatch):
 
 
 def read_receipt_in_app(lang="tr"):
+    # Sekmelerin ikisi de çalıştığı için fiş bölümü sekme seçmeden de ekranda.
     at = run_app(lang, page="photo")
-    at.get("button_group")[0].set_value("receipt").run()
     button(at, "read_receipt_btn").click()
     at.run()
     assert not at.exception, at.exception
@@ -693,16 +697,16 @@ def test_receipt_items_prefill_units_and_quantities_and_save(receipt):
     import hashlib
     at = read_receipt_in_app("tr")
     assert len(receipt) == 1 and not Path(receipt[0]).exists()         # geçici dosya silindi
-    rid = hashlib.sha256(b"receipt-1").hexdigest()[:16]
+    rid = "r_" + hashlib.sha256(b"receipt-1").hexdigest()[:16]
     assert at.selectbox(key=f"{rid}_0_unit_tr").value == "kg"
     assert at.number_input(key=f"{rid}_0_qty_kg").value == 1.234
     assert at.number_input(key=f"{rid}_1_qty_piece").value == 10
     assert at.number_input(key=f"{rid}_2_qty_piece").value == 0         # süt: miktar okunamadı
     assert any("Fiş satırı: DOMATES KG" in str(c.value) for c in at.caption)
     assert any("Tanınmayan satırlar (1)" in e.label for e in at.expander)
-    assert button(at, "save_confirmed").disabled                        # süt satırı miktarsız
+    assert button(at, "r_save_confirmed").disabled                        # süt satırı miktarsız
     at.checkbox(key=f"{rid}_2_keep").uncheck().run()
-    button(at, "save_confirmed").click()
+    button(at, "r_save_confirmed").click()
     at.run()
     saved = {(i["name"], i["quantity"], i["unit"]) for i in fake_inv.get_ingredients()}
     assert saved == {("tomato", 1.234, "kg"), ("egg", 10, "piece")}
@@ -712,20 +716,19 @@ def test_same_receipt_is_not_saved_twice(receipt):
     import hashlib
     # AppTest segment kontrolünde format_func'ı test iş parçacığında Türkçe çağırır; bu yüzden "tr".
     at = read_receipt_in_app("tr")
-    rid = hashlib.sha256(b"receipt-1").hexdigest()[:16]
+    rid = "r_" + hashlib.sha256(b"receipt-1").hexdigest()[:16]
     at.checkbox(key=f"{rid}_2_keep").uncheck().run()
-    button(at, "save_confirmed").click()
+    button(at, "r_save_confirmed").click()
     at.run()
     at = read_receipt_in_app("tr")                                      # yeni oturum, aynı fiş
     assert "Bu fişin malzemeleri daha önce kaydedildi" in texts(at.success)
-    assert button(at, "save_confirmed").disabled
+    assert button(at, "r_save_confirmed").disabled
 
 
 def test_receipt_section_without_easyocr_shows_install_hint(monkeypatch):
     from fridgemind import receipt_reader
     monkeypatch.setattr(receipt_reader, "is_available", lambda: False)
     at = run_app("tr", page="photo")
-    at.get("button_group")[0].set_value("receipt").run()
     assert any("EasyOCR kurulu değil" in str(w.value) for w in at.warning) and not at.exception
 
 
@@ -737,6 +740,26 @@ def test_receipt_unreadable_image_message(receipt, monkeypatch):
     monkeypatch.setattr(receipt_reader, "read_receipt", bad)
     at = read_receipt_in_app("tr")
     assert any("Fiş görüntüsü açılamadı" in str(w.value) for w in at.warning)
+
+
+def test_receipt_result_survives_switching_tabs(receipt):
+    import hashlib
+    at = read_receipt_in_app("tr")
+    rid = "r_" + hashlib.sha256(b"receipt-1").hexdigest()[:16]
+    for label in ("Buzdolabı fotoğrafı", "Market fişi"):              # buzdolabı sekmesine geçip geri döndü
+        at.session_state["photo_source_tr"] = label
+        at.run()
+        assert at.session_state["photo_source_tr"] == label
+    assert at.session_state["photo_source__value"] == "receipt"
+    assert at.selectbox(key=f"{rid}_0_unit_tr").value == "kg"        # okunan fiş hâlâ ekranda
+    assert len(receipt) == 1                                          # yeniden okunmadı
+
+
+def test_empty_fridge_detection_suggests_receipt_tab(uploaded, monkeypatch):
+    monkeypatch.setattr(fake_cv, "DETECTIONS", [])
+    at = detect(run_app("tr"))
+    assert "Fotoğrafta malzeme tespit edilemedi" in texts(at.info)
+    assert any("Market fişi" in str(c.value) for c in at.caption)
 
 
 # --- Dönemsel grafik: malzeme seçimi ---
