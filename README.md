@@ -7,7 +7,20 @@ Buzdolabı fotoğrafından malzemeleri tanıyan, envanteri tutan, eldeki malzeme
 | Görüntü tanıma (`fridgemind/image_recognition.py`) | 1. kişi | `README_CV.md` |
 | Envanter ve veritabanı (`fridgemind/inventory.py`) | 2. kişi | `README_ENVANTER.md` |
 | Tarif motoru (`fridgemind/recipe_engine.py`) | 3. kişi | `RECIPE_ENGINE.md` |
-| Arayüz ve analiz (`app.py`, `fridgemind/analytics.py`) | 4. kişi | `docs/rapor_notlari.md` |
+| Arayüz, analiz ve tercihler (`app.py`, `fridgemind/analytics.py`, `fridgemind/preferences.py`) | 4. kişi | `docs/rapor_notlari.md` |
+
+## Tercihler sayfası
+
+Sol menüdeki **Tercihler** sayfasında tarif önerilerinin nasıl süzüleceği ayarlanır:
+
+- **Diyet:** Hepsi, Vejetaryen (et ve balık yok), Pesketaryen (et yok), Vegan (hiçbir hayvansal ürün yok: süt, yumurta, peynir, bal vb.).
+- **Kişi sayısı:** 1–12.
+- **Alerjiler:** alerjen içeren tarifler önerilerde **her zaman** gizlenir.
+- **Sevmediğim malzemeler:** bu malzemeleri içeren tarifler gizlenir. Tarif önerileri sayfasındaki "Sevmediklerimi de göster" kutusuyla yeniden gösterilebilir; bu kutu alerji filtresini etkilemez.
+
+Tarif önerileri sayfasının üstünde kaç tarifin gizlendiği yazar. Malzeme adı Türkçe, İngilizce veya Almanca yazılabilir ("yumurta", "egg", "Ei"); büyük-küçük harf Türkçeye uygun karşılaştırılır ("IRMIK" = "ırmık") ve eşleşme kelime bazındadır ("tavuk göğsü" tavuk sayılır, "domates" et sayılmaz).
+
+Tercihler veritabanındaki `user_preferences` ve `preference_ingredients` tablolarında saklanır; uygulama kapatılıp açıldığında yerinde durur. Mevcut bir veritabanı, uygulama açılırken (`init_db`) bu tabloları kendiliğinden alır; eski veri değişmez. Kod: `fridgemind/preferences.py`, testler: `tests/test_preferences.py`.
 
 ## Kurulum
 

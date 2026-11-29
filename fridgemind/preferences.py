@@ -1,0 +1,243 @@
+"""Kullanıcı tercihleri: diyet, kişi sayısı, alerjiler ve sevilmeyen malzemeler (4. kişi).
+
+Veri `user_preferences` (tek satır) ve `preference_ingredients` tablolarındadır
+(database/schema.sql). Tablolar init_db() ile kurulur; bu modül yalnız bağlanır.
+
+Tarif motorunun fonksiyonlarına dokunulmaz: öneriler arayüzde `filter_recipes`
+ile süzülür. Malzeme adları tek bir yardımcıyla (`normalize_term`) Türkçe uyumlu
+küçük harfe çevrilip kelime bazında karşılaştırılır; böylece "tavuk göğsü"
+"tavuk" olarak yakalanır ama "domates" "et" sanılmaz.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+from . import database
+from .models import ValidationError
+
+# Testler bu yolu geçici bir dosyaya çevirebilir.
+DB_PATH = database.DEFAULT_DB_PATH
+
+DIETS = ("hepsi", "vejetaryen", "vegan", "pesketaryen")
+KINDS = ("alerji", "sevilmeyen")
+DEFAULT_DIET = "hepsi"
+DEFAULT_SERVINGS = 2
+MIN_SERVINGS, MAX_SERVINGS = 1, 12
+
+# Kısıtlayıcıdan serbeste: bir tarif hangi en kısıtlı diyete uyuyorsa, ondan
+# daha serbest bütün diyetlere de uyar (vegan ⊂ vejetaryen ⊂ pesketaryen ⊂ hepsi).
+_DIET_LEVEL = {"vegan": 0, "vejetaryen": 1, "pesketaryen": 2, "hepsi": 3}
+
+# Anahtar kelimeler (normalize_term ile küçük harf). Tariflerdeki adlar İngilizce
+# anahtardır; kullanıcı Türkçe veya Almanca da yazabildiği için üç dil birden.
+ET_URUNLERI = frozenset({
+    "beef", "chicken", "sausage", "bacon", "ham", "pork", "lamb", "turkey", "meat", "mince", "salami",
+    "et", "eti", "tavuk", "dana", "kuzu", "kıyma", "sucuk", "sosis", "pastırma", "salam", "hindi",
+    "köfte", "jambon", "fleisch", "rind", "rindfleisch", "hähnchen", "huhn", "wurst", "speck",
+    "schinken", "hackfleisch", "lamm", "pute", "schwein",
+})
+BALIK_URUNLERI = frozenset({
+    "fish", "salmon", "tuna", "shrimp", "prawn", "anchovy", "sardine", "cod", "mussel",
+    "balık", "somon", "karides", "hamsi", "sardalya", "levrek", "çipura", "midye",
+    "fisch", "lachs", "thunfisch", "garnele", "kabeljau",
+})
+HAYVANSAL_URUNLER = frozenset({
+    "milk", "egg", "cheese", "butter", "yogurt", "cream", "honey",
+    "süt", "yumurta", "peynir", "tereyağı", "yoğurt", "krema", "bal", "kaymak", "lor",
+    "milch", "ei", "eier", "käse", "joghurt", "sahne", "honig", "quark",
+})
+
+
+class PreferenceError(ValidationError):
+    """Geçersiz tercih (diyet, kişi sayısı, malzeme adı veya türü)."""
+
+
+@dataclass
+class Preferences:
+    diet: str = DEFAULT_DIET
+    servings: int = DEFAULT_SERVINGS
+    allergies: set = field(default_factory=set)
+    dislikes: set = field(default_factory=set)
+
+
+# --------------------------------------------------------------- yardımcılar
+def normalize_term(text) -> str:
+    """Türkçe uyumlu küçük harf (I→ı, İ→i), baştaki/sondaki ve tekrarlı boşluklar silinir."""
+    if not isinstance(text, str):
+        return ""
+    collapsed = " ".join(text.split())
+    return collapsed.replace("I", "ı").replace("İ", "i").lower()
+
+
+def _words(text: str) -> list[str]:
+    return [w for w in re.split(r"[^\w]+", normalize_term(text)) if w]
+
+
+def _mentions(ingredient: str, term: str) -> bool:
+    """term, ingredient içinde kelime olarak (çok kelimeliyse ardışık) geçiyor mu?"""
+    hay, needle = _words(ingredient), _words(term)
+    if not needle:
+        return False
+    n = len(needle)
+    return any(hay[i:i + n] == needle for i in range(len(hay) - n + 1))
+
+
+def _names_of(ingredient: str) -> list[str]:
+    """
+    Tarifteki malzemenin bütün adları: veri anahtarı ("egg") ve üç dildeki
+    karşılıkları ("yumurta", "Ei") ile eş anlamlıları ("kıyma" → beef). Böylece
+    kullanıcı alerjiyi hangi dilde yazarsa yazsın İngilizce anahtarlı tarifte yakalanır.
+    """
+    from .translations import INGREDIENT_DICTS, INGREDIENT_SYNONYMS
+    key = normalize_term(ingredient)
+    names = [ingredient]
+    names += [labels[key] for labels in INGREDIENT_DICTS.values() if key in labels]
+    names += [syn for syns in INGREDIENT_SYNONYMS.values() for syn, k in syns.items() if k == key]
+    return names
+
+
+def _ingredient_mentions(ingredient: str, term: str) -> bool:
+    return any(_mentions(name, term) for name in _names_of(ingredient))
+
+
+def _has_any_word(ingredient: str, keywords: frozenset) -> bool:
+    return any(word in keywords for name in _names_of(ingredient) for word in _words(name))
+
+
+def _validate_diet(diet) -> str:
+    if diet not in DIETS:
+        raise PreferenceError(f"Geçersiz diyet: {diet!r} (seçenekler: {', '.join(DIETS)})")
+    return diet
+
+
+def _validate_servings(servings) -> int:
+    if type(servings) is not int or not MIN_SERVINGS <= servings <= MAX_SERVINGS:
+        raise PreferenceError(f"Kişi sayısı {MIN_SERVINGS} ile {MAX_SERVINGS} arasında bir tam sayı olmalı.")
+    return servings
+
+
+def _validate_kind(kind) -> str:
+    if kind not in KINDS:
+        raise PreferenceError(f"Geçersiz tür: {kind!r} (seçenekler: {', '.join(KINDS)})")
+    return kind
+
+
+def _connect():
+    return database.get_connection(DB_PATH)
+
+
+# --------------------------------------------------------------- veritabanı
+def get_preferences() -> Preferences:
+    """Kayıtlı tercihler; kayıt yoksa varsayılanlar (hepsi, 2 kişi, boş listeler)."""
+    conn = _connect()
+    try:
+        row = conn.execute("SELECT diet, servings FROM user_preferences WHERE id = 1").fetchone()
+        prefs = Preferences(diet=row["diet"], servings=row["servings"]) if row else Preferences()
+        for item in conn.execute("SELECT name, kind FROM preference_ingredients"):
+            (prefs.allergies if item["kind"] == "alerji" else prefs.dislikes).add(item["name"])
+        return prefs
+    finally:
+        conn.close()
+
+
+def save_preferences(diet, servings) -> None:
+    """Diyet ve kişi sayısını kaydeder; geçersiz değerde PreferenceError."""
+    diet, servings = _validate_diet(diet), _validate_servings(servings)
+    conn = _connect()
+    try:
+        conn.execute(
+            "INSERT INTO user_preferences (id, diet, servings) VALUES (1, ?, ?) "
+            "ON CONFLICT(id) DO UPDATE SET diet = excluded.diet, servings = excluded.servings",
+            (diet, servings),
+        )
+    finally:
+        conn.close()
+
+
+def add_ingredient(name, kind) -> None:
+    """Alerji ya da sevilmeyen malzeme ekler; aynısı varsa sessizce yoksayar."""
+    kind = _validate_kind(kind)
+    term = normalize_term(name)
+    if not term:
+        raise PreferenceError("Malzeme adı boş olamaz.")
+    conn = _connect()
+    try:
+        conn.execute("INSERT OR IGNORE INTO preference_ingredients (name, kind) VALUES (?, ?)", (term, kind))
+    finally:
+        conn.close()
+
+
+def remove_ingredient(name, kind) -> bool:
+    """Malzemeyi listeden çıkarır; silinecek kayıt yoksa False."""
+    kind = _validate_kind(kind)
+    term = normalize_term(name)
+    if not term:
+        raise PreferenceError("Malzeme adı boş olamaz.")
+    conn = _connect()
+    try:
+        cur = conn.execute("DELETE FROM preference_ingredients WHERE name = ? AND kind = ?", (term, kind))
+        return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
+# --------------------------------------------------------------- süzme ve ölçekleme
+def recipe_diet(recipe: dict) -> str:
+    """
+    Tarifin uyduğu en kısıtlı diyet. Tarifte geçerli bir "diet" etiketi varsa o
+    kullanılır; yoksa malzeme adlarına bakılır: et → hepsi, balık → pesketaryen,
+    diğer hayvansal ürün → vejetaryen, hiçbiri → vegan.
+    """
+    tag = recipe.get("diet")
+    if tag in _DIET_LEVEL:
+        return tag
+    ingredients = recipe.get("ingredients") or []
+    if any(_has_any_word(i, ET_URUNLERI) for i in ingredients):
+        return "hepsi"
+    if any(_has_any_word(i, BALIK_URUNLERI) for i in ingredients):
+        return "pesketaryen"
+    if any(_has_any_word(i, HAYVANSAL_URUNLER) for i in ingredients):
+        return "vejetaryen"
+    return "vegan"
+
+
+def fits_diet(recipe: dict, diet: str) -> bool:
+    """Tarif kullanıcının diyetine uyuyor mu?"""
+    return _DIET_LEVEL[recipe_diet(recipe)] <= _DIET_LEVEL[_validate_diet(diet)]
+
+
+def filter_recipes(recipes, prefs: Preferences, include_disliked: bool = False):
+    """
+    (gösterilecek tarifler, gizlenen tarif sayısı) döndürür.
+    Alerjen içeren tarif her zaman çıkarılır; sevilmeyen malzeme içeren tarif
+    include_disliked=False ise çıkarılır; diyete uymayan tarif çıkarılır.
+    """
+    allergies = [a for a in prefs.allergies if normalize_term(a)]
+    dislikes = [d for d in prefs.dislikes if normalize_term(d)]
+    visible, hidden = [], 0
+    for recipe in recipes:
+        ingredients = recipe.get("ingredients") or []
+        has = lambda terms: any(_ingredient_mentions(i, term) for i in ingredients for term in terms)  # noqa: E731
+        if has(allergies) or (not include_disliked and has(dislikes)) or not fits_diet(recipe, prefs.diet):
+            hidden += 1
+        else:
+            visible.append(recipe)
+    return visible, hidden
+
+
+def scale_servings(recipe: dict, servings: int) -> dict:
+    """
+    Tarifte porsiyon ("servings") ve miktar ("quantities": {malzeme: sayı}) bilgisi
+    varsa miktarları kişi sayısına göre orantılı ölçekleyen yeni bir tarif döndürür;
+    yoksa tarifi değiştirmeden döndürür.
+    """
+    servings = _validate_servings(servings)
+    base = recipe.get("servings")
+    quantities = recipe.get("quantities")
+    if (type(base) is not int or base <= 0 or not isinstance(quantities, dict) or not quantities
+            or not all(isinstance(q, (int, float)) and not isinstance(q, bool) for q in quantities.values())):
+        return recipe
+    factor = servings / base
+    scaled = {name: round(q * factor, 2) for name, q in quantities.items()}
+    return {**recipe, "servings": servings, "quantities": scaled}

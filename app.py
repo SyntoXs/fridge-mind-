@@ -54,6 +54,7 @@ from fridgemind.inventory import (  # noqa: E402
     use_ingredient,
 )
 from fridgemind.recipe_engine import load_recipes, recommend_recipes  # noqa: E402
+from fridgemind import preferences as prefs_store  # noqa: E402
 
 try:
     from fridgemind.models import DuplicatePhotoError, ValidationError  # Kişi 2
@@ -180,6 +181,7 @@ PAGES = [
     ("photo", ":material/photo_camera:", "tab_photo"),
     ("inventory", ":material/inventory_2:", "tab_inventory"),
     ("recipes", ":material/menu_book:", "tab_recipes"),
+    ("preferences", ":material/tune:", "tab_preferences"),
     ("analytics", ":material/insights:", "tab_analytics"),
 ]
 
@@ -629,10 +631,29 @@ if page == "recipes":
             st.error(f"{t('recipes_load_error')}: {exc}")
             matches = None
 
-        if matches is not None and not matches:
-            st.info(t("no_matches"), icon=":material/search_off:")
-        elif matches:
+        hidden = 0
+        if matches:
             recipes_by_id = {r["id"]: r for r in recipes}
+            try:
+                user_prefs = prefs_store.get_preferences()
+            except Exception as exc:
+                logger.exception("Tercihler okunamadı")
+                st.warning(f"{t('preferences_error')}: {exc}", icon=":material/tune:")
+                user_prefs = prefs_store.Preferences()
+            show_disliked = st.checkbox(t("show_disliked"), key="show_disliked")
+            candidates = [recipes_by_id[m["recipe_id"]] for m in matches if m["recipe_id"] in recipes_by_id]
+            visible, hidden = prefs_store.filter_recipes(candidates, user_prefs, include_disliked=show_disliked)
+            visible_ids = {r["id"] for r in visible}
+            matches = [m for m in matches if m["recipe_id"] in visible_ids]
+            if hidden:
+                st.info(t("hidden_by_preferences").format(n=hidden), icon=":material/filter_alt:")
+
+        if matches is not None and not matches:
+            if hidden:
+                st.caption(t("all_hidden_by_preferences"))
+            else:
+                st.info(t("no_matches"), icon=":material/search_off:")
+        elif matches:
             for m in matches:
                 matched_tr = translate_ingredients(m["matched_ingredients"])
                 missing_tr = translate_ingredients(m["missing_ingredients"])
@@ -667,6 +688,73 @@ if page == "recipes":
                             st.markdown(f"{n}. {step} :gray[({step_minutes[n - 1]} {t('minutes_short')})]")
                         else:
                             st.markdown(f"{n}. {step}")
+
+
+# ===========================================================================
+# Tercihler: diyet, kişi sayısı, alerjiler, sevilmeyen malzemeler
+# ===========================================================================
+def add_preference_item(kind: str) -> None:
+    key = f"pref_new_{kind}"
+    text = st.session_state.get(key, "")
+    try:
+        prefs_store.add_ingredient(text, kind)
+        st.session_state[key] = ""
+    except prefs_store.PreferenceError:
+        st.session_state["pref_error"] = t("error_empty_name")
+
+
+def remove_preference_item(name: str, kind: str) -> None:
+    prefs_store.remove_ingredient(name, kind)
+
+
+def render_preference_list(kind: str, items: set, title_key: str, help_key: str, icon: str) -> None:
+    with st.container(border=True):
+        st.subheader(t(title_key), icon=icon)
+        st.caption(t(help_key))
+        with st.container(horizontal=True, vertical_alignment="bottom"):
+            st.text_input(t("field_name"), key=f"pref_new_{kind}")
+            st.button(t("add_button"), key=f"pref_add_{kind}", icon=":material/add:",
+                      on_click=add_preference_item, args=(kind,))
+        if not items:
+            st.caption(t("list_empty"))
+        for name in sorted(items):
+            with st.container(horizontal=True, vertical_alignment="center"):
+                st.markdown(translate_ingredient(name))
+                st.button(t("remove_button"), key=f"pref_del_{kind}_{name}", icon=":material/delete:",
+                          type="tertiary", on_click=remove_preference_item, args=(name, kind))
+
+
+if page == "preferences":
+    st.header(t("preferences_header"), icon=":material/tune:")
+    st.caption(t("preferences_intro"))
+    try:
+        current = prefs_store.get_preferences()
+    except Exception as exc:
+        logger.exception("Tercihler okunamadı")
+        st.error(f"{t('preferences_error')}: {exc}", icon=":material/error:")
+        current = None
+
+    if current is not None:
+        error = st.session_state.pop("pref_error", None)
+        if error:
+            st.error(error, icon=":material/error:")
+        with st.form("preferences_form", border=True):
+            diet = st.selectbox(t("field_diet"), options=list(prefs_store.DIETS),
+                                index=list(prefs_store.DIETS).index(current.diet),
+                                format_func=lambda d: t(f"diet_{d}"))
+            servings = st.number_input(t("field_servings"), min_value=prefs_store.MIN_SERVINGS,
+                                       max_value=prefs_store.MAX_SERVINGS, value=current.servings, step=1)
+            if st.form_submit_button(t("save_preferences"), icon=":material/save:", type="primary"):
+                try:
+                    prefs_store.save_preferences(diet, int(servings))
+                    st.success(t("preferences_saved"), icon=":material/check_circle:")
+                except prefs_store.PreferenceError as exc:
+                    st.error(str(exc), icon=":material/error:")
+
+        render_preference_list("alerji", current.allergies, "allergies_section", "allergies_help",
+                               ":material/warning:")
+        render_preference_list("sevilmeyen", current.dislikes, "dislikes_section", "dislikes_help",
+                               ":material/thumb_down:")
 
 
 # ===========================================================================
