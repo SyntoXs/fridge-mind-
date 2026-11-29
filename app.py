@@ -42,6 +42,7 @@ from fridgemind.inventory import (  # noqa: E402
     get_events,
     get_ingredients,
     init_db,
+    is_photo_saved,
     record_waste,
     update_ingredient,
     use_ingredient,
@@ -49,9 +50,12 @@ from fridgemind.inventory import (  # noqa: E402
 from fridgemind.recipe_engine import load_recipes, recommend_recipes  # noqa: E402
 
 try:
-    from fridgemind.models import ValidationError  # Kişi 2
+    from fridgemind.models import DuplicatePhotoError, ValidationError  # Kişi 2
 except ImportError:  # pragma: no cover - models her zaman Kişi 2'den gelir
     ValidationError = ValueError
+
+    class DuplicatePhotoError(ValueError):
+        """Yedek: gerçek sınıf Kişi 2'nin models.py dosyasındadır."""
 
 # Kullanıcı girdisi kaynaklı beklenen hatalar (V3: geçersiz veri ValidationError,
 # record_waste başarısızlıkta istisna).
@@ -258,15 +262,38 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
     if st.button(t("btn_add_confirmed"), disabled=disabled, key="save_confirmed",
                  type="primary", icon=":material/add_task:"):
         try:
-            ids = add_confirmed_ingredients(confirmed)
+            ids = add_confirmed_ingredients(confirmed, photo_hash=photo_id)
+        except DuplicatePhotoError:
+            # Bu fotoğraf başka bir oturumda kaydedilmiş; hiçbir malzeme eklenmedi.
+            mark_photo_saved(photo_id)
+            st.rerun()
         except INPUT_ERRORS as exc:
             # Başarısız kayıtta fotoğraf "kaydedildi" işaretlenmez.
             st.error(f"{t('error_save')}: {exc}")
         else:
-            saved = set(st.session_state.get("saved_photo_ids", set()))
-            saved.add(photo_id)
-            st.session_state["saved_photo_ids"] = saved
+            mark_photo_saved(photo_id)
             flash_and_rerun(f"{len(ids)} {t('success_added')}")
+
+
+def mark_photo_saved(photo_id: str) -> None:
+    saved = set(st.session_state.get("saved_photo_ids", set()))
+    saved.add(photo_id)
+    st.session_state["saved_photo_ids"] = saved
+
+
+def photo_already_saved(photo_id: str) -> bool:
+    """
+    Bu oturumda veya daha önce (veritabanındaki fotoğraf özetiyle) kaydedildi mi?
+    Veritabanı okunamazsa False döner; kayıt sırasında add_confirmed_ingredients
+    aynı kontrolü tek transaction içinde yeniden yapar.
+    """
+    if photo_id in st.session_state.get("saved_photo_ids", set()):
+        return True
+    try:
+        return is_photo_saved(photo_id)
+    except Exception:
+        logger.exception("Fotoğraf özeti okunamadı")
+        return False
 
 
 def render_photo_section() -> None:
@@ -310,8 +337,7 @@ def render_photo_section() -> None:
     elif not detections:
         st.info(t("no_detection"), icon=":material/search_off:")
     else:
-        already_saved = photo_id in st.session_state.get("saved_photo_ids", set())
-        render_confirmation(detections, photo_id, already_saved)
+        render_confirmation(detections, photo_id, photo_already_saved(photo_id))
 
 
 with tab_photo:

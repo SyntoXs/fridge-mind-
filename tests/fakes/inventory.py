@@ -7,6 +7,7 @@ gerçek fridgemind.inventory kullanılır.
 from datetime import date
 
 from .models import (
+    DuplicatePhotoError,
     ValidationError,
     WASTE_REASONS,
     normalize_name,
@@ -17,6 +18,7 @@ from .models import (
 
 _ingredients: dict[int, dict] = {}
 _events: list[dict] = []
+_photos: set[str] = set()   # Kişi 2'nin photo_uploads tablosunun taklidi
 _next_ids = {"ingredient": 1, "event": 1}
 
 # Testlerde DB hatası simülasyonu için: True ise get_events istisna atar.
@@ -27,6 +29,7 @@ def reset() -> None:
     global FAIL_GET_EVENTS
     _ingredients.clear()
     _events.clear()
+    _photos.clear()
     _next_ids.update(ingredient=1, event=1)
     FAIL_GET_EVENTS = False
 
@@ -118,8 +121,14 @@ def get_events() -> list[dict]:
     return [dict(e) for e in _events]
 
 
-def add_confirmed_ingredients(confirmed: list[dict]) -> list[int]:
-    # Atomik: önce hepsini doğrula, sonra yaz.
+def is_photo_saved(photo_hash: str) -> bool:
+    return photo_hash in _photos
+
+
+def add_confirmed_ingredients(confirmed: list[dict], photo_hash=None) -> list[int]:
+    # Atomik: önce fotoğraf özetini ve hepsini doğrula, sonra yaz.
+    if photo_hash is not None and photo_hash in _photos:
+        raise DuplicatePhotoError("photo already saved")
     items = [
         _build(d["name"], d["quantity"], d["unit"], d.get("expiry_date"), "image")
         for d in confirmed
@@ -129,4 +138,6 @@ def add_confirmed_ingredients(confirmed: list[dict]) -> list[int]:
         new_id = _new_id("ingredient")
         _ingredients[new_id] = {"id": new_id, **item}
         ids.append(new_id)
+    if photo_hash is not None:
+        _photos.add(photo_hash)
     return ids
