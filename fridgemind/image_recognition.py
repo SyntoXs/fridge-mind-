@@ -10,6 +10,21 @@ from .models import normalize_name
 _model_lock = Lock()
 
 
+# Arayüzün hata türüne göre doğru mesajı gösterebilmesi için ayrı hata sınıfları.
+# Mevcut ValueError / FileNotFoundError sınıflarının alt sınıflarıdır; onları
+# yakalayan kod ve testler aynen çalışır.
+class InvalidImageError(ValueError):
+    """Seçilen dosya geçerli bir resim değil (bozuk veya resim olmayan dosya)."""
+
+
+class UnsupportedImageFormatError(InvalidImageError):
+    """Dosya uzantısı desteklenmiyor (yalnız jpg, jpeg, png, webp)."""
+
+
+class ModelNotFoundError(FileNotFoundError):
+    """Model ağırlık dosyası (weights/fridgemind_best.pt) bulunamadı."""
+
+
 @lru_cache(maxsize=1)
 def load_model():
 
@@ -22,7 +37,7 @@ def load_model():
     )
 
     if not model_path.is_file():
-        raise FileNotFoundError(
+        raise ModelNotFoundError(
             f"Model file not found: {model_path}"
         )
 
@@ -34,7 +49,7 @@ def _detect_raw(image_path: str) -> list[dict]:
 
     # Check supported image formats
     if image_file.suffix.lower() not in [".jpg", ".jpeg", ".png", ".webp"]:
-        raise ValueError("Unsupported image format.")
+        raise UnsupportedImageFormatError("Unsupported image format.")
 
     # Check if the image file exists
     if not image_file.is_file():
@@ -51,7 +66,7 @@ def _detect_raw(image_path: str) -> list[dict]:
             image.load()
 
     except (UnidentifiedImageError, OSError):
-        raise ValueError("The selected file is not a valid image.")
+        raise InvalidImageError("The selected file is not a valid image.")
 
     # Load model and detect ingredients
     with _model_lock:
