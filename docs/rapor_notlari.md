@@ -532,7 +532,7 @@ Fotoğraf yükleme → tespit → onay → kayıt akışı, gerçek bir kullanı
 - yumurtaya verilen tarih veritabanına doğru yazıldı (`2026-12-06`),
 - işareti kaldırılan süt satırı kaydedilmedi.
 
-Tarih seçicinin gerçek bir tarayıcıda elle denenmesi kalan işlere eklendi.
+Tarih seçicinin gerçek bir tarayıcıda elle denenmesi kalan işlere eklendi. **Sonradan:** 4. kişi tarafından gerçek tarayıcıda elle denendi ve çalıştığı doğrulandı (29 Kasım 2026). Böylece ekransız tarayıcıdaki sorunun uygulamadan değil, test ortamından kaynaklandığı kesinleşti (§11.5).
 
 ### 10.2 Bulgular
 
@@ -633,10 +633,10 @@ Commit'ler:
 | `feature/inventory` testleri | **47/47 geçti** (`pytest` ve `unittest` ile) |
 | `feature/ui-analytics` testleri (sahte modüllerle) | **54/54 geçti** |
 | Aynı fotoğraf iki oturumda (gerçek model ve veritabanı) | İkinci oturumda engellendi (§11.4) |
+| Son kullanma tarihi seçicisi (gerçek tarayıcıda, elle) | Çalışıyor; 4. kişi tarafından denendi (§10.1'deki açık nokta kapandı) |
 | `streamlit run app.py` | Hatasız açılıyor; mevcut veritabanı yeni tabloyu açılışta aldı |
 
 **Kalan işler:**
-- Son kullanma tarihi seçicisinin gerçek bir tarayıcıda elle denenmesi.
 - Elle yapılacak T01–T16 kontrolleri.
 - 1. kişinin yeni paketleri bundan sonra kök `requirements.txt`'e eklemesi (branch'indeki eski `fridgemind/requirements.txt` dosyası artık kullanılmıyor).
 - Ekip üyelerinin `git pull` yapması:
