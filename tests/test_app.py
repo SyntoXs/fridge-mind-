@@ -358,8 +358,8 @@ def test_analytics_units_are_separate_rows():
               if {"Ingredient", "Unit", "Quantity"} <= set(df.value.columns)]
     rows = {(r["Ingredient"], r["Unit"], r["Quantity"])
             for t in by_ing for _, r in t.iterrows()}
-    assert ("milk", "liter", 1.0) in rows
-    assert ("cream", "milliliter", 500.0) in rows
+    assert ("milk", "liter", "1") in rows                 # miktar yerel biçimli metin (qty_columns)
+    assert ("cream", "milliliter", "500") in rows
 
 
 # --- 4.14 Tarif ayrıntısı ---
@@ -791,6 +791,46 @@ def test_inventory_decimal_and_date_format_follow_language(lang, label, date_fmt
     assert edit_date.proto.format == date_fmt
 
 
+@pytest.mark.parametrize("lang, expected", [("tr", "1,234"), ("de", "1,234"), ("en", "1.234")])
+def test_table_quantities_use_local_decimal_separator(lang, expected):
+    fake_inv.add_ingredient("tomato", 1.234, "kg")
+    at = run_app(lang, page="inventory")
+    assert list(at.dataframe[0].value.iloc[:, 2]) == [expected]
+
+
+@pytest.mark.parametrize("lang, expected", [
+    ("tr", ["Tarihi geçti (2 gün önce)", "Bugün son gün", "1 gün kaldı", "5 gün kaldı", ""]),
+    ("en", ["Expired (2 days ago)", "Last day today", "1 day left", "5 days left", ""]),
+    ("de", ["Abgelaufen (vor 2 Tagen)", "Heute letzter Tag", "Noch 1 Tag", "Noch 5 Tage", ""]),
+])
+def test_inventory_status_column(lang, expected):
+    for name, offset in (("milk", -2), ("egg", 0), ("tomato", 1), ("cheese", 5), ("rice", None)):
+        expiry = (date.today() + timedelta(days=offset)).isoformat() if offset is not None else None
+        fake_inv.add_ingredient(name, 1, "piece", expiry_date=expiry)
+    at = run_app(lang, page="inventory")
+    table = at.dataframe[0].value
+    status = {"tr": "Durum", "en": "Status", "de": "Status"}[lang]
+    by_id = dict(zip(table.iloc[:, 0], table[status]))
+    assert [by_id[i] for i in sorted(by_id)] == expected
+
+
+@pytest.mark.parametrize("lang, expected", [
+    ("en", "Another item with the same name, unit and expiry date already exists."),
+    ("de", "Es gibt bereits einen Eintrag mit gleichem Namen"),
+])
+def test_inventory_duplicate_error_is_shown_in_selected_language(lang, expected, monkeypatch):
+    from tests.fakes import models as fake_models
+    item_id = fake_inv.add_ingredient("tomato", 3, "piece")
+
+    def duplicate(*a, **k):   # 2. kişinin envanter modülünün gerçek (Türkçe) mesajı
+        raise fake_models.ValidationError("Aynı isim, birim ve son kullanma tarihine sahip başka bir kayıt var.")
+    monkeypatch.setattr(fake_inv, "update_ingredient", duplicate)
+    at = run_app(lang, page="inventory")
+    next(b for b in at.button if f"edit_form_{item_id}" in b.id).click()
+    at.run()
+    assert expected in texts(at.error) and "Aynı isim" not in texts(at.error)
+
+
 # --- Dönemsel grafik: malzeme seçimi ---
 def test_period_section_counts_events_by_default_and_quantity_for_one_ingredient():
     egg = fake_inv.add_ingredient("egg", 10, "piece")
@@ -805,7 +845,7 @@ def test_period_section_counts_events_by_default_and_quantity_for_one_ingredient
     assert box.options[0] == "Tüm malzemeler" and set(box.options[1:]) == {"domates", "yumurta"}
     box.set_value("egg").run()
     table = at.dataframe[-1].value
-    assert list(table.columns) == ["Tarih", "Tür", "Miktar"] and list(table.iloc[:, 2]) == [3]   # yalnız yumurta
+    assert list(table.columns) == ["Tarih", "Tür", "Miktar"] and list(table.iloc[:, 2]) == ["3"]   # yalnız yumurta
     at.sidebar.radio[0].set_value("en").run()                # dil değişince seçim korunur, etiket yeni dilde
     box = next(s for s in at.selectbox if s.key == "period_ingredient_en")
     assert box.value == "egg" and "egg" in box.options

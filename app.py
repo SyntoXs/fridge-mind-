@@ -146,6 +146,50 @@ def fmt_qty(value) -> str:
     return text if get_language() == "en" else text.replace(".", ",")
 
 
+def expiry_status(expiry, today=None) -> str:
+    """Envanter tablosundaki Durum: tarihi geçti / bugün son gün / N gün kaldı; tarih yoksa boş."""
+    expiry_date = safe_date(expiry)
+    if expiry_date is None:
+        return ""
+    days = (expiry_date - (today or date.today())).days
+    if days < 0:
+        return t("status_expired_one") if days == -1 else t("status_expired").format(n=-days)
+    if days == 0:
+        return t("status_today")
+    return t("status_days_left_one") if days == 1 else t("status_days_left").format(n=days)
+
+
+# Envanter modülünün (2. kişi) hata mesajları Türkçe; arayüz bilinenleri seçili dile çevirir.
+# Modüle dokunulmaz; tanınmayan mesaj olduğu gibi gösterilir.
+KNOWN_INVENTORY_ERRORS = (
+    ("Aynı isim, birim ve son kullanma tarihine sahip", "error_duplicate_item"),
+    ("Yetersiz stok", "error_exceeds_stock"),
+    ("Geçersiz miktar", "error_invalid_quantity"),
+    ("Malzeme adı boş olamaz", "error_empty_name"),
+    ("Tarih", "error_invalid_date"),
+    ("Geçersiz birim", "error_invalid_unit"),
+)
+
+
+def explain_error(exc) -> str:
+    """Envanterin Türkçe hata mesajını seçili dildeki karşılığına çevirir."""
+    message = str(exc)
+    for marker, key in KNOWN_INVENTORY_ERRORS:
+        if message.startswith(marker) or marker in message:
+            return t(key)
+    return message
+
+
+def qty_columns() -> dict:
+    """
+    Tablolarda miktar sütunları: değerler fmt_qty ile metin (yerel ondalık: "0,5"),
+    sayılar gibi sağa yaslı. Not: metin sütunu olduğu için tabloda bu sütuna göre
+    sıralama metin sıralamasıdır.
+    """
+    right = st.column_config.TextColumn(alignment="right")
+    return {t("col_qty"): right, t("col_total_wasted"): right}
+
+
 def date_format() -> str:
     """Tarih alanlarının biçimi tablolardakiyle aynı olsun: TR/DE 27.11.2026, EN 2026/11/27."""
     return "YYYY/MM/DD" if get_language() == "en" else "DD.MM.YYYY"
@@ -171,7 +215,7 @@ def summary_table(summary: dict) -> list[dict]:
         {
             t("col_name"): translate_ingredient(r["name"]),
             t("col_unit"): translate_unit(r["unit"]),
-            t("col_qty"): r["quantity"],
+            t("col_qty"): fmt_qty(r["quantity"]),
         }
         for r in summary_rows(summary)
     ]
@@ -403,7 +447,7 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
             st.rerun()
         except INPUT_ERRORS as exc:
             # Başarısız kayıtta fotoğraf "kaydedildi" işaretlenmez.
-            st.error(f"{t('error_save')}: {exc}")
+            st.error(f"{t('error_save')}: {explain_error(exc)}")
         else:
             mark_photo_saved(photo_id)
             flash_and_rerun(f"{len(ids)} {t('success_added')}")
@@ -620,7 +664,7 @@ if page == "photo":
                     source="manual",
                 )
             except INPUT_ERRORS as exc:
-                st.error(f"{t('error_save')}: {exc}")
+                st.error(f"{t('error_save')}: {explain_error(exc)}")
             else:
                 flash_and_rerun(f"{translate_ingredient(clean_name)} {t('success_added_manual')}")
 
@@ -658,7 +702,7 @@ def render_edit(selected: dict) -> None:
                     expiry_date=new_date.isoformat() if new_date else None,
                 )
             except INPUT_ERRORS as exc:
-                st.error(f"{t('error_save')}: {exc}")
+                st.error(f"{t('error_save')}: {explain_error(exc)}")
             else:
                 if ok:
                     flash_and_rerun(t("success_updated"))
@@ -698,7 +742,7 @@ def render_use_and_waste(selected: dict) -> None:
                 try:
                     ok = use_ingredient(sid, use_amount)
                 except INPUT_ERRORS as exc:
-                    st.error(f"{t('error_save')}: {exc}")
+                    st.error(f"{t('error_save')}: {explain_error(exc)}")
                 else:
                     if ok:
                         flash_and_rerun(t("success_used"))
@@ -722,7 +766,7 @@ def render_use_and_waste(selected: dict) -> None:
                 try:
                     record_waste(sid, waste_amount, reason)
                 except INPUT_ERRORS as exc:
-                    st.error(f"{t('error_save')}: {exc}")
+                    st.error(f"{t('error_save')}: {explain_error(exc)}")
                 else:
                     flash_and_rerun(t("success_wasted"))
 
@@ -735,20 +779,34 @@ if page == "inventory":
     elif not ingredients:
         st.info(t("inventory_empty"), icon=":material/kitchen:")
     else:
+        import pandas as pd
+        inventory_rows = pd.DataFrame([
+            {
+                t("col_id"): ing["id"],
+                t("col_name"): translate_ingredient(ing["name"]),
+                t("col_qty"): fmt_qty(ing["quantity"]),
+                t("col_unit"): translate_unit(ing["unit"]),
+                t("col_expiry"): format_date(ing.get("expiry_date")) or t("not_specified"),
+                t("col_status_expiry"): expiry_status(ing.get("expiry_date")),
+                t("col_source"): translate_source(ing.get("source") or "manual"),
+            }
+            for ing in ingredients
+        ])
+        # Durum hücresi: tarihi geçmiş kırmızı, 3 gün içinde dolacak turuncu (metin de durumu söylüyor).
+        urgency = {}
+        for i, ing in enumerate(ingredients):
+            expiry = safe_date(ing.get("expiry_date"))
+            if expiry is not None:
+                days = (expiry - date.today()).days
+                urgency[i] = "color: #c62828; font-weight: 600" if days < 0 else (
+                    "color: #b45309; font-weight: 600" if days <= 3 else "")
+        status_col = t("col_status_expiry")
         st.dataframe(
-            [
-                {
-                    t("col_id"): ing["id"],
-                    t("col_name"): translate_ingredient(ing["name"]),
-                    t("col_qty"): ing["quantity"],
-                    t("col_unit"): translate_unit(ing["unit"]),
-                    t("col_expiry"): format_date(ing.get("expiry_date")) or t("not_specified"),
-                    t("col_source"): translate_source(ing.get("source") or "manual"),
-                }
-                for ing in ingredients
-            ],
+            inventory_rows.style.apply(
+                lambda col: [urgency.get(i, "") for i in range(len(col))], subset=[status_col]),
             width="stretch",
             hide_index=True,
+            column_config=qty_columns(),
         )
 
         by_id = {ing["id"]: ing for ing in ingredients}
@@ -831,7 +889,8 @@ def cook_dialog_body(recipe: dict, servings_default: int) -> None:
     import pandas as pd
     styled = pd.DataFrame(rows).style.apply(
         lambda row: ["color: #c62828; font-weight: 600" if short[row.name] else "" for _ in row], axis=1)
-    st.dataframe(styled, hide_index=True, width="stretch")
+    st.dataframe(styled, hide_index=True,
+            column_config=qty_columns(), width="stretch")
     insufficient = any(short)
     if insufficient:
         st.error(t("cook_insufficient"), icon=":material/warning:")
@@ -1046,7 +1105,7 @@ def render_date_warnings() -> None:
             [
                 {
                     t("col_name"): translate_ingredient(item["name"]),
-                    t("col_qty"): item["quantity"],
+                    t("col_qty"): fmt_qty(item["quantity"]),
                     t("col_unit"): translate_unit(item["unit"]),
                     t("col_expiry"): format_date(item["expiry_date"]),
                     t("col_days_left"): item["days_left"],
@@ -1055,6 +1114,7 @@ def render_date_warnings() -> None:
             ],
             width="stretch",
             hide_index=True,
+            column_config=qty_columns(),
         )
     else:
         st.success(t("no_expiring"), icon=":material/check_circle:")
@@ -1066,7 +1126,7 @@ def render_date_warnings() -> None:
             [
                 {
                     t("col_name"): translate_ingredient(item["name"]),
-                    t("col_qty"): item["quantity"],
+                    t("col_qty"): fmt_qty(item["quantity"]),
                     t("col_unit"): translate_unit(item["unit"]),
                     t("col_expiry"): format_date(item["expiry_date"]),
                     t("col_days_expired"): item["days_expired"],
@@ -1075,6 +1135,7 @@ def render_date_warnings() -> None:
             ],
             width="stretch",
             hide_index=True,
+            column_config=qty_columns(),
         )
     else:
         st.success(t("no_expired"), icon=":material/check_circle:")
@@ -1090,13 +1151,13 @@ def render_event_analytics(events: list[dict]) -> None:
         st.metric(t("total_consumption_events"), cons_summary["total_events"], border=True)
         if cons_summary["total_by_ingredient"]:
             st.write(f"**{t('by_ingredient')}:**")
-            st.dataframe(summary_table(cons_summary), width="stretch", hide_index=True)
+            st.dataframe(summary_table(cons_summary), width="stretch", hide_index=True, column_config=qty_columns())
     with col2:
         st.subheader(t("waste_summary"), icon=":material/delete_sweep:")
         st.metric(t("total_waste_events"), waste_summary["total_events"], border=True)
         if waste_summary["total_by_ingredient"]:
             st.write(f"**{t('by_ingredient')}:**")
-            st.dataframe(summary_table(waste_summary), width="stretch", hide_index=True)
+            st.dataframe(summary_table(waste_summary), width="stretch", hide_index=True, column_config=qty_columns())
 
     # 4.12 — Top 5, birim bazında
     st.subheader(t("top_wasted_header"), icon=":material/leaderboard:")
@@ -1109,12 +1170,13 @@ def render_event_analytics(events: list[dict]) -> None:
             [
                 {
                     t("col_name"): translate_ingredient(item["ingredient_name"]),
-                    t("col_total_wasted"): item["total_wasted"],
+                    t("col_total_wasted"): fmt_qty(item["total_wasted"]),
                 }
                 for item in top_wasted if item["unit"] == unit
             ],
             width="stretch",
             hide_index=True,
+            column_config=qty_columns(),
         )
 
     # 4.16 — Grafikler bellekte; tüketim grafikleri birim bazında ayrı
@@ -1201,6 +1263,7 @@ def render_event_analytics(events: list[dict]) -> None:
               t("col_event_count"): r["count"]} for r in count_rows],
             width="stretch",
             hide_index=True,
+            column_config=qty_columns(),
         )
     else:
         period_rows = summarize_by_period(events, period, ingredient=chosen)
@@ -1219,9 +1282,10 @@ def render_event_analytics(events: list[dict]) -> None:
             ), alt_text=title)
             st.dataframe(
                 [{t("col_date"): period_date(r["date"]), t("col_type"): translate_event_type(r["type"]),
-                  t("col_qty"): r["quantity"]} for r in period_rows if r["unit"] == unit],
+                  t("col_qty"): fmt_qty(r["quantity"])} for r in period_rows if r["unit"] == unit],
                 width="stretch",
                 hide_index=True,
+            column_config=qty_columns(),
             )
 
 
