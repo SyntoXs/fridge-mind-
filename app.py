@@ -99,6 +99,7 @@ from fridgemind.analytics import (  # noqa: E402
     period_chart,
     waste_reason_chart,
     summarize_by_period,
+    count_by_period,
     summarize_consumption,
     summarize_waste,
     summary_rows,
@@ -178,6 +179,7 @@ def units_of(rows: list[dict], key: str = "unit") -> list[str]:
 if "language" not in st.session_state:
     st.session_state["language"] = "tr"
 
+ALL_INGREDIENTS = "__all__"   # Dönemsel grafikte "Tüm malzemeler" seçeneği
 LANGUAGE_LABELS = {"tr": "🇹🇷 Türkçe", "en": "🇬🇧 English", "de": "🇩🇪 Deutsch"}
 # Sol menüdeki sayfalar: (anahtar, ikon, çeviri anahtarı)
 PAGES = [
@@ -1003,44 +1005,82 @@ def render_event_analytics(events: list[dict]) -> None:
         else:
             show_chart(waste_chart, alt_text=t("waste_chart_caption"))
 
-    # 4.13 — Dönemsel grafik (miktar), her birim ayrı
+    # 4.13 — Dönemsel grafik. Farklı malzemelerin miktarları toplanmaz: "Tüm malzemeler"de
+    # olay sayısı, tek malzeme seçilince o malzemenin miktarı (her birim ayrı) gösterilir.
     st.subheader(t("period_header"), icon=":material/calendar_month:")
-    period = st.segmented_control(
-        t("period"),
-        options=["day", "week"],
-        default="day",
-        required=True,
-        format_func=lambda p: t(f"period_{p}"),
-        key="period",
-    )
-    period_rows = summarize_by_period(events, period)
+    ingredient_names = sorted({str(e.get("ingredient_name")) for e in events if e.get("ingredient_name")},
+                              key=lambda n: translate_ingredient(n).casefold())
+    with st.container(horizontal=True, vertical_alignment="bottom"):
+        period = st.segmented_control(
+            t("period"),
+            options=["day", "week"],
+            default="day",
+            required=True,
+            format_func=lambda p: t(f"period_{p}"),
+            key="period",
+        )
+        # Anahtar dile bağlı: dil değişince kutu yeni dildeki adı göstersin (aynı anahtarla eski
+        # dildeki etiket ekranda kalıyordu). Seçim dil değişiminde korunsun diye ayrıca saklanır.
+        options = [ALL_INGREDIENTS] + ingredient_names
+        previous = st.session_state.get("period_ingredient_value", ALL_INGREDIENTS)
+        chosen = st.selectbox(
+            t("col_name"),
+            options=options,
+            index=options.index(previous) if previous in options else 0,
+            format_func=lambda n: t("all_ingredients") if n == ALL_INGREDIENTS else translate_ingredient(n),
+            key=f"period_ingredient_{get_language()}",
+            width=280,
+        )
+        st.session_state["period_ingredient_value"] = chosen
     type_labels = {"used": t("event_used"), "wasted": t("event_wasted")}
     date_text = format_week if period == "week" else format_date_short
-    for unit in units_of(period_rows):
-        title = f"{t(f'period_{period}')} ({translate_unit(unit)})"
+
+    def period_date(iso):
+        return format_week(iso) if period == "week" else format_date(iso)
+
+    if chosen == ALL_INGREDIENTS or chosen not in ingredient_names:
+        st.caption(t("period_count_hint"))
+        count_rows = count_by_period(events, period)
+        title = f"{t(f'period_{period}')} ({t('col_event_count')})"
         show_chart(period_chart(
-            period_rows,
-            unit,
+            [{"date": r["date"], "type": r["type"], "unit": "events", "quantity": r["count"]} for r in count_rows],
+            "events",
             title=title,
             type_labels=type_labels,
             date_label=t("col_date"),
             type_title=t("col_type"),
-            value_label=translate_unit(unit),
+            value_label=t("col_event_count"),
             colors={"used": colors["used"], "wasted": colors["wasted"]},
             date_label_fn=date_text,
+            integer_axis=True,
         ), alt_text=title)
         st.dataframe(
-            [
-                {
-                    t("col_date"): format_week(r["date"]) if period == "week" else format_date(r["date"]),
-                    t("col_type"): translate_event_type(r["type"]),
-                    t("col_qty"): r["quantity"],
-                }
-                for r in period_rows if r["unit"] == unit
-            ],
+            [{t("col_date"): period_date(r["date"]), t("col_type"): translate_event_type(r["type"]),
+              t("col_event_count"): r["count"]} for r in count_rows],
             width="stretch",
             hide_index=True,
         )
+    else:
+        period_rows = summarize_by_period(events, period, ingredient=chosen)
+        for unit in units_of(period_rows):
+            title = f"{t(f'period_{period}')} — {translate_ingredient(chosen)} ({translate_unit(unit)})"
+            show_chart(period_chart(
+                period_rows,
+                unit,
+                title=title,
+                type_labels=type_labels,
+                date_label=t("col_date"),
+                type_title=t("col_type"),
+                value_label=translate_unit(unit),
+                colors={"used": colors["used"], "wasted": colors["wasted"]},
+                date_label_fn=date_text,
+            ), alt_text=title)
+            st.dataframe(
+                [{t("col_date"): period_date(r["date"]), t("col_type"): translate_event_type(r["type"]),
+                  t("col_qty"): r["quantity"]} for r in period_rows if r["unit"] == unit],
+                width="stretch",
+                hide_index=True,
+            )
 
 
 if page == "analytics":

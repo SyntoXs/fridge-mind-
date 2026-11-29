@@ -201,31 +201,54 @@ def get_top_wasted_ingredients(
 # ---------------------------------------------------------------------------
 # 4) Dönemsel (günlük / haftalık) özet
 # ---------------------------------------------------------------------------
-def summarize_by_period(events: list[dict], period: str = "day") -> list[dict]:
-    """
-    Olayları (dönem, olay türü, birim) bazında miktar olarak toplar.
-    period="day": event_date; period="week": o haftanın pazartesi tarihi.
-    Geçersiz tarihli olaylar atlanır. Dönüş kronolojik sıralıdır:
-    [{"date", "type", "unit", "quantity"}]
-    """
+def _period_events(events, period: str, ingredient: Optional[str] = None):
+    """(dönem tarihi, olay türü, olay) üretir; geçersiz tarihli ve türdeki olaylar atlanır."""
     if period not in ("day", "week"):
         raise ValueError(f"Geçersiz dönem: {period}")
-
-    totals: dict[tuple[str, str, str], float] = defaultdict(float)
+    wanted = ingredient.strip().lower() if ingredient else None
     for e in events or []:
+        if wanted is not None and str(e.get("ingredient_name") or "").strip().lower() != wanted:
+            continue
         d = _parse_date(e.get("event_date"))
         event_type = e.get("event_type")
         if d is None or event_type not in ("used", "wasted"):
             continue
         if period == "week":
             d = d - timedelta(days=d.weekday())
+        yield d.isoformat(), event_type, e
+
+
+def summarize_by_period(events: list[dict], period: str = "day",
+                        ingredient: Optional[str] = None) -> list[dict]:
+    """
+    Olayları (dönem, olay türü, birim) bazında miktar olarak toplar.
+    period="day": event_date; period="week": o haftanın pazartesi tarihi.
+    ingredient verilirse yalnız o malzemenin olayları alınır: farklı malzemelerin
+    miktarlarını toplamak anlamsız olduğu için arayüz miktarı tek malzeme için gösterir.
+    Geçersiz tarihli olaylar atlanır. Dönüş kronolojik sıralıdır:
+    [{"date", "type", "unit", "quantity"}]
+    """
+    totals: dict[tuple[str, str, str], float] = defaultdict(float)
+    for d, event_type, e in _period_events(events, period, ingredient):
         unit = str(e.get("unit") or "piece")
-        totals[(d.isoformat(), event_type, unit)] += _quantity(e.get("quantity", 0))
+        totals[(d, event_type, unit)] += _quantity(e.get("quantity", 0))
 
     return [
         {"date": d, "type": t, "unit": u, "quantity": q}
         for (d, t, u), q in sorted(totals.items())
     ]
+
+
+def count_by_period(events: list[dict], period: str = "day") -> list[dict]:
+    """
+    Olay sayısı (dönem, olay türü) bazında; bütün malzemeler için anlamlı tek ölçü.
+    Dönüş kronolojik: [{"date", "type", "count"}]
+    """
+    counts: dict[tuple[str, str], int] = defaultdict(int)
+    for d, event_type, _ in _period_events(events, period):
+        counts[(d, event_type)] += 1
+    return [{"date": d, "type": t, "count": n} for (d, t), n in sorted(counts.items())]
+
 
 
 # ---------------------------------------------------------------------------
@@ -323,8 +346,10 @@ def period_chart(
     value_label: Optional[str] = None,
     colors: Optional[dict] = None,
     date_label_fn: Callable[[str], str] = _identity,
+    integer_axis: bool = False,
 ) -> Optional[alt.Chart]:
     """
+    integer_axis=True: değer olay sayısıdır, eksen yalnız tam sayı gösterir.
     summarize_by_period çıktısından tek bir birim için kronolojik,
     used/wasted yan yana çubuk grafik (miktar). date_label_fn ISO tarihi
     ekrandaki etikete çevirir (ör. "23 Kas haftası"); sıra kronolojik kalır.
@@ -354,7 +379,8 @@ def period_chart(
             x=alt.X("date:N", sort=labels, title=None,
                     axis=alt.Axis(labelAngle=0 if len(dates) <= 6 else -45)),
             xOffset=alt.XOffset("type:N", sort=domain, scale=alt.Scale(paddingInner=0.08)),
-            y=alt.Y("quantity:Q", title=value_label),
+            y=alt.Y("quantity:Q", title=value_label,
+                    axis=alt.Axis(tickMinStep=1, format="d") if integer_axis else alt.Axis()),
             color=alt.Color(
                 "type:N",
                 scale=alt.Scale(domain=domain, range=[colors[t] for t in types]),

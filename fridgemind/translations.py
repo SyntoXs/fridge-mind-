@@ -122,6 +122,12 @@ UI_STRINGS = {
     "no_cooking_records": {"tr": "Henüz pişirme kaydı yok.", "en": "No cooking records yet.", "de": "Noch keine Kocheinträge."},
     "recipe_not_found": {"tr": "Bu tarif artık tarif listesinde yok.", "en": "This recipe is no longer in the recipe list.", "de": "Dieses Rezept ist nicht mehr in der Rezeptliste."},
     "history_error": {"tr": "Pişirme geçmişi okunamadı", "en": "Cooking history could not be loaded", "de": "Kochverlauf konnte nicht geladen werden"},
+    "all_ingredients": {"tr": "Tüm malzemeler", "en": "All ingredients", "de": "Alle Zutaten"},
+    "period_count_hint": {
+        "tr": "Farklı malzemelerin miktarları toplanamayacağı için olay sayısı gösteriliyor. Miktarı görmek için bir malzeme seç.",
+        "en": "Quantities of different ingredients can't be added up, so the number of events is shown. Pick an ingredient to see its quantity.",
+        "de": "Mengen verschiedener Zutaten lassen sich nicht addieren, daher wird die Anzahl der Ereignisse angezeigt. Wähle eine Zutat, um ihre Menge zu sehen.",
+    },
     "week_of": {
         "tr": "{date} haftası",
         "en": "Week of {date}",

@@ -300,3 +300,46 @@ def test_cooks_per_week_chart_keeps_chronological_labels_and_zero_weeks():
     assert spec["encoding"]["x"]["sort"] == ["9 Kas", "16 Kas", "23 Kas"]
     assert [v["count"] for v in spec["data"]["values"]] == [0, 2, 1]
     assert spec["mark"]["type"] == "line"
+
+
+# --- Dönemsel grafik: malzeme seçimi ve olay sayısı ---
+PERIOD_EVENTS = [
+    {"ingredient_name": "egg", "event_type": "used", "quantity": 3, "unit": "piece", "event_date": "2026-11-29"},
+    {"ingredient_name": "tomato", "event_type": "used", "quantity": 2, "unit": "piece", "event_date": "2026-11-29"},
+    {"ingredient_name": "Egg", "event_type": "wasted", "quantity": 1, "unit": "piece", "event_date": "2026-11-24"},
+    {"ingredient_name": "milk", "event_type": "used", "quantity": 0.5, "unit": "l", "event_date": "2026-11-29"},
+    {"ingredient_name": "milk", "event_type": "used", "quantity": 200, "unit": "ml", "event_date": "2026-11-28"},
+]
+
+
+def test_summarize_by_period_for_one_ingredient_does_not_mix_ingredients():
+    from fridgemind.analytics import summarize_by_period
+    egg = summarize_by_period(PERIOD_EVENTS, "week", ingredient="egg")
+    assert egg == [{"date": "2026-11-23", "type": "used", "unit": "piece", "quantity": 3},
+                   {"date": "2026-11-23", "type": "wasted", "unit": "piece", "quantity": 1}]
+    milk = summarize_by_period(PERIOD_EVENTS, "day", ingredient="milk")
+    assert {(r["date"], r["unit"]) for r in milk} == {("2026-11-28", "ml"), ("2026-11-29", "l")}   # birimler ayrı
+    assert summarize_by_period(PERIOD_EVENTS, "day", ingredient="banana") == []
+    everything = summarize_by_period(PERIOD_EVENTS, "day")
+    assert {"date": "2026-11-29", "type": "used", "unit": "piece", "quantity": 5} in everything   # eski davranış
+
+
+def test_count_by_period_counts_events_of_all_ingredients():
+    from fridgemind.analytics import count_by_period
+    assert count_by_period(PERIOD_EVENTS, "day") == [
+        {"date": "2026-11-24", "type": "wasted", "count": 1},
+        {"date": "2026-11-28", "type": "used", "count": 1},
+        {"date": "2026-11-29", "type": "used", "count": 3},
+    ]
+    assert count_by_period(PERIOD_EVENTS, "week") == [
+        {"date": "2026-11-23", "type": "used", "count": 4},
+        {"date": "2026-11-23", "type": "wasted", "count": 1},
+    ]
+    with pytest.raises(ValueError):
+        count_by_period(PERIOD_EVENTS, "month")
+
+
+def test_period_chart_integer_axis_for_counts():
+    rows = [{"date": "2026-11-29", "type": "used", "unit": "events", "quantity": 3}]
+    axis = period_chart(rows, "events", integer_axis=True).to_dict()["encoding"]["y"]["axis"]
+    assert axis["tickMinStep"] == 1 and axis["format"] == "d"
