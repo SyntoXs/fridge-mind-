@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 218/218 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15). Ekip onayı bekleniyor.
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 218/218 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı bekleniyor.
 
 ---
 
@@ -843,7 +843,7 @@ Her rapor notu commit'i `main`'i yeniden ilerlettiği için branch'ler bu tür d
 
 Branch başına ayrı sanal ortam gerekmez; ayrı ortam ancak iki branch aynı paketin uyuşmayan sürümlerini isteseydi gerekirdi. Şu an bütün branch'ler aynı listeyi kullanıyor.
 
-### 15.4 Güncel durum
+### 15.4 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -851,7 +851,26 @@ Branch başına ayrı sanal ortam gerekmez; ayrı ortam ancak iki branch aynı p
 | `main`'deki tüm testler (görüntü tanıma dahil) | **218/218 geçti** |
 | Feature branch'leri | Dördü de `main`'in son hâline eşitlendi; aynı `requirements.txt`'i kullanıyor |
 
+---
+
+## 16. Ekip için güncelleme sayfası (29 Kasım 2026)
+
+§15.3'teki adımların her ekip üyesine kolayca iletilmesi için tek sayfalık bir belge hazırlandı: **"FridgeMind — Ekip için güncelleme adımları"** (Claude Docs sayfası: https://claude.ai/artifact/5g9p1LVB1Sn1Cw6NJfcqo9). Sayfa başlangıçta yalnız 4. kişiye açıktır; ekip üyelerinin açabilmesi için sayfanın Paylaş (Share) menüsünden erişim verilmesi gerekir.
+
+Sayfanın içeriği:
+
+| Bölüm | İçerik |
+|---|---|
+| Herkes için ortak adımlar | Yarım işi kaydetme (`git status`, `git stash`); kendi branch'inde `git pull` ve `f47af1a8` kontrolü; macOS ve Windows için sanal ortam kurma/etkinleştirme ve `pip install -r requirements.txt`; `pip check`, `pytest` (218 test) ve uygulamayı açarak kontrol; kabul testleri için onayın 4. kişiye bildirilmesi (`docs/kabul_testleri/README.md` dosyası çakışma olmasın diye tek kişi tarafından işaretlenir) |
+| 1. kişi (görüntü tanıma) | `fridgemind/requirements.txt`'in kaldırılması, `weights/` klasörü, yeni hata sınıfları (§13), Pillow 12.3.0; Windows kurulum adımlarını deneme ricası |
+| 2. kişi (envanter) | Fotoğrafın parmak izi özelliği (`photo_uploads`, `DuplicatePhotoError`, `is_photo_saved`, §11); mevcut veritabanının tabloyu `init_db` ile kendiliğinden alması; tabloyu silmeme ricası |
+| 3. kişi (tarif motoru) | Kodunda değişiklik olmadığı; yalnız ortak adımlar |
+| Sorun çıkarsa | `git pull` çakışması, yerel değişikliklerin üzerine yazılma uyarısı, PowerShell betik engeli ve eksik test durumunda ne yapılacağı |
+
+Bu notların eklendiği gönderimde feature branch'leri yine `main`'in son hâline ileri sarıldı (§15.2).
+
 **Kalan işler:**
+- Sayfanın ekiple paylaşılması (Paylaş menüsü).
 - Ekip onayı (`docs/kabul_testleri/README.md` sonundaki tablo).
 - Windows'ta README kurulum adımlarının bir ekip üyesi tarafından denenmesi (1. kişi Windows kullanıyor, `README_CV.md`).
-- 1., 2. ve 3. kişinin kendi branch'lerinde `git pull` ve ardından `python -m pip install -r requirements.txt` yapması (§15.3).
+- 1., 2. ve 3. kişinin sayfadaki adımları uygulaması (`git pull`, `python -m pip install -r requirements.txt`).
