@@ -33,6 +33,7 @@ from fridgemind.translations import (  # noqa: E402
     translate_reason,
     translate_recipe,
     translate_source,
+    translate_steps,
     translate_unit,
 )
 
@@ -619,7 +620,8 @@ with tab_recipes:
                         f"{recipe.get('preparation_minutes', '—')} {t('minutes_short')}"
                     )
                     st.markdown(f"**{t('instructions')}:**")
-                    for n, step in enumerate(recipe.get("instructions", []), start=1):
+                    steps = translate_steps(recipe.get("name", ""), recipe.get("instructions", []))
+                    for n, step in enumerate(steps, start=1):
                         st.write(f"{n}. {step}")
 
 

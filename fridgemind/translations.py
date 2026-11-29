@@ -694,6 +694,132 @@ def translate_recipe(name: str) -> str:
     return entry.get(get_language()) or name
 
 
+# Tarif adımları — recipes.json'daki İngilizce adımların sırasıyla karşılığı.
+# Adım sayısı recipes.json ile tutmazsa (tarif sonradan değiştiyse) İngilizce gösterilir.
+RECIPE_STEPS = {
+    "Menemen": {
+        "tr": ["Biberleri ve domatesleri doğrayın", "Tavada pişirin, ardından yumurtaları ekleyin"],
+        "de": ["Paprika und Tomaten klein schneiden", "In der Pfanne garen, dann die Eier dazugeben"],
+    },
+    "Omelette": {
+        "tr": ["Yumurtaları ve sütü çırpın", "Tavada iki tarafını da pişirin"],
+        "de": ["Eier und Milch verquirlen", "In der Pfanne von beiden Seiten braten"],
+    },
+    "Cheese Omelette": {
+        "tr": ["Yumurtaları çırpın", "Peyniri ekleyip tavada pişirin"],
+        "de": ["Die Eier verquirlen", "Den Käse dazugeben und in der Pfanne braten"],
+    },
+    "Tomato Pasta": {
+        "tr": ["Makarnayı haşlayın", "Soğan ve domatesle sos hazırlayıp karıştırın"],
+        "de": ["Die Nudeln kochen", "Aus Zwiebel und Tomate eine Soße zubereiten und untermischen"],
+    },
+    "Cheesy Pasta": {
+        "tr": ["Makarnayı haşlayın", "Süt ve peynirle sos hazırlayıp birleştirin"],
+        "de": ["Die Nudeln kochen", "Aus Milch und Käse eine Soße zubereiten und vermengen"],
+    },
+    "Roasted Potatoes with Onion": {
+        "tr": ["Patatesleri doğrayın", "Soğanla birlikte fırında ya da tavada kızartın"],
+        "de": ["Die Kartoffeln schneiden", "Mit Zwiebeln im Ofen oder in der Pfanne rösten"],
+    },
+    "Potato Omelette": {
+        "tr": ["Patatesleri kızartın", "Soğan ve yumurtaları ekleyip pişirin"],
+        "de": ["Die Kartoffeln braten", "Zwiebeln und Eier dazugeben und garen"],
+    },
+    "Buttered Rice": {
+        "tr": ["Pirinci yıkayın", "Tereyağında kavurun, su ekleyip pişirin"],
+        "de": ["Den Reis waschen", "In Butter anschwitzen, Wasser dazugeben und garen"],
+    },
+    "Chicken Rice": {
+        "tr": ["Tavuğu haşlayın", "Tereyağlı pilavla birleştirin"],
+        "de": ["Das Hähnchen kochen", "Mit dem Butterreis vermengen"],
+    },
+    "Chicken Saute": {
+        "tr": ["Tavuğu kızartın", "Sebzeleri ekleyip pişirin"],
+        "de": ["Das Hähnchen anbraten", "Das Gemüse dazugeben und garen"],
+    },
+    "Tomato Soup": {
+        "tr": ["Soğanı ve unu tereyağında kavurun", "Domates ve su ekleyip kaynatın, ardından blenderdan geçirin"],
+        "de": ["Zwiebel und Mehl in Butter anschwitzen", "Tomaten und Wasser dazugeben, köcheln lassen und pürieren"],
+    },
+    "Mushroom Omelette": {
+        "tr": ["Mantarları soteleyin", "Yumurta ve peyniri ekleyip pişirin"],
+        "de": ["Die Pilze anbraten", "Eier und Käse dazugeben und garen"],
+    },
+    "Vegetable Pasta": {
+        "tr": ["Makarnayı haşlayın", "Sebzeleri ve sarımsağı soteleyip karıştırın"],
+        "de": ["Die Nudeln kochen", "Gemüse und Knoblauch anbraten und untermischen"],
+    },
+    "Garlic Butter Pasta": {
+        "tr": ["Makarnayı haşlayın", "Sarımsağı tereyağında kavurup makarnayla karıştırın"],
+        "de": ["Die Nudeln kochen", "Knoblauch in Butter anschwitzen und mit den Nudeln schwenken"],
+    },
+    "Crepes": {
+        "tr": ["Malzemeleri çırpıp hamur hazırlayın", "Tavada ince katmanlar hâlinde pişirin"],
+        "de": ["Die Zutaten zu einem Teig verrühren", "In der Pfanne dünn ausbacken"],
+    },
+    "Pancakes": {
+        "tr": ["Hamuru hazırlayın", "Tavada küçük parçalar hâlinde pişirin"],
+        "de": ["Den Teig zubereiten", "In der Pfanne in kleinen Portionen ausbacken"],
+    },
+    "Cheese Toast": {
+        "tr": ["Peyniri ekmeğin üzerine koyun", "Tereyağlı tavada kızartın"],
+        "de": ["Den Käse auf das Brot legen", "In einer gebutterten Pfanne rösten"],
+    },
+    "French Toast": {
+        "tr": ["Ekmeği yumurta ve süt karışımına batırın", "Tavada kızartın"],
+        "de": ["Das Brot in die Ei-Milch-Mischung tauchen", "In der Pfanne braten"],
+    },
+    "Mashed Potatoes": {
+        "tr": ["Patatesleri haşlayın", "Süt ve tereyağıyla ezin"],
+        "de": ["Die Kartoffeln kochen", "Mit Milch und Butter zerstampfen"],
+    },
+    "Garlic Roasted Potatoes": {
+        "tr": ["Patatesleri dilimleyin", "Sarımsakla birlikte fırında kızartın"],
+        "de": ["Die Kartoffeln in Scheiben schneiden", "Mit Knoblauch im Ofen rösten"],
+    },
+    "Carrot Rice": {
+        "tr": ["Soğanı ve havucu kavurun", "Pirinç ve su ekleyip pişirin"],
+        "de": ["Zwiebel und Karotte anschwitzen", "Reis und Wasser dazugeben und garen"],
+    },
+    "Vegetable Soup": {
+        "tr": ["Sebzeleri doğrayın", "Suda haşlayın, ardından ezin"],
+        "de": ["Das Gemüse klein schneiden", "In Wasser kochen und anschließend zerstampfen"],
+    },
+    "Cheese Pie": {
+        "tr": ["Hamuru hazırlayın", "İç harcı ekleyip fırında pişirin"],
+        "de": ["Den Teig zubereiten", "Die Füllung dazugeben und backen"],
+    },
+    "Chicken Pasta": {
+        "tr": ["Tavuğu pişirin", "Makarna ve peynirle birleştirin"],
+        "de": ["Das Hähnchen garen", "Mit Nudeln und Käse vermengen"],
+    },
+    "Eggs with Tomato": {
+        "tr": ["Domatesi tavada pişirin", "Yumurtaları kırıp pişirin"],
+        "de": ["Die Tomate in der Pfanne garen", "Die Eier aufschlagen und stocken lassen"],
+    },
+    "Eggs with Onion": {
+        "tr": ["Soğanı kavurun", "Yumurtaları ekleyip pişirin"],
+        "de": ["Die Zwiebel anschwitzen", "Die Eier dazugeben und garen"],
+    },
+    "Lentil Soup": {
+        "tr": ["Sebzeleri doğrayın", "Mercimekle birlikte haşlayın, ardından blenderdan geçirin"],
+        "de": ["Das Gemüse klein schneiden", "Mit den Linsen kochen und anschließend pürieren"],
+    },
+    "Chicken Vegetable Casserole": {
+        "tr": ["Malzemeleri doğrayın", "Güveç kabında fırında pişirin"],
+        "de": ["Die Zutaten klein schneiden", "In einer Auflaufform im Ofen backen"],
+    },
+}
+
+
+def translate_steps(recipe_name: str, steps: list[str]) -> list[str]:
+    """Tarif adımlarını mevcut dile çevirir; çeviri yoksa veya adım sayısı tutmazsa adımlar aynen döner."""
+    translated = RECIPE_STEPS.get(recipe_name or "", {}).get(get_language())
+    if not translated or len(translated) != len(steps or []):
+        return steps
+    return translated
+
+
 def translate_event_type(event_type: str) -> str:
     """'used'/'wasted' kodunu ekranda gösterilecek metne çevirir."""
     if event_type in ("used", "wasted"):
@@ -707,4 +833,5 @@ __all__ = [
     "translate_unit", "translate_units", "UNIT_VALUES",
     "translate_reason", "translate_event_type", "REASON_VALUES",
     "translate_source", "ingredient_key", "translate_recipe",
+    "translate_steps",
 ]
