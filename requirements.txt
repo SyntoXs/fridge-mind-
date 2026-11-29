@@ -15,6 +15,8 @@ PyYAML==6.0.4  # YAML yapılandırma dosyalarını okumak ve düzenlemek için
 streamlit==1.66.0  # web arayüzü; testler (AppTest) ve width="stretch" 1.66 gerektirir
 altair==6.3.0  # analiz grafikleri (Streamlit ile birlikte de gelir)
 watchdog==6.0.0  # geliştirmede dosya değişince uygulamayı yenilemek için; Streamlit 1.66 Windows/Linux'ta watchdog<7 gerektirir
+easyocr==1.7.2  # market fişi okuma (OCR); okuma modelleri ilk kullanımda indirilir (~100 MB)
+opencv-python-headless==5.0.0.93  # easyocr bunu ister; opencv-python ile aynı sürümde tutulmalı (ikisi de cv2 kurar)
 
 # Ortak
 pillow==12.3.0  # fotoğrafları açmak ve doğrulamak için; Streamlit 1.66 pillow<13 gerektirir
