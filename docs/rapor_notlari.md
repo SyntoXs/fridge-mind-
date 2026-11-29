@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 256/256 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 259/259 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22).
 
 ---
 
@@ -1101,13 +1101,60 @@ Sunum sayfası (§17) güncellendi:
 - Test sayıları: 4. kişi 96, toplam 256.
 - Özet tablodaki demo akışı "dil seçimi → fotoğraf → onay → envanter → tarif → analiz grafikleri" oldu.
 
-### 21.4 Güncel durum
+### 21.4 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
 | Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
 | `main`'deki tüm testler (görüntü tanıma dahil) | **256/256 geçti** |
 | Arayüz | Dil seçimi ekranı, sol menüden dört sayfa, koyu yeşil menü |
+
+---
+
+## 22. Eski kayıtlardaki malzeme adlarının düzeltilmesi (29 Kasım 2026)
+
+### 22.1 Sorun
+
+İngilizce seçiliyken Envanter sayfasında "domates" ve "ege" adları görünüyordu. Geliştirme veritabanı (`data/fridgemind.db`) incelendiğinde dört malzemeden üçünün eski kayıt olduğu görüldü:
+
+| id | Kayıtlı ad | Miktar | Eklenme | Sebep |
+|---|---|---|---|---|
+| 2 | `domates` | 4,9 kg | 31 Ekim | Malzeme adının seçilen dilde yazılabildiği özellikten (§18) önce Türkçe yazıldığı gibi kaydedilmiş |
+| 3 | `ege` | 5 adet | 31 Ekim | "egg" yazılırken yapılmış bir yazım hatası |
+| 4 | `domates` | 1 g | 29 Kasım | §18'den önce Türkçe kaydedilmiş |
+| 5 | `egg` | 3 adet | 29 Kasım | Doğru (yeni özellikle kaydedilmiş) |
+
+Sorun yalnız görünümde değildi: tarif motoru veritabanındaki adları kullandığı için `domates` ve `ege` kayıtları hiçbir tarifle eşleşmiyordu. 2 numaralı kayıttan yapılmış bir tüketim olayında da ad `domates` olarak duruyordu.
+
+### 22.2 Veri düzeltmesi
+
+4. kişinin onayıyla, geliştirme veritabanında:
+- Önce yedek alındı: `data/fridgemind.db.bak-20261129-143159` (`.gitignore` kapsamında, depoya girmez).
+- Kayıtlar 2. kişinin `update_ingredient` fonksiyonuyla yeniden adlandırıldı: id 2 ve 4 `domates` → `tomato`, id 3 `ege` → `egg`. Miktarlar ve tarihler değişmedi; kayıtların son kullanma tarihleri farklı olduğu için tekil kayıt kuralıyla çakışma olmadı.
+- Tüketim olayındaki ad, envanter API'sinde bunu yapan bir fonksiyon olmadığı için tek satırlık bir SQL güncellemesiyle `tomato` yapıldı.
+
+Bu düzeltme yalnız yerel geliştirme veritabanında yapıldı; veritabanı dosyası depoya eklenmez. Ekip üyelerinin kendi veritabanlarında benzer eski kayıtlar varsa Envanter sayfasındaki düzenleme formundan düzeltilebilir.
+
+### 22.3 Kod önlemi
+
+`translations.py` içindeki `translate_ingredient`: kayıtlı ad İngilizce anahtar değil de herhangi bir dildeki bir malzeme adı ya da eş anlamlıysa (ör. eski bir kayıttaki "domates"), önce anahtarına çevrilip seçili dilde gösteriliyor: İngilizcede "tomato", Almancada "Tomate". Tanınmayan ad (ör. "ege") olduğu gibi gösteriliyor; yazım hataları otomatik tahmin edilmiyor. Bu önlem yalnız görünümü düzeltir; tarif eşleşmesi için kaydın yine anahtarla saklanması gerekir (§22.2).
+
+Commit: `30faf14f` (birleştirme: `2bce444e`).
+
+### 22.4 Doğrulama
+
+- Düzeltmeden sonra veritabanında dört kayıt da anahtarla (`tomato`, `egg`) saklanıyor; tüketim olayı `tomato`.
+- `tests/test_app.py`: Türkçe kaydedilmiş eski bir adın İngilizce, Almanca ve Türkçe arayüzde doğru gösterildiğini ve tanınmayan adın değişmediğini kontrol eden test eklendi (3 parametre).
+- `main`'deki testlerin hepsi geçti: **259/259** (1. kişi 37, 2. kişi 47, 3. kişi 76, 4. kişi 99).
+- Düzeltilen üç kaydın son kullanma tarihi geçmiş olduğu için Analiz sayfasında "Tarihi geçmiş malzemeler" altında görünür ve tarif önerilerinde sayılmaz (§3, madde 4.9; `SCORING.md`).
+
+### 22.5 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **259/259 geçti** |
+| Geliştirme veritabanı | Bütün malzeme adları İngilizce anahtar; yedek alındı |
 
 **Kalan işler:**
 - Yeni tarif çevirilerinin (Türkçe ve Almanca) bir ekip üyesi tarafından gözden geçirilmesi.
