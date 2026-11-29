@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). `main`'de görüntü tanıma dahil 191/191 test geçiyor; uygulama gerçek modellerle çalışıyor. Elle yapılacak uçtan uca kontroller (T01–T16) kaldı.
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9). `main`'de görüntü tanıma dahil 194/194 test geçiyor; uygulama gerçek modellerle çalışıyor. Elle yapılacak uçtan uca kontroller (T01–T16) kaldı.
 
 ---
 
@@ -133,6 +133,7 @@ Dokunulmayan ortak dosyalar: `requirements.txt`, `.gitignore`, `README.md`.
 
 ### 4.16 — Grafik dosyaları
 - **Ne yapıldı:** Grafik fonksiyonları dosya yazmıyor, `Figure` veya `None` döndürüyor. Arayüzdeki `show_figure()` yardımcısı grafiği `st.pyplot` ile gösteriyor ve `finally` içinde `plt.close` ile kapatıyor. Tüketim grafikleri birim bazında ayrıldı. Grafik başlıkları ve etiketleri arayüzden çevrilmiş olarak geliyor.
+- **Sonradan:** Grafikler matplotlib yerine Altair ile çiziliyor; fonksiyonlar `alt.Chart` veya `None` döndürüyor, dosya yazmama kuralı korundu (§9.3).
 - **Neden:** Sabit `data/consumption_plot.png` yolu yüzünden iki kullanıcı oturumu birbirinin grafik dosyasının üzerine yazabiliyordu.
 
 ### 4.17 — Çoklu dil
@@ -168,6 +169,8 @@ Ayrıntısı 5. bölümde.
 | `plot_consumption_by_ingredient(summary, unit, ...)` | Değişti | Tek birim için grafik, `Figure` veya `None` döndürür |
 | `plot_waste_by_reason(summary, ...)` | Değişti | `Figure` veya `None` döndürür, dosya yazmaz |
 | `plot_period(rows, unit, ...)` | Yeni | Kronolojik used/wasted çubuk grafiği |
+
+> Bu üç `plot_*` fonksiyonu sonradan `consumption_chart`, `waste_reason_chart` ve `period_chart` ile değiştirildi (§9.3).
 | `_parse_date`, `_quantity`, `_in_stock_with_expiry`, `_event_key`, `_summarize` | Yeni (iç) | Kesin tarih ayrıştırma; NaN/inf/metin miktarları 0 sayma; ortak özet mantığı |
 
 ### `fridgemind/translations.py`
@@ -182,7 +185,7 @@ Ayrıntısı 5. bölümde.
 | Fonksiyon | Açıklama |
 |---|---|
 | `flash_and_rerun(message)` | Başarı mesajını saklayıp sayfayı yeniler |
-| `show_figure(fig)` | Grafiği gösterir ve her durumda kapatır |
+| `show_figure(fig)` | Grafiği gösterir ve her durumda kapatır (sonradan `show_chart` oldu, §9.3) |
 | `fmt_qty`, `ingredient_label`, `safe_date`, `units_of` | Görüntüleme yardımcıları |
 | `summary_table(summary)` | Özet satırlarını çevrilmiş tablo sütunlarına dönüştürür |
 | `inventory_failed()` | Envanter okuma hatasını gösterir |
@@ -214,7 +217,7 @@ Sonuç: **44 test geçti** (`python -m pytest -q`). `python -m compileall -q fri
 - **Özetler (7):** boş veri; yalnız `used` sayımı; 1 l + 500 ml ayrı tutulur (501 oluşmaz); `summary_rows` düzleştirmesi; boş israf; neden gruplama (`unspecified` dahil); geçersiz miktarların yok sayılması.
 - **Top 5 (4):** boş veri; birim bazında sıralama; g ve kg ayrı; her birimde en fazla 5.
 - **Dönemsel (3):** günlük kronolojik ve türe göre; haftalık gruplamada pazartesi; geçersiz dönem `ValueError`.
-- **Grafikler (2):** boş veride `None`; dolu veride `Figure` dönüyor ve diske dosya yazılmıyor.
+- **Grafikler (2):** boş veride `None`; dolu veride `Figure` dönüyor ve diske dosya yazılmıyor. (Sonradan Altair'e göre güncellendi ve 5 teste çıktı, §9.4.)
 - **Eski testlerdeki değişiklik:** iki eski test yeni sözleşmeye göre güncellendi. Biri artık `("egg", "piece")` anahtarını bekliyor; top 5 testi birim bazında sıralamaya göre düzenlendi.
 
 ### `tests/test_app.py` — 19 test (Streamlit AppTest)
@@ -248,7 +251,7 @@ Testler Streamlit **1.66** sürümüne göre düzenlendi. Uyum yalnız `tests/te
 ## 6. Açık kalanlar ve riskler
 
 - `feature/ui-analytics` branch'inde gerçek `fridgemind/inventory.py`, `recipe_engine.py`, `models.py` ve `image_recognition.py` yok; bu branch tek başına `streamlit run app.py` ile açılmaz. Uygulama `main` üzerinden çalıştırılmalı; yalnız arayüz geliştirmesi için `tests/fakes/dev_app.py` kullanılabilir.
-- UI testleri bu branch'te sahte modüllerle, `main`'de gerçek modüllerle de geçiyor (§8.7). Elle yapılacak uçtan uca doğrulama (T01–T16) kaldı.
+- UI testleri bu branch'te sahte modüllerle, `main`'de gerçek modüllerle de geçiyor (§9.5). Elle yapılacak uçtan uca doğrulama (T01–T16) kaldı.
 - ~~Gerçek `ValidationError`'ın `fridgemind.models` içinde olduğu varsayıldı.~~ Deneme birleştirmesinde doğrulandı: `ValidationError` 2. kişinin `fridgemind/models.py` dosyasında.
 - `tests/fakes/recipes.json` 5 tarif içeriyor. Gerçek 28 tarifin 3. kişinin `data/recipes.json` dosyasından yüklendiği deneme birleştirmesinde doğrulandı.
 - ~~Görüntü tanıma (`ultralytics`/`torch`) gerçek modülle henüz test edilmedi.~~ Paketler kuruldu; gerçek model test fotoğrafında doğru sonuç verdi ve görüntü tanıma testleri geçti (§8.3). Arayüzden fotoğraf yükleyerek uçtan uca deneme henüz yapılmadı.
@@ -404,7 +407,7 @@ Yeni dosyada paketler sahiplerine göre gruplandı ve her satıra ne için kulla
 |---|---|
 | Görüntü tanıma (1. kişi) | `ultralytics==8.4.197`, `torch==2.15.0`, `opencv-python==5.0.0.93`, `PyYAML==6.0.4` |
 | Envanter (2. kişi) ve tarif motoru (3. kişi) | Yok; yalnız standart kütüphane |
-| Arayüz ve analitik (4. kişi) | `streamlit>=1.66,<2`, `matplotlib`, `watchdog` |
+| Arayüz ve analitik (4. kişi) | `streamlit>=1.66,<2`, `matplotlib` (sonradan `altair`, §9.3), `watchdog` |
 | Ortak | `pillow>=12,<13`, `pytest==9.2.0` |
 
 - 1. kişinin sabit sürümleri aynen korundu.
@@ -419,7 +422,7 @@ Bu değişiklik iki kişinin dosyasına birden dokunduğu için §8.2'deki yolda
 - `pip check` uyumsuzluk bulmadı.
 - `main`'de 191/191 test geçti.
 
-### 8.7 Son durum
+### 8.7 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -429,6 +432,78 @@ Bu değişiklik iki kişinin dosyasına birden dokunduğu için §8.2'deki yolda
 | Sunucu kaydı | `use_container_width` uyarısı kalmadı |
 | `pip check` | Paketler arasında uyumsuzluk yok |
 | Paket listesi | Tek dosya: `requirements.txt`; tek komutla kurulum |
+
+---
+
+## 9. Arayüz görünümü ve analiz grafikleri (29 Kasım 2026)
+
+El kitapçıkları uygulama ekranlarını ve kullanıcı akışını 4. kişinin sorumluluğu olarak tanımlıyor (Proje El Kitapçığı, "Kişi 4"; Detaylı Uygulama Rehberi §7; V3 "4: UI ekranları ve analitik"). Ayrı bir "görsel tasarım" maddesi yok; görünüm bu işin parçası sayılıyor. Rehber, HTML/CSS/JavaScript yazmamak için Streamlit'in seçildiğini belirttiği için bütün iyileştirmeler Streamlit'in kendi özellikleriyle yapıldı; özel CSS kullanılmadı. Arayüzün işlevi değişmedi.
+
+Bütün değişiklikler 4. kişinin branch'inde yapıldı ve `main`'e birleştirildi (§8.2'deki yol).
+
+### 9.1 Tema
+
+Yeni `.streamlit/config.toml` dosyası eklendi.
+- Ana renk mutfak/tazelik hissi veren yeşil: açık temada `#2E7D5B`, koyu temada `#4CB685`. Açık temadaki yeşil, beyaz düğme yazısıyla 5:1 kontrast veriyor.
+- Köşeler yuvarlatıldı (`0.6rem`), tablo başlıkları ve kenar çubuğu açık yeşil tonda.
+- Açık ve koyu tema ayrı ayrı tanımlandı; kullanıcı Streamlit ayarlarından ikisi arasında geçiş yapabiliyor.
+
+### 9.2 Ekran düzeni ve metinler
+
+- **İkonlar:** Başlık, sekmeler, bölüm başlıkları, düğmeler ve uyarılar emoji yerine Material Symbols ikonları kullanıyor (ör. buzdolabı, kamera, kitap, grafik). Dil seçicideki bayraklar korundu.
+- **Düğmeler:** Ana işlemler (Tespit et, Onaylananları envantere ekle, Ekle, Güncelle) vurgulu (`type="primary"`); diğerleri (Sil, Tüketim kaydet, İsraf kaydet) ikonlu ama sade.
+- **Düzen:** Tüketim ve israf alanları çerçeveli kutularda, analiz metrikleri çerçeveli, tablolarda gereksiz satır numarası gizli. Dil seçenekleri kenar çubuğuna sığmadığı için alt alta dizildi.
+- **Mesajlar:** Uyarı, hata ve bilgi kutularına türlerine uygun ikonlar eklendi; "kayıt yok" gibi hafif bilgiler daha sade gösteriliyor.
+- **Metinler:** Türkçe ve İngilizce başlıklar cümle düzenine getirildi ("Tespit Edilen Malzemeler" → "Tespit edilen malzemeler"). Almancada isimler büyük harfle yazıldığı için Almanca metinlere dokunulmadı. Emoji içeren çeviriler sadeleştirildi.
+
+Commit'ler: `33bceecb`, `3f1788de` (birleştirme: `df8da33a`, `de1a5847`).
+
+### 9.3 Grafikler: matplotlib'den Altair'e
+
+**Neden:** matplotlib grafikleri sabit resim olarak çiziliyordu; temanın renklerini almıyor, koyu temada beyaz kutu olarak kalıyor ve değer okumak için etkileşim sunmuyordu. Altair grafikleri Streamlit ile birlikte gelen bir kütüphaneyle tarayıcıda çiziliyor: üzerine gelince değer gösteriyor, büyütülüp indirilebiliyor ve temayla uyumlu.
+
+**Fonksiyonlar (`fridgemind/analytics.py`):**
+
+| Eski | Yeni | Grafik |
+|---|---|---|
+| `plot_consumption_by_ingredient` | `consumption_chart` | Malzemeye göre tüketim, birim başına ayrı yatay çubuk; en çok tüketilen üstte |
+| `plot_waste_by_reason` | `waste_reason_chart` | İsraf nedenleri; pasta yerine yatay çubuk (değerleri karşılaştırmak daha kolay) |
+| `plot_period` | `period_chart` | Dönemsel tüketim/israf, tarih başına yan yana çubuk; lejant üstte |
+
+- Fonksiyonlar `alt.Chart` veya veri yoksa `None` döndürüyor; dosya yazmıyor ve Streamlit'e bağımlı değil. Renkler ve ekran metinleri (eksen, ipucu başlıkları) arayüzden parametre olarak veriliyor; veri anahtarları İngilizce kalıyor (§1'deki kural).
+- Farklı birimler yine hiçbir grafikte birbirine eklenmiyor.
+- Her çubuğun üzerine gelindiğinde malzeme/neden/tarih ve miktar gösteriliyor.
+- `app.py`: `show_figure` yerine `show_chart` grafiği `st.altair_chart` ile gösteriyor ve erişilebilirlik için grafiğe başlığını açıklama olarak veriyor. Grafik renkleri o anki temaya göre seçiliyor (`st.context.theme`).
+- Dönem seçimi yuvarlak seçim düğmeleri (`st.radio`) yerine yan yana düğmelerle (`st.segmented_control`) yapılıyor.
+- `translations.py`: "Olay sayısı" çevirisi (`col_event_count`) eklendi.
+- `requirements.txt`: kod artık matplotlib kullanmadığı için onun yerine `altair>=5,<7` yazıldı. matplotlib, `ultralytics`'in bağımlılığı olarak kurulmaya devam ediyor.
+
+**Renk seçimi:** Tek serili grafikler temanın yeşilini kullanıyor. Dönemsel grafikte tüketim yeşil, israf turuncu (açık: `#f47230`, koyu: `#e76624`).
+- İkilinin normal görüşte ve üç renk körlüğü türünde (protan, deutan, tritan) ayırt edilebildiği iki temanın arka planına göre hesaplandı; hepsi eşiğin üzerinde.
+- Açık temada turuncunun beyaz arka plana karşı kontrastı 2,88:1 (önerilen 3:1). Turuncu koyulaştırıldığında kırmızı-yeşil renk körlüğünde yeşile fazla yaklaştığı için ayrım tercih edildi. Değerler grafiğin hemen altındaki tabloda ve üzerine gelince çıkan kutucukta da okunabildiği için bu kabul edilebilir.
+- Renk olay türünü izliyor, sırasını değil: bir dönemde yalnız israf varsa israf yine turuncu.
+
+Commit'ler: `ca77e20a` (birleştirme: `65400ba0`); `requirements.txt` `main`'de `bb9f2977`, 4. kişinin branch'inde bu notlarla birlikte.
+
+### 9.4 Testler ve doğrulama
+
+- `tests/test_analytics.py`: grafik testleri Altair'e göre yeniden yazıldı ve 2 testten 5 teste çıktı:
+  - veri yokken `None`,
+  - dolu veride geçerli Altair grafiği ve diske dosya yazılmaması,
+  - tüketim grafiğinde birimlerin ayrı kalması ve çevirinin uygulanması,
+  - israf nedenlerinin doğru sayılması,
+  - dönemsel grafikte rengin türü izlemesi.
+- `tests/test_app.py`: değişiklik gerekmedi; 19 test geçiyor.
+- Görünüm, örnek verilerle doldurulmuş geçici bir kopyada dört sekmenin açık ve koyu temada ekran görüntüleri alınarak kontrol edildi. Geliştiricinin kendi veritabanı kullanılmadı.
+
+### 9.5 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| `main`'deki tüm testler (görüntü tanıma dahil) | **194/194 geçti** |
+| `feature/ui-analytics` testleri (sahte modüllerle) | **47/47 geçti** |
+| `streamlit run app.py` | Hatasız açılıyor; dört sekme ve grafikler açık/koyu temada çalışıyor |
+| Özel CSS | Kullanılmadı; görünüm yalnız tema dosyası ve Streamlit özellikleriyle |
 
 **Kalan işler:**
 - Arayüzden gerçek fotoğraf yükleyerek tespit → onay → kayıt akışının uçtan uca denenmesi.

@@ -1,5 +1,5 @@
 streamlit>=1.66,<2  # testler (AppTest) ve width="stretch" 1.66 gerektirir
 pillow
-matplotlib
+altair>=5,<7  # analiz grafikleri (Streamlit ile birlikte de gelir)
 pytest
 watchdog
