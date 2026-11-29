@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 374/374 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29). Tercihler sayfası yeni özelliklerle birlikte yeniden kontrol edildi (bkz. §30). `requirements.txt`'teki watchdog sürümünün Windows ve Linux'ta Streamlit ile çakışması düzeltildi (bkz. §31).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 375/375 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29). Tercihler sayfası yeni özelliklerle birlikte yeniden kontrol edildi (bkz. §30). `requirements.txt`'teki watchdog sürümünün Windows ve Linux'ta Streamlit ile çakışması düzeltildi (bkz. §31). Pişirdiklerim sayfası yeniden kontrol edildi; dil değişince seçili sekmenin kaybolması düzeltildi (bkz. §32).
 
 ---
 
@@ -1665,7 +1665,7 @@ Yani macOS'ta watchdog sürümü serbest, Windows ve Linux'ta 7'den küçük olm
 
 **Ders:** sürümler tek bir işletim sisteminin `pip freeze` çıktısından sabitlenince, yalnız başka işletim sistemlerinde geçerli bağımlılık kuralları gözden kaçabiliyor. Ekipte farklı işletim sistemleri varsa kurulum her birinde denenmeli (§14'teki "Windows'ta README adımlarının denenmesi" kalan işi bu yüzden önemli).
 
-### 31.3 Güncel durum
+### 31.3 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -1673,8 +1673,45 @@ Yani macOS'ta watchdog sürümü serbest, Windows ve Linux'ta 7'den küçük olm
 | `main`'deki tüm testler (görüntü tanıma dahil) | **374/374 geçti** |
 | `requirements.txt` | watchdog 6.0.0; Streamlit 1.66.0 ile üç işletim sisteminde uyumlu |
 
+---
+
+## 32. Pişirdiklerim sayfasının yeniden kontrolü (29 Kasım 2026)
+
+### 32.1 Kontrol
+
+Pişirdiklerim sayfası, sonradan yapılan değişikliklerle (dil değişiminde seçim kutuları §29, kişi sayısı §30) birlikte yeniden kontrol edildi. Kontrol, geliştiricinin veritabanına dokunmadan ayrı bir önizleme kopyasında, tarayıcıda yapıldı. Kopyada 2 favori ve farklı tarihlerde 4 pişirme vardı (biri 4 kişilik). §28'de denenmeyen durumlara da bakıldı: dil değişince seçili sekme ve filtre, Almanca pişirme penceresi, 4 kişilik kaydı tekrar pişirme, sayfa değiştirip geri dönme.
+
+### 32.2 Bulunan sorun ve çözüm
+
+| Sorun | Çözüm |
+|---|---|
+| Geçmiş sekmesindeyken dil değişince sayfa Favoriler sekmesine dönüyordu. §28'de sekme durumu `st.tabs`'ın `key`'iyle tutulmuştu; Streamlit bu durumu sekmenin **etiketiyle** saklıyor ("Geçmiş") ve İngilizcedeki etiket ("History") eşleşmiyordu | Seçili sekme dilden bağımsız bir değerle ("favorites" / "history") hatırlanıyor; sekmelerin anahtarı dile bağlı (`lang_key`, §29) ve yeni dildeki sekme `default` ile aynı sekmede açılıyor |
+
+**Sorunsuz çalışanlar:**
+- Türkçede "Geçmiş" ve "Son 30 gün" seçiliyken İngilizceye geçince "History" sekmesi açık kalıyor, filtre de korunuyor (3 satır).
+- 4 kişilik kaydın "Tekrar pişir" butonu pencereyi 4 kişiyle açıyor.
+- Almanca pişirme penceresi: başlık, sütunlar, malzeme adları ve "Stück" birimi Almanca.
+- Almancada favoriden pişirip "Bestätigen" ile onaylayınca geçmiş 4 → 5, "Rückgängig" ile 4.
+- Başka sayfaya gidip geri dönünce aynı sekme açık; kapatılan pencere kendiliğinden yeniden açılmıyor.
+
+Commit: `c0635046` (birleştirme: `e79e2e29`).
+
+### 32.3 Doğrulama
+
+- **1 yeni test:** Geçmiş sekmesi açıkken dil değişince yeni dilde de Geçmiş sekmesinin seçili kalması.
+- `main`'deki testlerin hepsi geçti: **375/375** (1. kişi 37, 2. kişi 47, 3. kişi 92, 4. kişi 199).
+
+### 32.4 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **375/375 geçti** |
+| Pişirdiklerim sayfası | Yeniden kontrol edildi; dil değişiminde sekme sorunu düzeltildi |
+
 **Kalan işler:**
-- 1. kişinin Windows'ta `git pull` ve `python -m pip install -r requirements.txt` ile kurulumu denemesi (watchdog düzeltmesinin kesin sınaması; README kurulum adımları da böylece Windows'ta denenmiş olur).
+- Sunum sayfasındaki test sayılarının güncellenmesi (4. kişi 199, toplam 375).
+- 1. kişinin Windows'ta `git pull` ve `python -m pip install -r requirements.txt` ile kurulumu denemesi (watchdog düzeltmesinin kesin sınaması, §31).
 - 100 tarife eklenen miktarların bir ekip üyesi (tercihen 3. kişi) tarafından gözden geçirilmesi.
 - 2. kişinin, branch'ine eklenen yeni tablolardan (`user_preferences`, `preference_ingredients`, `cooking_history`, `cooking_history_items`, `favorites`) ve `InsufficientIngredientsError`'dan haberdar edilmesi ve `git pull` yapması.
 - 3. kişinin, branch'ine eklenen tarif genişletmesi, ayrıntılı adımlar ve miktarlardan haberdar edilmesi ve `git pull` yapması.
