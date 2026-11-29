@@ -263,3 +263,32 @@ def test_normalized_unsupported_name(monkeypatch):
     result = recognition.detect_ingredients("dummy.jpg")
 
     assert result == []
+
+# 14. Hata turleri: arayuz dogru mesaji gosterebilsin diye ayri siniflar
+def test_error_classes_keep_old_base_classes():
+    assert issubclass(recognition.InvalidImageError, ValueError)
+    assert issubclass(recognition.UnsupportedImageFormatError, recognition.InvalidImageError)
+    assert issubclass(recognition.ModelNotFoundError, FileNotFoundError)
+
+
+def test_corrupted_image_raises_invalid_image_error(tmp_path):
+    image_path = tmp_path / "bozuk.jpg"
+    image_path.write_text("Bu bir fotograf degil")
+
+    with pytest.raises(recognition.InvalidImageError):
+        detect_ingredients(str(image_path))
+
+
+def test_unsupported_format_raises_specific_error():
+    with pytest.raises(recognition.UnsupportedImageFormatError):
+        detect_ingredients("belge.pdf")
+
+
+def test_missing_model_raises_model_not_found_error(monkeypatch, tmp_path):
+    recognition.load_model.cache_clear()
+    monkeypatch.setattr(recognition, "__file__", str(tmp_path / "image_recognition.py"))
+    try:
+        with pytest.raises(recognition.ModelNotFoundError):
+            recognition.load_model()
+    finally:
+        recognition.load_model.cache_clear()

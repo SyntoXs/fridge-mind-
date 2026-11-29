@@ -276,7 +276,7 @@ Actual grouped model output from the local V3 test:
     ]
   }
 ]
-detected_count is an instance count, not a weight or volume. Confidence is a score between 0 and 1 or None (JSON null), not a guarantee of correctness. The nested detections field is optional in the shared contract. No supported detections returns []. Missing model/image and invalid image errors are handled by the UI. Person 4's current fake CV and application code match the output contract on inspection; live integration remains pending.
+detected_count is an instance count, not a weight or volume. Confidence is a score between 0 and 1 or None (JSON null), not a guarantee of correctness. The nested detections field is optional in the shared contract. No supported detections returns []. Missing model/image and invalid image errors are handled by the UI. So that the UI can show the right message, errors use specific classes that keep the old base classes: InvalidImageError (ValueError) for a corrupt or non-image file, UnsupportedImageFormatError (InvalidImageError) for an unsupported extension, and ModelNotFoundError (FileNotFoundError) for a missing weights file. Existing code that catches ValueError or FileNotFoundError keeps working. Person 4's current fake CV and application code match the output contract on inspection; live integration remains pending.
 13. Automated Testing
 Run from the project root:
 python -m pytest tests/ -v
