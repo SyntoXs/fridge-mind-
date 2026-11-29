@@ -27,6 +27,7 @@ from fridgemind.translations import (  # noqa: E402
     set_language,
     t,
     translate_event_type,
+    ingredient_key,
     translate_ingredient,
     translate_ingredients,
     translate_reason,
@@ -231,7 +232,8 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
         with st.container(border=True):
             cols = st.columns([1, 3, 2, 2, 3])
             keep = cols[0].checkbox(t("confirm_item"), value=True, key=f"{key}_keep")
-            name = cols[1].text_input(t("field_name"), value=det.get("name", ""),
+            name = cols[1].text_input(t("field_name"),
+                                      value=translate_ingredient(det.get("name", "")),
                                       key=f"{key}_name")
             unit = cols[2].selectbox(t("field_unit"), UNIT_VALUES,
                                      format_func=translate_unit, key=f"{key}_unit")
@@ -252,7 +254,7 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
 
         if not keep:
             continue
-        clean_name = name.strip().lower()
+        clean_name = ingredient_key(name)
         row = f"{t('error_item_row')} {i + 1}"
         if not clean_name:
             errors.append(f"{row}: {t('error_empty_name')}")
@@ -413,7 +415,7 @@ with tab_photo:
         submitted = st.form_submit_button(t("btn_add"), type="primary", icon=":material/add:")
 
     if submitted:
-        clean_name = m_name.strip().lower()
+        clean_name = ingredient_key(m_name)
         if not clean_name:
             st.error(t("error_empty_name"))
         else:
@@ -438,7 +440,8 @@ def render_edit(selected: dict) -> None:
     sid = selected["id"]
     unit_index = UNIT_VALUES.index(selected["unit"]) if selected["unit"] in UNIT_VALUES else 0
     with st.form(f"edit_form_{sid}"):
-        new_name = st.text_input(t("field_name"), value=selected["name"], key=f"edit_name_{sid}")
+        new_name = st.text_input(t("field_name"), value=translate_ingredient(selected["name"]),
+                                 key=f"edit_name_{sid}")
         new_qty = st.number_input(t("field_new_qty"), value=float(selected["quantity"]),
                                   min_value=0.0, key=f"edit_qty_{sid}")
         new_unit = st.selectbox(t("field_new_unit"), options=UNIT_VALUES, index=unit_index,
@@ -448,7 +451,7 @@ def render_edit(selected: dict) -> None:
         update_clicked = st.form_submit_button(t("btn_update"), type="primary", icon=":material/save:")
 
     if update_clicked:
-        clean_name = new_name.strip().lower()
+        clean_name = ingredient_key(new_name)
         if not clean_name:
             st.error(t("error_empty_name"))
         else:

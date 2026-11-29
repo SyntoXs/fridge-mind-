@@ -151,6 +151,56 @@ def test_manual_add_empty_name_shows_error():
     assert fake_inv.get_ingredients() == []
 
 
+# --- Malzeme adı seçilen dilde yazılır, veritabanına İngilizce anahtar gider ---
+@pytest.mark.parametrize("lang, typed, key", [
+    ("tr", "Domates", "tomato"), ("tr", "yumurta", "egg"), ("tr", "süt", "milk"),
+    ("tr", "Soğan", "onion"), ("tr", "ISPANAK", "spinach"), ("tr", "İncir", "incir"),
+    ("en", "Tomato", "tomato"), ("de", "Tomate", "tomato"), ("de", "ei", "egg"),
+    ("de", "Milch", "milk"), ("tr", "kinoa", "kinoa"),
+])
+def test_manual_add_accepts_name_in_selected_language(lang, typed, key):
+    at = submit_manual(run_app(lang), typed)
+    assert [i["name"] for i in fake_inv.get_ingredients()] == [key]
+
+
+@pytest.mark.parametrize("lang, example", [("tr", "domates"), ("en", "tomato"), ("de", "tomate")])
+def test_name_hint_and_placeholder_in_selected_language(lang, example):
+    at = run_app(lang)
+    assert example in texts(at.caption)
+    assert at.text_input(key="manual_name").placeholder == example
+
+
+def test_photo_rows_show_names_in_selected_language_and_save_keys(uploaded):
+    at = detect(run_app("tr"))
+    k0, k1 = photo_key(b"photo-1", 0), photo_key(b"photo-1", 1)
+    assert at.text_input(key=f"{k0}_name").value == "domates"
+    assert at.text_input(key=f"{k1}_name").value == "süt"
+    at.number_input(key=f"{k1}_qty_piece").set_value(1.0)
+    at.run()
+    button(at, "save_confirmed").click()
+    at.run()
+    assert {i["name"] for i in fake_inv.get_ingredients()} == {"tomato", "milk"}
+
+
+def test_edit_form_shows_translated_name_and_keeps_key():
+    item_id = fake_inv.add_ingredient("tomato", 3, "piece")
+    at = run_app("tr")
+    assert at.text_input(key=f"edit_name_{item_id}").value == "domates"
+    at.number_input(key=f"edit_qty_{item_id}").set_value(5.0)
+    next(b for b in at.button if f"edit_form_{item_id}" in b.id).click()
+    at.run()
+    assert [(i["name"], i["quantity"]) for i in fake_inv.get_ingredients()] == [("tomato", 5.0)]
+
+
+def test_edit_form_renames_with_name_in_selected_language():
+    item_id = fake_inv.add_ingredient("tomato", 3, "piece")
+    at = run_app("de")
+    at.text_input(key=f"edit_name_{item_id}").input("Kartoffel")
+    next(b for b in at.button if f"edit_form_{item_id}" in b.id).click()
+    at.run()
+    assert [i["name"] for i in fake_inv.get_ingredients()] == ["potato"]
+
+
 def test_update_and_delete_refresh_table():
     item_id = fake_inv.add_ingredient("tomato", 3, "piece")
     at = run_app()
