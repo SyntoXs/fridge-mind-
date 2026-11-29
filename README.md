@@ -24,7 +24,7 @@ Tercihler veritabanındaki `user_preferences` ve `preference_ingredients` tablol
 
 ## Market fişi okuma
 
-Fotoğraf sayfasında **"Ne yükleyeceksin?"** sorusunda **Market fişi** seçilirse buzdolabı fotoğrafı yerine market fişinin fotoğrafı yüklenebilir. **Fişi oku** butonu fişteki gıda ürünlerini okur ve fotoğraf onay formuna koyar; birim ve miktar fişten önceden doldurulur (örn. `DOMATES KG / 1,234 KG x 24,90` → domates 1,234 kg, `YUMURTA 10LU` → 10 adet, `2 x KASAR PEYNIR 200 G` → 400 g). Envantere yalnız kullanıcının onayladıkları eklenir; aynı fiş ikinci kez kaydedilmez.
+Fotoğraf sayfasında **Buzdolabı fotoğrafı** ve **Market fişi** olmak üzere iki sekme var; Market fişi sekmesinde market fişinin fotoğrafı yüklenebilir. Sekme değiştirince yüklenen dosya ve okunan sonuç kaybolmaz. **Fişi oku** butonu fişteki gıda ürünlerini okur ve fotoğraf onay formuna koyar; birim ve miktar fişten önceden doldurulur (örn. `DOMATES KG / 1,234 KG x 24,90` → domates 1,234 kg, `YUMURTA 10LU` → 10 adet, `2 x KASAR PEYNIR 200 G` → 400 g). Envantere yalnız kullanıcının onayladıkları eklenir; aynı fiş ikinci kez kaydedilmez.
 
 - Okuma bilgisayarda yapılır (EasyOCR, Türkçe ve İngilizce); internet yalnız ilk kullanımda okuma modellerini indirmek için gerekir (~100 MB, `~/.EasyOCR/model`). Sunumdan önce bir kez fiş okutulması önerilir.
 - Fotoğrafın eğimi okumadan önce otomatik düzeltilir. Toplam, KDV, ödeme ve poşet satırları atlanır; gıda dışı ürünler ve tanınmayan kısaltmalar "Tanınmayan satırlar" listesinde gösterilir.
