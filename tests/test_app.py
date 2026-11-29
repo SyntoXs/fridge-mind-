@@ -603,6 +603,27 @@ def test_analytics_cooking_section_empty_then_charts(cook_setup):
     assert len(charts) >= 2
 
 
+# --- Dönemsel grafik: malzeme seçimi ---
+def test_period_section_counts_events_by_default_and_quantity_for_one_ingredient():
+    egg = fake_inv.add_ingredient("egg", 10, "piece")
+    tomato = fake_inv.add_ingredient("tomato", 10, "piece")
+    fake_inv.use_ingredient(egg, 3)
+    fake_inv.use_ingredient(tomato, 2)
+    at = run_app("tr", page="analytics")
+    assert any("olay sayısı gösteriliyor" in str(c.value) for c in at.caption)
+    table = at.dataframe[-1].value
+    assert list(table.columns) == ["Tarih", "Tür", "Olay sayısı"] and list(table.iloc[:, 2]) == [2]
+    box = next(s for s in at.selectbox if s.key == "period_ingredient_tr")
+    assert box.options[0] == "Tüm malzemeler" and set(box.options[1:]) == {"domates", "yumurta"}
+    box.set_value("egg").run()
+    table = at.dataframe[-1].value
+    assert list(table.columns) == ["Tarih", "Tür", "Miktar"] and list(table.iloc[:, 2]) == [3]   # yalnız yumurta
+    at.sidebar.radio[0].set_value("en").run()                # dil değişince seçim korunur, etiket yeni dilde
+    box = next(s for s in at.selectbox if s.key == "period_ingredient_en")
+    assert box.value == "egg" and "egg" in box.options
+    assert list(at.dataframe[-1].value.columns) == ["Date", "Type", "Quantity"]
+
+
 # --- Tarif adları seçilen dilde ---
 @pytest.mark.parametrize("lang, expected", [
     ("tr", "Domatesli yumurta"), ("en", "Eggs with Tomato"), ("de", "Eier mit Tomaten"),
