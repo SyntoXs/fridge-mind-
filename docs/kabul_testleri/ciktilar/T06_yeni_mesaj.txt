@@ -1,0 +1,6 @@
+T06 GEÇTİ | bozuk dosyada 'başka fotoğraf seçin' uyarısı | uyarı=['Bu dosya geçerli bir resim değil. Lütfen başka bir fotoğraf seçin.']
+T06 GEÇTİ | teknik hata adı ve İngilizce metin yok | hata=[]
+T06 GEÇTİ | 'görüntü tanıma kullanılamıyor' yazmıyor | bilgi=['kitchenEnvanter boş. Fotoğraf yükleyin veya manuel ekleyin.', 'kitchenÖneri için önce envantere malzeme ekleyin.', 'historyHenüz tüketim/israf kaydı yok. Envanter sekmesinden malzeme tüketin veya israf kaydedin.']
+T06 GEÇTİ | manuel ekleme çalıştı | 
+ÖZET: 4 / 4
+T06 GEÇTİ | model dosyası yok: anlaşılır mesaj, teknik yol gösterilmiyor | hata=['Görüntü tanıma modeli bulunamadı. Malzemeleri aşağıdan manuel ekleyebilirsiniz.']
