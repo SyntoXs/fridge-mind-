@@ -657,8 +657,13 @@ if page == "recipes":
                     )
                     st.markdown(f"**{t('instructions')}:**")
                     steps = translate_steps(recipe.get("name", ""), recipe.get("instructions", []))
+                    step_minutes = recipe.get("step_minutes") or []
+                    has_minutes = len(step_minutes) == len(steps)
                     for n, step in enumerate(steps, start=1):
-                        st.write(f"{n}. {step}")
+                        if has_minutes:
+                            st.markdown(f"{n}. {step} :gray[({step_minutes[n - 1]} {t('minutes_short')})]")
+                        else:
+                            st.markdown(f"{n}. {step}")
 
 
 # ===========================================================================
