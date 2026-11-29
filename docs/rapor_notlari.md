@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 268/268 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 274/274 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24).
 
 ---
 
@@ -1202,7 +1202,7 @@ Birleştirme: `main`'e önce 3. kişinin, sonra 4. kişinin değişikliği birle
 
 Sunum sayfası (§17) güncellendi: 3. kişi bölümüne ayrıntılı ve süreli adımlar ve `step_minutes` alanı; 4. kişi bölümüne 383 adım ve adımların yanındaki süre; test sayıları (3. kişi 84, 4. kişi 100, toplam 268).
 
-### 23.5 Güncel durum
+### 23.5 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -1210,7 +1210,62 @@ Sunum sayfası (§17) güncellendi: 3. kişi bölümüne ayrıntılı ve süreli
 | `main`'deki tüm testler (görüntü tanıma dahil) | **268/268 geçti** |
 | Tarif adımları | 100 tarif, 383 ayrıntılı adım, her adımın süresi; üç dilde |
 
+---
+
+## 24. Analiz sayfasının kontrolü ve iyileştirilmesi (29 Kasım 2026)
+
+### 24.1 Kontrol
+
+Analiz sayfası, geliştirme veritabanındaki gerçek verilerle (4 malzeme, 1 tüketim olayı, israf yok) Streamlit'in test aracıyla ve çalışan uygulamada ekran görüntüleriyle kontrol edildi. Hata yoktu ve bütün sayılar veritabanıyla tutuyordu: yarın dolacak yumurta "Yakında sona erecek", tarihi geçmiş üç kayıt "Tarihi geçmiş" tablosunda; 1 tüketim, 0 israf; 0,1 kg domates tüketimi özet, grafik ve dönemsel görünümde.
+
+Hata olmayan ama iyileştirilebilecek beş nokta bulundu:
+
+| # | Durum |
+|---|---|
+| 1 | Haftalık görünümde yalnız haftanın başladığı pazartesinin tarihi ("2026-11-23") yazıyordu; tüketim 29 Kasım'da olduğu için yanıltıcıydı |
+| 2 | Dönemsel grafikte tek bir tarih olunca çubuk sayfanın yaklaşık yarısını kaplıyordu |
+| 3 | İsraf kaydı yokken grafik alanının sağ yarısı boş kalıyordu |
+| 4 | Dönemsel grafikte "Birim: kilogram" satırı ile grafik başlığı "Günlük (kilogram)" aynı bilgiyi tekrarlıyordu |
+| 5 | Tarihler her dilde ISO biçiminde ("2026-11-30") gösteriliyordu |
+
+### 24.2 Düzeltmeler
+
+| # | Çözüm |
+|---|---|
+| 1 | Haftalık etiket: "23 Kas haftası" / "Week of 23 Nov" / "Woche ab 23. Nov."; grafikte ve tabloda aynı |
+| 2 | 4 veya daha az tarih varken çubuk genişliği 48 piksel ile sınırlı; daha çok tarihte eskisi gibi |
+| 3 | İsraf yoksa grafik yerine "İsraf nedenleri — İsraf kaydı yok."; tüketim yoksa "Tüketim kaydı yok." |
+| 4 | Dönemsel grafikteki "Birim" satırı kaldırıldı; birim grafik başlığında |
+| 5 | Türkçe ve Almanca "30.11.2026", İngilizce "30 Nov 2026"; grafik ekseninde kısa biçim ("29 Kas", "29 Nov", "29. Nov."). Analiz tablolarında ve envanter tablosunda geçerli |
+
+- Tarihler veritabanında ISO biçiminde kalıyor; biçim yalnız ekranda değişiyor, diğer modüller etkilenmiyor.
+- Grafik eksenindeki etiketler metin olduğu için alfabetik sıralansalar "1 Ara", "29 Kas"tan önce gelirdi; eksen sırası açıkça kronolojik verildi.
+- **Değişen dosyalar:**
+  - `translations.py`: `format_date`, `format_date_short`, `format_week` ve yeni metinler (`week_of`, `no_consumption_record`).
+  - `analytics.py`: `period_chart`'a `date_label_fn` parametresi; kronolojik eksen sırası; çubuk genişliği sınırı.
+  - `app.py`: tabloların ve grafiğin yeni biçimleri kullanması; boş grafik yazıları.
+- Commit: `c2353f94` (birleştirme: `5f141631`).
+
+### 24.3 Doğrulama
+
+- 6 yeni test:
+  - üç dilde tarih biçimleri ve geçersiz tarihin bozulmadan kalması,
+  - envanter ve analiz tablolarında biçimlenmiş tarih,
+  - haftalık tabloda hafta etiketi ve israf yokken çıkan yazı,
+  - dönemsel grafikte kronolojik sıra ve çubuk genişliği sınırı.
+- `main`'deki testlerin hepsi geçti: **274/274** (1. kişi 37, 2. kişi 47, 3. kişi 84, 4. kişi 106).
+- Geliştiricinin verisine benzer bir önizleme kopyasında Analiz sayfasının günlük ve haftalık görünümü ekran görüntüleriyle kontrol edildi.
+
+### 24.4 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **274/274 geçti** |
+| Analiz sayfası | Hata yok; tarih biçimi, hafta etiketi, çubuk genişliği ve boş grafik yazıları düzeltildi |
+
 **Kalan işler:**
+- Sunum sayfasındaki test sayılarının güncellenmesi (4. kişi 106, toplam 274).
 - Yeni tarif adımlarının, sürelerinin ve çevirilerinin (Türkçe ve Almanca) bir ekip üyesi tarafından gözden geçirilmesi.
 - 3. kişinin, branch'ine eklenen tarif genişletmesi ve ayrıntılı adımlardan haberdar edilmesi ve `git pull` yapması.
 - Sunum sayfasının ve güncelleme sayfasının, paylaşılmadıysa, Paylaş menüsünden ekiple paylaşılması (§16, §17).
