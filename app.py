@@ -154,7 +154,6 @@ with st.sidebar:
         options=["tr", "en", "de"],
         index=["tr", "en", "de"].index(get_language()),
         format_func=lambda x: {"tr": "🇹🇷 Türkçe", "en": "🇬🇧 English", "de": "🇩🇪 Deutsch"}[x],
-        horizontal=True,
         label_visibility="collapsed",
     )
     if lang != get_language():

@@ -72,7 +72,7 @@ UI_STRINGS = {
     },
     "btn_add_confirmed": {
         "tr": "Onaylananları envantere ekle",
-        "en": "Add Confirmed to Inventory",
+        "en": "Add confirmed to inventory",
         "de": "Bestätigte zum Inventar hinzufügen",
     },
     "success_added": {
@@ -235,8 +235,8 @@ UI_STRINGS = {
 
     # --- Analiz sekmesi ---
     "analytics_header": {
-        "tr": "Tüketim ve İsraf Analizi",
-        "en": "Consumption and Waste Analytics",
+        "tr": "Tüketim ve israf analizi",
+        "en": "Consumption and waste analytics",
         "de": "Verbrauchs- und Abfallanalyse",
     },
     "no_events": {
@@ -385,7 +385,7 @@ UI_STRINGS = {
     "unit_section": {"tr": "Birim", "en": "Unit", "de": "Einheit"},
     "consumption_chart_title": {
         "tr": "Malzemeye göre tüketim",
-        "en": "Consumption by Ingredient",
+        "en": "Consumption by ingredient",
         "de": "Verbrauch nach Zutat",
     },
 
