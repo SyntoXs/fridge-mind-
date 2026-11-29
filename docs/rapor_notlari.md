@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 329/329 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 366/366 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27).
 
 ---
 
@@ -1386,7 +1386,7 @@ Commit: `e406f788` (birleştirme: `4b558656`).
   - Almanca eklenen alerjinin Türkçe ekranda "yumurta" görünmesi.
 - `main`'deki testlerin hepsi geçti: **329/329** (1. kişi 37, 2. kişi 47, 3. kişi 84, 4. kişi 161).
 
-### 26.4 Güncel durum
+### 26.4 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -1394,11 +1394,102 @@ Commit: `e406f788` (birleştirme: `4b558656`).
 | `main`'deki tüm testler (görüntü tanıma dahil) | **329/329 geçti** |
 | Tercihler sayfası | Kabul kriterinin üçü de sağlanıyor; kontrolde bulunan sorunlar düzeltildi |
 
+---
+
+## 27. "Bunu pişirdim", favoriler ve Pişirdiklerim sayfası (29 Kasım 2026)
+
+### 27.1 Amaç
+
+Kullanıcı bir tarifi pişirdiğini işaretleyebilsin: tarifin malzemeleri envanterden düşülsün, pişirme geçmişi kaydedilsin, gerekirse geri alınabilsin ve Analiz sayfası bu veriyi kullansın. Tarifler favorilere de eklenebilsin.
+
+**Kabul kriteri:**
+- Envanterde 6 yumurta varken 2 yumurtalı tarif pişirilince 4 kalır; "Geri al" ile 6'ya döner.
+- Analiz sayfasındaki grafik güncellenir.
+- Uygulama yeniden açılınca geçmiş ve favoriler durur.
+
+### 27.2 Ön koşul: tariflere miktar eklendi
+
+`data/recipes.json`'daki 100 tarifte yalnız malzeme adları vardı, miktar yoktu; envanterden ne kadar düşüleceği bilinemiyordu. Geliştiricinin kararıyla her tarife iki alan eklendi:
+- `servings`: 2 (tarif 2 kişilik).
+- `quantities`: her malzeme için birimli miktar, örn. `"egg": {"amount": 2, "unit": "piece"}`. Birimler envanterle aynı (piece, g, kg, ml, l).
+
+Ayrıntılar:
+- Miktarlar ev mutfağı için yaklaşık değerler: önce malzeme başına bir varsayılan (örn. 2 yumurta, 200 ml süt, 150 g pirinç), sonra yaklaşık 60 tarifte tarife özgü değerler (örn. omletlerde 3 yumurta, kekte 200 g un). Ekmekte `piece` bir dilimdir.
+- Görüntü tanımanın adetle saydığı malzemeler (yumurta, domates, patates, havuç, elma, muz, brokoli) tariflerde de adet olarak yazıldı.
+- Dosya 3. kişinin sorumluluğunda olduğu için değişiklik onun branch'inde (`feature/recipe-engine`) yapıldı. `validate_recipes` bu alanları isteğe bağlı olarak doğruluyor (her malzeme bir kez, pozitif miktar, geçerli birim); fonksiyon imzaları ve sıralama değişmedi. 8 yeni test.
+
+### 27.3 Veri: yeni tablolar
+
+`database/schema.sql`'e `CREATE TABLE IF NOT EXISTS` ile üç tablo eklendi (2. kişinin branch'inde, `feature/inventory`):
+
+| Tablo | İçerik |
+|---|---|
+| `cooking_history` | Pişirme kaydı: `recipe_id`, `recipe_name`, `servings` (1–12), `cooked_at` (ISO 8601) |
+| `cooking_history_items` | Bir pişirmede düşülen miktarlar: malzeme, miktar, birim, stok satırı, son kullanma tarihi ve tüketim olayı. Geçmiş kaydı silinince birlikte silinir (`ON DELETE CASCADE`). "Geri al" bu tabloyla yapılıyor |
+| `favorites` | Favori tarifler: `recipe_id`, `recipe_name`, `added_at` |
+
+- `models.py`'ye `InsufficientIngredientsError` eklendi: `ValidationError`'ın alt sınıfı, eksik malzemelerin listesini (`missing`) taşıyor.
+- **Tarif kimliği:** tarif motorunda tarifi tekil tanımlayan alan tamsayı `id`; veritabanında `recipe_id` olarak metin hâlinde saklanıyor (örn. `"25"`). README'de yazıyor.
+- Mevcut tablolara ve kolonlara dokunulmadı; mevcut veritabanı `init_db` ile yeni tabloları alıyor, eski veri değişmiyor (testle doğrulandı).
+
+### 27.4 Modül: `fridgemind/history.py`
+
+| Fonksiyon | Görev |
+|---|---|
+| `preview_cooking(recipe, servings)` | Her malzeme için gereken, envanterde olan, düşülecek miktar ve yetersiz mi; veritabanını değiştirmez |
+| `cook_recipe(recipe, servings, allow_partial=False)` | Malzemeleri düşer, geçmişe yazar, `history_id` döndürür |
+| `undo_cook(history_id)` | Düşülen miktarları geri ekler, tüketim olaylarını ve geçmiş kaydını siler |
+| `get_history(days=None)` | Geçmiş, en yeni önde; isteğe bağlı son N gün |
+| `toggle_favorite`, `is_favorite`, `get_favorites` | Favori ekle/çıkar, sorgula, listele |
+| `most_cooked(limit=5)` | En çok pişirilen tarifler: [(ad, adet)] |
+| `cooks_per_week(weeks=8)` | Son N haftanın pişirme sayısı; kaydı olmayan hafta 0 |
+
+**Kurallar (envanter modülüyle tutarlı):**
+- **Ya hepsi ya hiçbiri:** düşme tek transaction'da. Yetersiz malzeme varsa ve `allow_partial=False` ise `InsufficientIngredientsError` fırlatılıyor ve envanter hiç değişmiyor. `allow_partial=True` ise eldeki kadarı düşülüyor.
+- **Kişi sayısı:** miktarlar Tercihler'deki `scale_servings` ile ölçekleniyor. `scale_servings` birimli miktarları da ölçekleyecek şekilde genişletildi; birim korunuyor.
+- **Hangi stok:** yalnız süresi geçmemiş ve miktarı 0'dan büyük satırlar (tarif motoru da tarihi geçmiş ürünü saymıyor); önce son kullanma tarihi en yakın olan.
+- **Birimler:** yalnız aynı ailede çevriliyor (g ↔ kg, ml ↔ l); farklı birimdeki stok "envanterde yok" sayılıyor (örn. tarif adet domates istiyor, envanterde kg var).
+- **Sıfıra inen ürün:** envanterin `consume` kuralı gibi satır silinmiyor, 0'da tutuluyor ve listede görünmüyor. Envanter her ürün için miktar tuttuğu için ayrıca "var/yok" işaretlemesi gerekmedi.
+- **Analizle bağlantı:** her düşüş `consumption_events`'e "tüketim" olayı olarak da yazılıyor; Analiz'deki tüketim özeti bu yüzden güncelleniyor. Geri alınca bu olaylar siliniyor.
+- **Geri alma:** stok satırı bu arada silinmişse aynı ad, birim ve son kullanma tarihiyle yeniden açılıyor.
+
+### 27.5 Arayüz
+
+- **Tarif kartı:**
+  - **Bunu pişirdim:** onay penceresi (`st.dialog`) açılıyor. Kişi sayısı (varsayılan: Tercihler'deki), düşülecekler tablosu, yetersizler kırmızı. "Onayla" yetersiz varken kapalı; o durumda "Eksiklere rağmen pişirdim" çıkıyor. Başarılı olunca mesaj ve aynı oturumda "Geri al" butonu.
+  - **☆ Favorilere ekle / ★ Favorilerden çıkar.**
+- **Pişirdiklerim sayfası** (sol menüde) iki sekme:
+  - **Favoriler:** her tarifte "Pişir" ve "Favoriden çıkar".
+  - **Geçmiş:** tarih ve saat, tarif, kişi sayısı; "Son 7 gün / Son 30 gün / Tümü" filtresi; her satırda "Tekrar pişir" (aynı kişi sayısıyla).
+- **Analiz sayfası:** "En çok pişirilen 5 tarif" çubuk grafiği ve "Haftalık pişirme sayısı" çizgi grafiği (boş haftalar 0). Kayıt yoksa "Henüz pişirme kaydı yok".
+- Onay penceresinin açık olup olmadığı oturumda tutuluyor; pencere kapatılınca ya da başka sayfaya geçilince temizleniyor.
+- Bütün yeni metinler üç dilde. README'ye yeni bölüm eklendi.
+
+### 27.6 Doğrulama
+
+- **37 yeni test:**
+  - `history.py` (21): önizlemenin veritabanını değiştirmemesi; 6 yumurtadan 2 düşülüp 4 kalması ve geri alınca 6 olması; tüketim olaylarının kaydı; yetersiz malzemede hata ve envanterin hiç değişmemesi; `allow_partial` ve 0'da tutulan satır; önce tarihi yakın stok, tarihi geçmişin atlanması; birim çevirisi; kişi sayısıyla miktar ilişkisi; geçersiz kişi sayısı; miktarsız tarif; silinen stok satırının geri alınması; olmayan kaydı geri alma; geçmiş sıralaması ve gün filtresi; favori ekle/çıkar; `most_cooked`; `cooks_per_week`'te boş haftaların 0 gelmesi; eski veritabanına tabloların eklenmesi.
+  - Arayüz (5): onay penceresi → onayla → geri al; yetersizlikte "Onayla"nın kapalı olması ve "Eksiklere rağmen pişirdim"; favori butonu ve Pişirdiklerim sayfası; geçmiş filtresi; Analiz'de boş mesaj ve grafikler.
+  - Grafikler (2), birimli porsiyon ölçekleme (1), tarif verisi doğrulaması (8, 3. kişinin testleri).
+- `main`'deki testlerin hepsi geçti: **366/366** (1. kişi 37, 2. kişi 47, 3. kişi 92, 4. kişi 190).
+- **Tarayıcıda uçtan uca** (ayrı kopya, geçici veritabanı): 6 yumurta ve 4 domatesle "Domatesli yumurta" pişirildi; yumurta 6 → 3 oldu (bu tarif 3 yumurta istiyor), "Geri al" ile 6'ya döndü. Tekrar pişirilip favorilere eklendi; Analiz'deki iki grafik güncellendi. Tarayıcı kapatılıp yeniden açılınca Favoriler ve Geçmiş sekmelerinde kayıtlar duruyordu.
+- **Not:** geliştiricinin veritabanında domates kilogram olarak kayıtlı, tarifler adet istiyor; bu yüzden pişirme penceresinde domates "yetersiz" görünüyor (birimler bilerek çevrilmiyor).
+- Commit'ler: `255dec61` (tablolar ve hata sınıfı, `feature/inventory`), `e3e97bee` (tarif miktarları, `feature/recipe-engine`), `f5ae04b6` (modül, arayüz, testler, README); birleştirmeler: `dd96af5e`, `f3bb3919`, `76896bcf`.
+
+### 27.7 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **366/366 geçti** |
+| "Bunu pişirdim" ve Pişirdiklerim | Kabul kriterinin dördü de sağlanıyor |
+
 **Kalan işler:**
-- Sunum sayfasındaki test sayılarının güncellenmesi (4. kişi 161, toplam 329).
-- 2. kişinin, branch'ine eklenen iki yeni tablodan (`user_preferences`, `preference_ingredients`) haberdar edilmesi ve `git pull` yapması.
+- Sunum sayfasının güncellenmesi (yeni özellik; test sayıları: 3. kişi 92, 4. kişi 190, toplam 366).
+- 100 tarife eklenen miktarların bir ekip üyesi (tercihen 3. kişi) tarafından gözden geçirilmesi.
+- 2. kişinin, branch'ine eklenen yeni tablolardan (`user_preferences`, `preference_ingredients`, `cooking_history`, `cooking_history_items`, `favorites`) ve `InsufficientIngredientsError`'dan haberdar edilmesi ve `git pull` yapması.
+- 3. kişinin, branch'ine eklenen tarif genişletmesi, ayrıntılı adımlar ve miktarlardan haberdar edilmesi ve `git pull` yapması.
 - Yeni tarif adımlarının, sürelerinin ve çevirilerinin (Türkçe ve Almanca) bir ekip üyesi tarafından gözden geçirilmesi.
-- 3. kişinin, branch'ine eklenen tarif genişletmesi ve ayrıntılı adımlardan haberdar edilmesi ve `git pull` yapması.
 - Sunum sayfasının ve güncelleme sayfasının, paylaşılmadıysa, Paylaş menüsünden ekiple paylaşılması (§16, §17).
 - Windows'ta README kurulum adımlarının bir ekip üyesi tarafından denenmesi (1. kişi Windows kullanıyor, `README_CV.md`).
 - 1., 2. ve 3. kişinin güncelleme sayfasındaki adımları uygulaması (`git pull`, `python -m pip install -r requirements.txt`), henüz yapmadılarsa.
