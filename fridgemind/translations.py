@@ -472,6 +472,14 @@ INGREDIENT_TR = {
     "strawberry": "çilek", "watermelon": "karpuz", "grape": "üzüm",
     "zucchini": "kabak", "eggplant": "patlıcan", "spinach": "ıspanak",
     "lentil": "mercimek", "mushroom": "mantar", "broccoli": "brokoli",
+    "bulgur": "bulgur",
+    "chickpea": "nohut",
+    "bean": "fasulye",
+    "sausage": "sosis",
+    "cabbage": "lahana",
+    "cream": "krema",
+    "pea": "bezelye",
+    "leek": "pırasa",
 }
 
 INGREDIENT_EN = {  # İngilizce zaten ana dil, ama tutarlılık için
@@ -487,6 +495,14 @@ INGREDIENT_EN = {  # İngilizce zaten ana dil, ama tutarlılık için
     "strawberry": "strawberry", "watermelon": "watermelon", "grape": "grape",
     "zucchini": "zucchini", "eggplant": "eggplant", "spinach": "spinach",
     "lentil": "lentil", "mushroom": "mushroom", "broccoli": "broccoli",
+    "bulgur": "bulgur",
+    "chickpea": "chickpea",
+    "bean": "bean",
+    "sausage": "sausage",
+    "cabbage": "cabbage",
+    "cream": "cream",
+    "pea": "pea",
+    "leek": "leek",
 }
 
 INGREDIENT_DE = {
@@ -502,6 +518,14 @@ INGREDIENT_DE = {
     "strawberry": "Erdbeere", "watermelon": "Wassermelone", "grape": "Traube",
     "zucchini": "Zucchini", "eggplant": "Aubergine", "spinach": "Spinat",
     "lentil": "Linsen", "mushroom": "Pilz", "broccoli": "Brokkoli",
+    "bulgur": "Bulgur",
+    "chickpea": "Kichererbsen",
+    "bean": "Bohnen",
+    "sausage": "Wurst",
+    "cabbage": "Kohl",
+    "cream": "Sahne",
+    "pea": "Erbsen",
+    "leek": "Lauch",
 }
 
 INGREDIENT_DICTS = {
@@ -547,6 +571,15 @@ def translate_ingredient(name: str) -> str:
     return dictionary.get(name.lower().strip(), name)
 
 
+# Kullanıcının yazabileceği eş anlamlılar (gösterilmez, yalnız tanınır).
+INGREDIENT_SYNONYMS = {
+    "tr": {"kıyma": "beef", "dana eti": "beef", "kuru fasulye": "bean"},
+    "en": {"mince": "beef", "minced beef": "beef", "ground beef": "beef"},
+    "de": {"hackfleisch": "beef", "bohne": "bean", "erbse": "pea",
+           "kichererbse": "chickpea", "linse": "lentil"},
+}
+
+
 def _fold(text: str, lang: str) -> str:
     """Boşlukları sadeleştirip küçük harfe çevirir; Türkçede İ→i, I→ı."""
     folded = " ".join(str(text or "").split())
@@ -572,6 +605,9 @@ def ingredient_key(text: str) -> str:
         for key, label in INGREDIENT_DICTS[code].items():
             if _fold(label, code) == folded or _fold(label, lang) == folded:
                 return key
+        synonym = INGREDIENT_SYNONYMS.get(code, {}).get(folded)
+        if synonym:
+            return synonym
     return folded
 
 
@@ -683,6 +719,79 @@ RECIPE_NAMES = {
     "Eggs with Onion": {"tr": "Soğanlı yumurta", "de": "Eier mit Zwiebeln"},
     "Lentil Soup": {"tr": "Mercimek çorbası", "de": "Linsensuppe"},
     "Chicken Vegetable Casserole": {"tr": "Sebzeli tavuk güveç", "de": "Hähnchen-Gemüse-Auflauf"},
+    # --- Türk (29-52), İngiliz (53-76) ve Alman (77-100) mutfağı ---
+    "Ezogelin Soup": {"tr": "Ezogelin çorbası", "de": "Ezogelin-Suppe"},
+    "Lentil Patties": {"tr": "Mercimek köftesi", "de": "Linsenbällchen"},
+    "Turkish Meatballs": {"tr": "Köfte", "de": "Türkische Hackfleischbällchen"},
+    "Imam Bayildi": {"tr": "İmam bayıldı", "de": "Gefüllte Aubergine (Imam Bayildi)"},
+    "Karniyarik": {"tr": "Karnıyarık", "de": "Aubergine mit Hackfleischfüllung"},
+    "Turkish Bean Stew": {"tr": "Kuru fasulye", "de": "Türkischer Bohneneintopf"},
+    "Chickpea Stew": {"tr": "Nohut yemeği", "de": "Kichererbseneintopf"},
+    "Turkish Poached Eggs": {"tr": "Çılbır", "de": "Türkische pochierte Eier"},
+    "Cacik": {"tr": "Cacık", "de": "Joghurt mit Gurke (Cacık)"},
+    "Bulgur Pilaf": {"tr": "Bulgur pilavı", "de": "Bulgur-Pilaw"},
+    "Turkish Rice Pudding": {"tr": "Sütlaç", "de": "Türkischer Milchreis"},
+    "Stuffed Cabbage Rolls": {"tr": "Lahana sarması", "de": "Gefüllte Kohlblätter"},
+    "Spinach Borek": {"tr": "Ispanaklı börek", "de": "Spinat-Börek"},
+    "Zucchini Fritters": {"tr": "Mücver", "de": "Zucchinipuffer"},
+    "Fried Eggplant with Tomato Sauce": {"tr": "Şakşuka", "de": "Gebratene Aubergine mit Tomatensoße"},
+    "Leeks in Olive Oil": {"tr": "Zeytinyağlı pırasa", "de": "Lauch in Olivenöl"},
+    "Peas with Meat": {"tr": "Etli bezelye", "de": "Erbsen mit Rindfleisch"},
+    "Spinach with Rice": {"tr": "Ispanak yemeği", "de": "Spinat mit Reis"},
+    "Tas Kebab": {"tr": "Tas kebabı", "de": "Rindfleischschmorgericht (Tas Kebap)"},
+    "Yogurt Soup": {"tr": "Yayla çorbası", "de": "Joghurtsuppe"},
+    "Rice with Chickpeas": {"tr": "Nohutlu pilav", "de": "Reis mit Kichererbsen"},
+    "Potato Patties": {"tr": "Patates köftesi", "de": "Kartoffelfrikadellen"},
+    "Steamed Fish Stew": {"tr": "Balık buğulama", "de": "Gedünsteter Fisch mit Gemüse"},
+    "Turkish Chicken Soup": {"tr": "Terbiyeli tavuk çorbası", "de": "Türkische Hühnersuppe"},
+    "Cottage Pie": {"tr": "Kıymalı patates püresi turtası (Cottage Pie)", "de": "Hackfleisch-Kartoffelauflauf (Cottage Pie)"},
+    "Bangers and Mash": {"tr": "Sosis ve patates püresi", "de": "Würstchen mit Kartoffelpüree"},
+    "Full English Breakfast": {"tr": "İngiliz kahvaltısı", "de": "Englisches Frühstück"},
+    "Fish and Chips": {"tr": "Balık ve patates kızartması", "de": "Fisch mit Pommes"},
+    "Toad in the Hole": {"tr": "Hamur içinde sosis (Toad in the Hole)", "de": "Würstchen im Teig (Toad in the Hole)"},
+    "Yorkshire Pudding": {"tr": "Yorkshire pudingi", "de": "Yorkshire Pudding"},
+    "Leek and Potato Soup": {"tr": "Pırasa ve patates çorbası", "de": "Lauch-Kartoffel-Suppe"},
+    "Green Pea Soup": {"tr": "Bezelye çorbası", "de": "Grüne Erbsensuppe"},
+    "Welsh Rarebit": {"tr": "Galler usulü peynirli tost", "de": "Überbackener Käsetoast (Welsh Rarebit)"},
+    "Scrambled Eggs on Toast": {"tr": "Kızarmış ekmek üzerinde çırpılmış yumurta", "de": "Rührei auf Toast"},
+    "Jacket Potato with Beans and Cheese": {"tr": "Fasulyeli ve peynirli fırın patates", "de": "Ofenkartoffel mit Bohnen und Käse"},
+    "Beans on Toast": {"tr": "Kızarmış ekmek üzerinde fasulye", "de": "Bohnen auf Toast"},
+    "Cheese and Onion Pie": {"tr": "Peynirli ve soğanlı turta", "de": "Käse-Zwiebel-Pastete"},
+    "Fish Pie": {"tr": "Balıklı fırın püresi (Fish Pie)", "de": "Fischauflauf mit Kartoffelpüree"},
+    "Chicken and Leek Pie": {"tr": "Tavuklu ve pırasalı turta", "de": "Hähnchen-Lauch-Pastete"},
+    "Bubble and Squeak": {"tr": "Patates ve lahana kızartması (Bubble and Squeak)", "de": "Kartoffel-Kohl-Pfanne (Bubble and Squeak)"},
+    "Scones": {"tr": "Scone", "de": "Scones"},
+    "Apple Crumble": {"tr": "Elmalı crumble", "de": "Apfel-Crumble"},
+    "Banana Bread": {"tr": "Muzlu kek", "de": "Bananenbrot"},
+    "Broccoli and Cheese Soup": {"tr": "Brokolili ve peynirli çorba", "de": "Brokkoli-Käse-Suppe"},
+    "Chicken and Mushroom Pie": {"tr": "Tavuklu ve mantarlı turta", "de": "Hähnchen-Pilz-Pastete"},
+    "Kedgeree": {"tr": "Balıklı ve yumurtalı pilav (Kedgeree)", "de": "Reis mit Fisch und Ei (Kedgeree)"},
+    "Cornish Pasty": {"tr": "Etli ve patatesli el turtası (Cornish Pasty)", "de": "Gefüllte Teigtasche (Cornish Pasty)"},
+    "Beef Hotpot": {"tr": "Etli ve patatesli güveç (Hotpot)", "de": "Rindfleisch-Kartoffel-Eintopf (Hotpot)"},
+    "German Potato Salad": {"tr": "Alman usulü patates salatası", "de": "Kartoffelsalat"},
+    "Potato Pancakes": {"tr": "Patates rösti (Kartoffelpuffer)", "de": "Kartoffelpuffer"},
+    "Chicken Schnitzel": {"tr": "Tavuk şinitzel", "de": "Hähnchenschnitzel"},
+    "Cheese Spaetzle": {"tr": "Peynirli şpetzle", "de": "Käsespätzle"},
+    "Bratwurst with Sauerkraut": {"tr": "Lahana turşulu sosis (Bratwurst)", "de": "Bratwurst mit Sauerkraut"},
+    "Farmer's Breakfast": {"tr": "Çiftçi kahvaltısı (Bauernfrühstück)", "de": "Bauernfrühstück"},
+    "German Red Cabbage": {"tr": "Alman usulü kırmızı lahana", "de": "Rotkohl"},
+    "Goulash Soup": {"tr": "Gulaş çorbası", "de": "Gulaschsuppe"},
+    "German Lentil Stew": {"tr": "Alman usulü mercimek yahnisi", "de": "Linseneintopf"},
+    "Pea Soup with Sausage": {"tr": "Sosisli bezelye çorbası", "de": "Erbsensuppe mit Wurst"},
+    "Tarte Flambee": {"tr": "Alsas usulü ince pizza (Flammkuchen)", "de": "Flammkuchen"},
+    "Apple Pancakes": {"tr": "Elmalı krep (Apfelpfannkuchen)", "de": "Apfelpfannkuchen"},
+    "German Apple Cake": {"tr": "Alman usulü elmalı kek", "de": "Apfelkuchen"},
+    "Kaiserschmarrn": {"tr": "Parçalanmış tatlı krep (Kaiserschmarrn)", "de": "Kaiserschmarrn"},
+    "Pan-fried Fish with Butter Potatoes": {"tr": "Tereyağlı patatesli tava balık", "de": "Gebratener Fisch mit Butterkartoffeln"},
+    "German Cabbage Rolls": {"tr": "Alman usulü lahana dolması", "de": "Kohlrouladen"},
+    "Meatballs in Cream Sauce": {"tr": "Kremalı soslu köfte (Königsberger Klopse)", "de": "Königsberger Klopse"},
+    "Frikadellen": {"tr": "Alman köftesi (Frikadellen)", "de": "Frikadellen"},
+    "Cheese and Leek Soup": {"tr": "Peynirli pırasa çorbası", "de": "Käse-Lauch-Suppe"},
+    "Creamy Mushrooms": {"tr": "Kremalı mantar", "de": "Rahmchampignons"},
+    "Peas and Carrots": {"tr": "Bezelyeli havuç sote", "de": "Erbsen und Möhren"},
+    "German Potato Soup": {"tr": "Alman usulü patates çorbası", "de": "Kartoffelsuppe"},
+    "Bread Dumplings": {"tr": "Ekmek köftesi (Semmelknödel)", "de": "Semmelknödel"},
+    "Strammer Max": {"tr": "Yumurtalı tost (Strammer Max)", "de": "Strammer Max"},
 }
 
 
@@ -808,6 +917,295 @@ RECIPE_STEPS = {
     "Chicken Vegetable Casserole": {
         "tr": ["Malzemeleri doğrayın", "Güveç kabında fırında pişirin"],
         "de": ["Die Zutaten klein schneiden", "In einer Auflaufform im Ofen backen"],
+    },
+    # --- Türk (29-52), İngiliz (53-76) ve Alman (77-100) mutfağı ---
+    "Ezogelin Soup": {
+        "tr": ["Soğanı ve domatesi kavurun", "Mercimek, bulgur, pirinç ve suyu ekleyip yumuşayana kadar pişirin"],
+        "de": ["Zwiebel und Tomate anschwitzen", "Linsen, Bulgur, Reis und Wasser dazugeben und weich köcheln lassen"],
+    },
+    "Lentil Patties": {
+        "tr": ["Mercimeği haşlayıp bulguru karıştırın", "Kavrulmuş soğanla yoğurup köfte şekli verin"],
+        "de": ["Die Linsen kochen und den Bulgur unterrühren", "Mit angeschwitzter Zwiebel vermengen und zu Bällchen formen"],
+    },
+    "Turkish Meatballs": {
+        "tr": ["Kıymayı rendelenmiş soğan, ekmek ve yumurtayla yoğurun", "Köfte şekli verip tavada pişirin"],
+        "de": ["Das Hackfleisch mit geriebener Zwiebel, Brot und Ei verkneten", "Zu Bällchen formen und in der Pfanne braten"],
+    },
+    "Imam Bayildi": {
+        "tr": ["Patlıcanları kızartıp ortalarını yarın", "Kavrulmuş soğan, sarımsak ve domatesle doldurup fırında pişirin"],
+        "de": ["Die Auberginen braten und aufschneiden", "Mit angeschwitzter Zwiebel, Knoblauch und Tomate füllen und backen"],
+    },
+    "Karniyarik": {
+        "tr": ["Patlıcanları kızartıp ortalarını yarın", "Soğan ve domatesle pişirilmiş kıymayla doldurup fırında pişirin"],
+        "de": ["Die Auberginen braten und aufschneiden", "Mit Hackfleisch, Zwiebel und Tomate füllen und backen"],
+    },
+    "Turkish Bean Stew": {
+        "tr": ["Fasulyeleri bir gece ıslatıp haşlayın", "Kavrulmuş soğan ve domatesi ekleyip kısık ateşte pişirin"],
+        "de": ["Die Bohnen über Nacht einweichen und kochen", "Angeschwitzte Zwiebel und Tomate dazugeben und köcheln lassen"],
+    },
+    "Chickpea Stew": {
+        "tr": ["Nohutları ıslatıp haşlayın", "Soğan, domates ve tereyağıyla suyunu çekene kadar pişirin"],
+        "de": ["Die Kichererbsen einweichen und kochen", "Mit Zwiebel, Tomate und Butter sämig garen"],
+    },
+    "Turkish Poached Eggs": {
+        "tr": ["Yumurtaları haşlayıp sarımsaklı yoğurdun üzerine koyun", "Üzerine eritilmiş tereyağı gezdirin"],
+        "de": ["Die Eier pochieren und auf Knoblauchjoghurt setzen", "Mit geschmolzener Butter beträufeln"],
+    },
+    "Cacik": {
+        "tr": ["Salatalığı rendeleyip sarımsağı ezin", "Yoğurt ve biraz suyla karıştırın"],
+        "de": ["Die Gurke reiben und den Knoblauch zerdrücken", "Mit Joghurt und etwas Wasser verrühren"],
+    },
+    "Bulgur Pilaf": {
+        "tr": ["Soğanı ve domatesi tereyağında kavurun", "Bulgur ve suyu ekleyip suyunu çekene kadar pişirin"],
+        "de": ["Zwiebel und Tomate in Butter anschwitzen", "Bulgur und Wasser dazugeben und garen, bis es aufgesogen ist"],
+    },
+    "Turkish Rice Pudding": {
+        "tr": ["Pirinci suda yumuşayana kadar pişirin", "Süt ve şekeri ekleyip koyulaşana kadar pişirin, soğutun"],
+        "de": ["Den Reis in Wasser weich kochen", "Milch und Zucker dazugeben, sämig köcheln lassen und kühlen"],
+    },
+    "Stuffed Cabbage Rolls": {
+        "tr": ["Lahana yapraklarını haşlayın", "Pirinç, kıyma ve soğanla sarıp kısık ateşte pişirin"],
+        "de": ["Die Kohlblätter blanchieren", "Mit Reis, Hackfleisch und Zwiebel aufrollen und schmoren"],
+    },
+    "Spinach Borek": {
+        "tr": ["İnce bir hamur açıp ıspanak ve peynirle doldurun", "Üzerine yumurta sürüp fırında pişirin"],
+        "de": ["Einen dünnen Teig ausrollen und mit Spinat und Käse füllen", "Mit Ei bestreichen und backen"],
+    },
+    "Zucchini Fritters": {
+        "tr": ["Kabakları rendeleyip yumurta, un ve peynirle karıştırın", "Kaşıkla tavaya döküp kızartın"],
+        "de": ["Die Zucchini reiben und mit Ei, Mehl und Käse vermengen", "Löffelweise in der Pfanne ausbacken"],
+    },
+    "Fried Eggplant with Tomato Sauce": {
+        "tr": ["Patlıcan ve kabak küplerini kızartın", "Üzerine sarımsaklı domates sosu dökün"],
+        "de": ["Auberginen- und Zucchiniwürfel braten", "Mit einer Knoblauch-Tomaten-Soße übergießen"],
+    },
+    "Leeks in Olive Oil": {
+        "tr": ["Pırasa ve havucu doğrayıp zeytinyağında kavurun", "Pirinç, su ve limon suyunu ekleyip pişirin"],
+        "de": ["Lauch und Karotte schneiden und in Olivenöl anschwitzen", "Reis, Wasser und Zitronensaft dazugeben und köcheln lassen"],
+    },
+    "Peas with Meat": {
+        "tr": ["Eti soğanla kavurun", "Bezelye, havuç, patates ve suyu ekleyip yumuşayana kadar pişirin"],
+        "de": ["Das Rindfleisch mit Zwiebel anbraten", "Erbsen, Karotte, Kartoffel und Wasser dazugeben und weich garen"],
+    },
+    "Spinach with Rice": {
+        "tr": ["Soğanı kavurup doğranmış ıspanağı ekleyin", "Pirinç ve su ekleyip pişirin, yoğurtla servis edin"],
+        "de": ["Die Zwiebel anschwitzen und den gehackten Spinat dazugeben", "Reis und Wasser einrühren, garen und mit Joghurt servieren"],
+    },
+    "Tas Kebab": {
+        "tr": ["Kuşbaşı eti soğanla kavurun", "Domates, biber ve suyu ekleyip yumuşayana kadar pişirin"],
+        "de": ["Die Rindfleischwürfel mit Zwiebel anbraten", "Tomate, Paprika und Wasser dazugeben und weich schmoren"],
+    },
+    "Yogurt Soup": {
+        "tr": ["Pirinci suda haşlayın", "Yoğurt, yumurta ve unu çırpıp tencereye ekleyin, tereyağıyla bitirin"],
+        "de": ["Den Reis in Wasser kochen", "Joghurt, Ei und Mehl verquirlen, in den Topf rühren und mit Butter abschließen"],
+    },
+    "Rice with Chickpeas": {
+        "tr": ["Pirinci tereyağında kavurun", "Haşlanmış nohut ve suyu ekleyip suyunu çekene kadar pişirin"],
+        "de": ["Den Reis in Butter anschwitzen", "Gekochte Kichererbsen und Wasser dazugeben und garen"],
+    },
+    "Potato Patties": {
+        "tr": ["Haşlanmış patatesleri yumurta, un ve soğanla ezin", "Köfte şekli verip kızartın"],
+        "de": ["Gekochte Kartoffeln mit Ei, Mehl und Zwiebel zerdrücken", "Zu Frikadellen formen und braten"],
+    },
+    "Steamed Fish Stew": {
+        "tr": ["Tencereye soğan, biber ve domatesi dizip balığı üzerine koyun", "Limon suyu ekleyip kapağını kapatın ve buğulayın"],
+        "de": ["Zwiebel, Paprika und Tomate in eine Pfanne schichten und den Fisch darauflegen", "Zitronensaft dazugeben, zudecken und dünsten"],
+    },
+    "Turkish Chicken Soup": {
+        "tr": ["Tavuğu havuçla haşlayıp didikleyin", "Yumurta, limon ve unla terbiye edin"],
+        "de": ["Das Hähnchen mit Karotte kochen und zerpflücken", "Mit Ei, Zitrone und Mehl binden"],
+    },
+    "Cottage Pie": {
+        "tr": ["Kıymayı soğan, havuç ve bezelyeyle pişirin", "Üzerini patates püresiyle kaplayıp fırında pişirin"],
+        "de": ["Das Hackfleisch mit Zwiebel, Karotte und Erbsen garen", "Mit Kartoffelpüree bedecken und backen"],
+    },
+    "Bangers and Mash": {
+        "tr": ["Sosisleri kızartıp soğanlı sos hazırlayın", "Süt ve tereyağıyla ezilmiş patatesle servis edin"],
+        "de": ["Die Würstchen braten und eine Zwiebelsoße zubereiten", "Mit Kartoffelpüree aus Milch und Butter servieren"],
+    },
+    "Full English Breakfast": {
+        "tr": ["Sosis, mantar, domates ve yumurtaları kızartın", "Sıcak fasulye ve kızarmış ekmekle servis edin"],
+        "de": ["Würstchen, Pilze, Tomate und Eier braten", "Mit warmen Bohnen und Toast servieren"],
+    },
+    "Fish and Chips": {
+        "tr": ["Patatesleri çubuk şeklinde kesip kızartın", "Balığı un ve yumurtalı hamura batırıp kızartın"],
+        "de": ["Die Kartoffeln in Stäbchen schneiden und frittieren", "Den Fisch in Mehl-Ei-Teig tauchen und frittieren"],
+    },
+    "Toad in the Hole": {
+        "tr": ["Sosisleri fırın kabında kızartın", "Üzerine un, yumurta ve süt hamurunu döküp fırında pişirin"],
+        "de": ["Die Würstchen in einer Auflaufform anbraten", "Einen Teig aus Mehl, Ei und Milch darübergießen und backen"],
+    },
+    "Yorkshire Pudding": {
+        "tr": ["Un, yumurta ve sütü çırparak hamur yapın", "Çok sıcak, yağlanmış kalıba döküp kabarana kadar pişirin"],
+        "de": ["Mehl, Eier und Milch zu einem Teig verquirlen", "In eine sehr heiße, geölte Form gießen und backen, bis er aufgeht"],
+    },
+    "Leek and Potato Soup": {
+        "tr": ["Pırasa ve soğanı kavurup patates ve su ekleyin", "Pişirip blenderdan geçirin, kremayı karıştırın"],
+        "de": ["Lauch und Zwiebel anschwitzen, Kartoffel und Wasser dazugeben", "Köcheln lassen, pürieren und die Sahne einrühren"],
+    },
+    "Green Pea Soup": {
+        "tr": ["Bezelye, soğan ve patatesi suda pişirin", "Pürüzsüz olana kadar blenderdan geçirip kremayı ekleyin"],
+        "de": ["Erbsen, Zwiebel und Kartoffel in Wasser kochen", "Fein pürieren und die Sahne dazugeben"],
+    },
+    "Welsh Rarebit": {
+        "tr": ["Tereyağı, un, süt ve peynirle peynir sosu yapın", "Kızarmış ekmeğe sürüp üzeri kızarana kadar fırınlayın"],
+        "de": ["Aus Butter, Mehl, Milch und Käse eine Käsesoße kochen", "Auf Toast streichen und goldbraun überbacken"],
+    },
+    "Scrambled Eggs on Toast": {
+        "tr": ["Yumurtaları sütle çırpıp tereyağında yavaşça pişirin", "Tereyağlı kızarmış ekmek üzerinde servis edin"],
+        "de": ["Die Eier mit Milch verquirlen und langsam in Butter stocken lassen", "Auf gebuttertem Toast servieren"],
+    },
+    "Jacket Potato with Beans and Cheese": {
+        "tr": ["Patatesi kabuğuyla yumuşayana kadar fırında pişirin", "Ortasını açıp sıcak fasulye ve rendelenmiş peynirle doldurun"],
+        "de": ["Die Kartoffel mit Schale weich backen", "Aufschneiden und mit warmen Bohnen und geriebenem Käse füllen"],
+    },
+    "Beans on Toast": {
+        "tr": ["Fasulyeleri tavada ısıtın", "Tereyağlı kızarmış ekmeğin üzerine dökün"],
+        "de": ["Die Bohnen in einem Topf erwärmen", "Über gebutterten Toast geben"],
+    },
+    "Cheese and Onion Pie": {
+        "tr": ["Un ve tereyağıyla hamur hazırlayın", "Peynir, soğan ve haşlanmış patatesle doldurup fırında pişirin"],
+        "de": ["Aus Mehl und Butter einen Mürbeteig zubereiten", "Mit Käse, Zwiebel und gekochter Kartoffel füllen und backen"],
+    },
+    "Fish Pie": {
+        "tr": ["Balığı sütte haşlayıp bezelyeyle karıştırın", "Üzerini patates püresi ve tereyağıyla kaplayıp fırında pişirin"],
+        "de": ["Den Fisch in Milch pochieren und mit Erbsen mischen", "Mit Kartoffelpüree und Butter bedecken und backen"],
+    },
+    "Chicken and Leek Pie": {
+        "tr": ["Tavuk ve pırasayı kremalı sosta pişirin", "Un ve tereyağından yapılan hamurla kapatıp fırında pişirin"],
+        "de": ["Hähnchen und Lauch in einer Sahnesoße garen", "Mit einem Teig aus Mehl und Butter abdecken und backen"],
+    },
+    "Bubble and Squeak": {
+        "tr": ["Patates püresini pişmiş lahana ve soğanla karıştırın", "Tereyağında iki tarafı da çıtır olana kadar kızartın"],
+        "de": ["Kartoffelpüree mit gekochtem Kohl und Zwiebel mischen", "In Butter von beiden Seiten knusprig braten"],
+    },
+    "Scones": {
+        "tr": ["Tereyağını un ve şekerle ovalayıp süt ekleyin", "Yuvarlak kesip kızarana kadar fırında pişirin"],
+        "de": ["Butter mit Mehl und Zucker verreiben, dann Milch dazugeben", "Kreise ausstechen und goldbraun backen"],
+    },
+    "Apple Crumble": {
+        "tr": ["Elmaları dilimleyip biraz şekerle fırın kabına koyun", "Un, tereyağı ve şekerden yapılan kırıntıyla kaplayıp fırında pişirin"],
+        "de": ["Die Äpfel in Scheiben mit etwas Zucker in eine Form geben", "Mit Streuseln aus Mehl, Butter und Zucker bedecken und backen"],
+    },
+    "Banana Bread": {
+        "tr": ["Muzları ezip yumurta, tereyağı ve şekerle karıştırın", "Unu ekleyip baton kalıbında fırında pişirin"],
+        "de": ["Die Bananen zerdrücken und mit Ei, Butter und Zucker verrühren", "Das Mehl unterheben und in einer Kastenform backen"],
+    },
+    "Broccoli and Cheese Soup": {
+        "tr": ["Brokoli, soğan ve patatesi suda pişirin", "Blenderdan geçirip peyniri çorbada eritin"],
+        "de": ["Brokkoli, Zwiebel und Kartoffel in Wasser kochen", "Pürieren und den Käse in der Suppe schmelzen"],
+    },
+    "Chicken and Mushroom Pie": {
+        "tr": ["Tavuk ve mantarları kremalı sosta pişirin", "Hamurla kapatıp fırında pişirin"],
+        "de": ["Hähnchen und Pilze in einer Sahnesoße garen", "Mit Teig abdecken und backen"],
+    },
+    "Kedgeree": {
+        "tr": ["Pirinci pişirip haşlanmış balığı didikleyin", "Kavrulmuş soğan, tereyağı ve doğranmış haşlanmış yumurtayla karıştırın"],
+        "de": ["Den Reis kochen und den pochierten Fisch zerpflücken", "Mit angeschwitzter Zwiebel, Butter und gehacktem gekochtem Ei vermengen"],
+    },
+    "Cornish Pasty": {
+        "tr": ["Un ve tereyağıyla hamur hazırlayın", "Et, patates ve soğanla doldurup katlayın ve fırında pişirin"],
+        "de": ["Aus Mehl und Butter einen Teig zubereiten", "Mit Rindfleisch, Kartoffel und Zwiebel füllen, zuklappen und backen"],
+    },
+    "Beef Hotpot": {
+        "tr": ["Et, soğan ve havucu tencereye dizin", "Üzerini dilimlenmiş patatesle kaplayıp fırında yavaşça pişirin"],
+        "de": ["Rindfleisch, Zwiebel und Karotte in einen Topf schichten", "Mit Kartoffelscheiben bedecken und langsam im Ofen garen"],
+    },
+    "German Potato Salad": {
+        "tr": ["Patatesleri haşlayıp dilimleyin", "Soğan, salatalık ve sirkeli sosla karıştırın"],
+        "de": ["Die Kartoffeln kochen und in Scheiben schneiden", "Mit Zwiebel, Gurke und einem Essigdressing vermengen"],
+    },
+    "Potato Pancakes": {
+        "tr": ["Patates ve soğanı rendeleyip yumurta ve unla karıştırın", "Yassı şekilde çıtır olana kadar kızartın"],
+        "de": ["Kartoffeln und Zwiebel reiben und mit Ei und Mehl vermengen", "Flache Puffer knusprig braten"],
+    },
+    "Chicken Schnitzel": {
+        "tr": ["Tavuğu inceltip un, yumurta ve galeta ununa bulayın", "Kızarana kadar kızartın"],
+        "de": ["Das Hähnchen plattieren und in Mehl, Ei und Paniermehl wenden", "Goldbraun braten"],
+    },
+    "Cheese Spaetzle": {
+        "tr": ["Un ve yumurtadan hamur yapıp kaynar suya bastırın", "Peynirle kat kat dizip tereyağında kızartılmış soğanla süsleyin"],
+        "de": ["Aus Mehl und Eiern einen Teig machen und ins kochende Wasser drücken", "Mit Käse schichten und mit in Butter gerösteten Zwiebeln belegen"],
+    },
+    "Bratwurst with Sauerkraut": {
+        "tr": ["Sosisleri kızartın", "Soğanla pişirilmiş lahana turşusuyla servis edin"],
+        "de": ["Die Bratwürste braten", "Mit Sauerkraut servieren, das mit Zwiebel geschmort wurde"],
+    },
+    "Farmer's Breakfast": {
+        "tr": ["Haşlanmış patates dilimlerini soğan ve sosisle kızartın", "Üzerine çırpılmış yumurta döküp pişirin"],
+        "de": ["Gekochte Kartoffelscheiben mit Zwiebel und Wurst braten", "Verquirlte Eier darübergießen und stocken lassen"],
+    },
+    "German Red Cabbage": {
+        "tr": ["Kırmızı lahana, elma ve soğanı doğrayın", "Biraz şeker ve sirkeyle kısık ateşte pişirin"],
+        "de": ["Rotkohl, Apfel und Zwiebel schneiden", "Mit etwas Zucker und Essig langsam schmoren"],
+    },
+    "Goulash Soup": {
+        "tr": ["Eti soğanla kavurun", "Biber, patates, domates ve suyu ekleyip kısık ateşte pişirin"],
+        "de": ["Das Rindfleisch mit Zwiebel anbraten", "Paprika, Kartoffeln, Tomate und Wasser dazugeben und köcheln lassen"],
+    },
+    "German Lentil Stew": {
+        "tr": ["Mercimeği havuç, patates ve pırasayla pişirin", "Dilimlenmiş sosisi ekleyip kısık ateşte pişirin"],
+        "de": ["Die Linsen mit Karotte, Kartoffel und Lauch kochen", "Wurstscheiben dazugeben und köcheln lassen"],
+    },
+    "Pea Soup with Sausage": {
+        "tr": ["Bezelye, patates ve havucu yumuşayana kadar pişirin", "Bir kısmını ezip dilimlenmiş sosisi ekleyin"],
+        "de": ["Erbsen, Kartoffel und Karotte weich kochen", "Teilweise pürieren und Wurstscheiben dazugeben"],
+    },
+    "Tarte Flambee": {
+        "tr": ["İnce bir hamur açıp üzerine krema sürün", "Soğanla kaplayıp çok sıcak fırında pişirin"],
+        "de": ["Einen dünnen Teig ausrollen und mit Sahne bestreichen", "Mit Zwiebeln belegen und sehr heiß backen"],
+    },
+    "Apple Pancakes": {
+        "tr": ["Un, yumurta ve sütten hamur yapın", "Tavada elma dilimleri ekleyip üzerine şeker serpin"],
+        "de": ["Aus Mehl, Eiern und Milch einen Teig machen", "In der Pfanne Apfelscheiben dazugeben und mit Zucker bestreuen"],
+    },
+    "German Apple Cake": {
+        "tr": ["Un, tereyağı, şeker ve yumurtayla kek hamuru yapın", "Üzerine elma dilimleri dizip fırında pişirin"],
+        "de": ["Aus Mehl, Butter, Zucker und Eiern einen Rührteig machen", "Mit Apfelscheiben belegen und backen"],
+    },
+    "Kaiserschmarrn": {
+        "tr": ["Tereyağında kalın bir krep pişirin", "Parçalara ayırıp üzerine şeker serpin"],
+        "de": ["Einen dicken Pfannkuchen in Butter backen", "In Stücke reißen und mit Zucker bestreuen"],
+    },
+    "Pan-fried Fish with Butter Potatoes": {
+        "tr": ["Patatesleri haşlayıp tereyağıyla harmanlayın", "Balığı kızartıp limonla servis edin"],
+        "de": ["Die Kartoffeln kochen und in Butter schwenken", "Den Fisch braten und mit Zitrone servieren"],
+    },
+    "German Cabbage Rolls": {
+        "tr": ["Lahana yapraklarını haşlayıp et, soğan, yumurta ve ekmekle doldurun", "Sarıp kızartın ve kısık ateşte pişirin"],
+        "de": ["Kohlblätter blanchieren und mit Rindfleisch, Zwiebel, Ei und Brot füllen", "Aufrollen, anbraten und schmoren"],
+    },
+    "Meatballs in Cream Sauce": {
+        "tr": ["Et, soğan, yumurta ve ekmekten köfte yapıp haşlayın", "Limonlu krema sosu hazırlayıp üzerine dökün"],
+        "de": ["Aus Rindfleisch, Zwiebel, Ei und Brot Klopse formen und garziehen lassen", "Eine Sahnesoße mit Zitrone zubereiten und darübergeben"],
+    },
+    "Frikadellen": {
+        "tr": ["Eti soğan, yumurta ve ıslatılmış ekmekle karıştırın", "Yassı köfteler yapıp kızartın"],
+        "de": ["Das Rindfleisch mit Zwiebel, Ei und eingeweichtem Brot vermengen", "Flache Frikadellen formen und braten"],
+    },
+    "Cheese and Leek Soup": {
+        "tr": ["Kıymayı soğan ve pırasayla kavurun", "Su ekleyip peyniri eritin ve kremayı karıştırın"],
+        "de": ["Das Hackfleisch mit Zwiebel und Lauch anbraten", "Wasser dazugeben, den Käse schmelzen und die Sahne einrühren"],
+    },
+    "Creamy Mushrooms": {
+        "tr": ["Mantarları ve soğanı tereyağında kızartın", "Kremayı ekleyip koyulaşana kadar pişirin"],
+        "de": ["Pilze und Zwiebel in Butter braten", "Sahne dazugeben und sämig einkochen"],
+    },
+    "Peas and Carrots": {
+        "tr": ["Havuç ve bezelyeyi az suda pişirin", "Tereyağı ve bir tutam şekerle parlatın"],
+        "de": ["Möhren und Erbsen in wenig Wasser garen", "Mit Butter und einer Prise Zucker glasieren"],
+    },
+    "German Potato Soup": {
+        "tr": ["Patates, havuç, pırasa ve soğanı suda pişirin", "Bir kısmını ezip dilimlenmiş sosisi ekleyin"],
+        "de": ["Kartoffeln, Karotte, Lauch und Zwiebel in Wasser kochen", "Teilweise zerstampfen und Wurstscheiben dazugeben"],
+    },
+    "Bread Dumplings": {
+        "tr": ["Ekmeği sütte ıslatıp yumurta ve tereyağında kavrulmuş soğanla karıştırın", "Köfte şekli verip suda haşlayın"],
+        "de": ["Das Brot in Milch einweichen und mit Ei und in Butter angeschwitzter Zwiebel vermengen", "Zu Knödeln formen und in Wasser garziehen lassen"],
+    },
+    "Strammer Max": {
+        "tr": ["Tereyağında yumurta kızartın", "Tereyağlı bir dilim ekmeğin üzerine koyun"],
+        "de": ["Ein Spiegelei in Butter braten", "Auf eine gebutterte Brotscheibe legen"],
     },
 }
 
