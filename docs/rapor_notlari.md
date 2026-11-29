@@ -829,7 +829,11 @@ Ekip üyelerinin onayıyla üç branch `main`'in güncel hâline getirildi:
 | `feature/inventory` | `fab16905` | `7f7d8615` |
 | `feature/recipe-engine` | `ade9b3e1` | `7f7d8615` |
 
-`7f7d8615`'te `main`'deki 218 testin hepsi geçiyordu. Bu adımla her branch'e sabit sürümlü `requirements.txt`, Kurulum bölümlü `README.md`, `docs/rapor_virtual_environment.md` ve bugünkü bütün düzeltmeler geldi; `feature/image-recognition`'daki eski `fridgemind/requirements.txt` kalktı (`main`'de daha önce silinmişti, §8.6).
+`7f7d8615`'te `main`'deki 218 testin hepsi geçiyordu.
+
+**İkinci ileri sarma:** Bu bölümün notları 4. kişinin branch'inde yazılıp `main`'e birleştirilince (`e32b3ef3`) `main` yeniden bir adım ilerledi. Üç branch'e arada yeni commit gelmediği kontrol edilip yine zorlamasız olarak `e32b3ef3`'e ileri sarıldı (`7f7d8615..e32b3ef3`). Yalnız rapor notları değişmişti; kodda değişiklik yoktu.
+
+Her rapor notu commit'i `main`'i yeniden ilerlettiği için branch'ler bu tür doküman commit'lerinden sonra kısa süreliğine `main`'in gerisinde kalabilir. Bu notun eklendiği gönderimde de branch'ler aynı şekilde `main`'in son hâline ileri sarıldı; kod ve paket listesi bütün branch'lerde aynıdır. Bu adımla her branch'e sabit sürümlü `requirements.txt`, Kurulum bölümlü `README.md`, `docs/rapor_virtual_environment.md` ve bugünkü bütün düzeltmeler geldi; `feature/image-recognition`'daki eski `fridgemind/requirements.txt` kalktı (`main`'de daha önce silinmişti, §8.6).
 
 ### 15.3 Ekip üyelerinin yapması gerekenler
 
@@ -845,7 +849,7 @@ Branch başına ayrı sanal ortam gerekmez; ayrı ortam ancak iki branch aynı p
 |---|---|
 | Final kabul testleri T01–T16 | **15/15 geçti**; T16 ekip onayı bekleniyor |
 | `main`'deki tüm testler (görüntü tanıma dahil) | **218/218 geçti** |
-| Feature branch'leri | Üçü de `7f7d8615`'e eşitlendi; aynı `requirements.txt`'i kullanıyor |
+| Feature branch'leri | Dördü de `main`'in son hâline eşitlendi; aynı `requirements.txt`'i kullanıyor |
 
 **Kalan işler:**
 - Ekip onayı (`docs/kabul_testleri/README.md` sonundaki tablo).
