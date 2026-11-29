@@ -285,7 +285,10 @@ def test_most_cooked_chart_and_empty():
     assert most_cooked_chart([]) is None
     spec = most_cooked_chart([("Omelette", 3), ("Menemen", 1)], label_fn=str.upper).to_dict()
     assert {v["label"] for v in spec["data"]["values"]} == {"OMELETTE", "MENEMEN"}
-    assert spec["encoding"]["y"]["sort"] == "-x" and spec["mark"]["size"] == 48
+    assert spec["encoding"]["y"]["sort"] == {"field": "rank", "order": "ascending"}
+    assert [v["label"] for v in sorted(spec["data"]["values"], key=lambda v: v["rank"])] == ["OMELETTE", "MENEMEN"]
+    assert spec["mark"]["size"] == 48 and spec["height"] == 260
+    assert spec["encoding"]["y"]["axis"]["labelLimit"] == 280
 
 
 def test_cooks_per_week_chart_keeps_chronological_labels_and_zero_weeks():
