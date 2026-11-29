@@ -1,47 +1,86 @@
-"""analytics modülü testleri"""
+"""analytics modülü testleri (V3 sözleşmesi)"""
 
-import pytest
 from datetime import date, timedelta
 
+import matplotlib.pyplot as plt
+import pytest
+from matplotlib.figure import Figure
+
 from fridgemind.analytics import (
+    get_expired,
     get_expiring_soon,
+    get_top_wasted_ingredients,
+    plot_consumption_by_ingredient,
+    plot_period,
+    plot_waste_by_reason,
+    summarize_by_period,
     summarize_consumption,
     summarize_waste,
-    get_top_wasted_ingredients,
+    summary_rows,
 )
-
 
 TODAY = date.today().isoformat()
 
 
-# --- get_expiring_soon ---
+def day(offset: int) -> str:
+    return (date.today() + timedelta(days=offset)).isoformat()
+
+
+def ing(name, expiry, quantity=1.0, unit="piece"):
+    return {"name": name, "quantity": quantity, "unit": unit, "expiry_date": expiry}
+
+
+# --- 4.9 get_expiring_soon / get_expired ---
 def test_expiring_soon_returns_empty_for_empty_list():
     assert get_expiring_soon([], TODAY) == []
 
 
 def test_expiring_soon_ignores_none_expiry():
-    ings = [{"name": "egg", "expiry_date": None}]
-    assert get_expiring_soon(ings, TODAY, days=3) == []
+    assert get_expiring_soon([ing("egg", None)], TODAY, days=3) == []
 
 
 def test_expiring_soon_catches_near_expiry():
-    from datetime import timedelta
-    soon = (date.today() + timedelta(days=2)).isoformat()
-    ings = [{"name": "milk", "expiry_date": soon}]
-    result = get_expiring_soon(ings, TODAY, days=3)
-    assert len(result) == 1
-    assert result[0]["name"] == "milk"
+    result = get_expiring_soon([ing("milk", day(2))], TODAY, days=3)
+    assert [r["name"] for r in result] == ["milk"]
+    assert result[0]["days_left"] == 2
 
 
 def test_expiring_soon_ignores_far_expiry():
-    far = (date.today() + timedelta(days=30)).isoformat()
-    ings = [{"name": "cheese", "expiry_date": far}]
-    assert get_expiring_soon(ings, TODAY, days=3) == []
+    assert get_expiring_soon([ing("cheese", day(30))], TODAY, days=3) == []
 
 
-# --- summarize_consumption ---
+def test_expiring_soon_window_today_to_plus_three():
+    items = [ing("past", day(-1)), ing("today", day(0)),
+             ing("plus3", day(3)), ing("plus4", day(4))]
+    names = [r["name"] for r in get_expiring_soon(items, TODAY, days=3)]
+    assert names == ["today", "plus3"]
+
+
+def test_expiring_soon_excludes_zero_stock():
+    assert get_expiring_soon([ing("egg", day(1), quantity=0)], TODAY) == []
+
+
+def test_expiring_soon_invalid_today_or_dates():
+    assert get_expiring_soon([ing("egg", day(1))], "not-a-date") == []
+    assert get_expiring_soon([ing("egg", "2026/01/01"), ing("x", 20260101)], TODAY) == []
+
+
+def test_expired_only_past_items():
+    items = [ing("past", day(-2)), ing("today", day(0)), ing("none", None)]
+    result = get_expired(items, TODAY)
+    assert [r["name"] for r in result] == ["past"]
+    assert result[0]["days_expired"] == 2
+
+
+def test_expired_excludes_zero_stock():
+    assert get_expired([ing("egg", day(-1), quantity=0)], TODAY) == []
+
+
+# --- 4.11 summarize_consumption / summarize_waste ---
 def test_summarize_consumption_empty():
-    assert summarize_consumption([])["total_events"] == 0
+    s = summarize_consumption([])
+    assert s["total_events"] == 0
+    assert s["total_by_ingredient"] == {}
 
 
 def test_summarize_consumption_counts_used_only():
@@ -51,10 +90,31 @@ def test_summarize_consumption_counts_used_only():
     ]
     s = summarize_consumption(events)
     assert s["total_events"] == 1
-    assert s["total_by_ingredient"]["egg"] == 2.0
+    assert s["total_by_ingredient"][("egg", "piece")] == 2.0
 
 
-# --- summarize_waste ---
+def test_summarize_consumption_keeps_units_separate():
+    events = [
+        {"event_type": "used", "ingredient_name": "milk", "quantity": 1, "unit": "l"},
+        {"event_type": "used", "ingredient_name": "milk", "quantity": 500, "unit": "ml"},
+    ]
+    s = summarize_consumption(events)
+    assert s["total_by_ingredient"] == {("milk", "l"): 1.0, ("milk", "ml"): 500.0}
+    assert s["total_by_unit"] == {"l": 1.0, "ml": 500.0}
+    assert 501.0 not in s["total_by_ingredient"].values()
+
+
+def test_summary_rows_flatten_tuple_keys():
+    s = summarize_consumption([
+        {"event_type": "used", "ingredient_name": "milk", "quantity": 1, "unit": "l"},
+        {"event_type": "used", "ingredient_name": "milk", "quantity": 500, "unit": "ml"},
+    ])
+    assert summary_rows(s) == [
+        {"name": "milk", "unit": "l", "quantity": 1.0},
+        {"name": "milk", "unit": "ml", "quantity": 500.0},
+    ]
+
+
 def test_summarize_waste_empty():
     assert summarize_waste([])["total_events"] == 0
 
@@ -63,25 +123,115 @@ def test_summarize_waste_groups_by_reason():
     events = [
         {"event_type": "wasted", "ingredient_name": "milk", "quantity": 1, "unit": "l", "reason": "expired"},
         {"event_type": "wasted", "ingredient_name": "bread", "quantity": 1, "unit": "piece", "reason": "expired"},
-        {"event_type": "wasted", "ingredient_name": "cheese", "quantity": 1, "unit": "g", "reason": "moldy"},
+        {"event_type": "wasted", "ingredient_name": "cheese", "quantity": 1, "unit": "g", "reason": "spoiled"},
+        {"event_type": "wasted", "ingredient_name": "cheese", "quantity": 1, "unit": "g", "reason": None},
     ]
     s = summarize_waste(events)
-    assert s["total_events"] == 3
-    assert s["by_reason"]["expired"] == 2
+    assert s["total_events"] == 4
+    assert s["by_reason"] == {"expired": 2, "spoiled": 1, "unspecified": 1}
+    assert s["total_by_ingredient"][("cheese", "g")] == 2.0
 
 
-# --- get_top_wasted_ingredients ---
+def test_summaries_ignore_invalid_quantities():
+    events = [
+        {"event_type": "used", "ingredient_name": "egg", "quantity": "abc", "unit": "piece"},
+        {"event_type": "used", "ingredient_name": "egg", "quantity": float("nan"), "unit": "piece"},
+        {"event_type": "used", "ingredient_name": "egg", "quantity": 2, "unit": "piece"},
+    ]
+    assert summarize_consumption(events)["total_by_ingredient"][("egg", "piece")] == 2.0
+
+
+# --- 4.12 get_top_wasted_ingredients ---
 def test_top_wasted_empty():
     assert get_top_wasted_ingredients([]) == []
 
 
-def test_top_wasted_ranking():
+def test_top_wasted_ranking_per_unit():
     events = [
         {"event_type": "wasted", "ingredient_name": "milk", "quantity": 3, "unit": "l"},
         {"event_type": "wasted", "ingredient_name": "egg", "quantity": 5, "unit": "piece"},
         {"event_type": "wasted", "ingredient_name": "bread", "quantity": 1, "unit": "piece"},
+        {"event_type": "wasted", "ingredient_name": "apple", "quantity": 0.5, "unit": "piece"},
     ]
     top = get_top_wasted_ingredients(events, limit=2)
-    assert len(top) == 2
-    assert top[0]["ingredient_name"] == "egg"
-    assert top[1]["ingredient_name"] == "milk"
+    assert [(t["unit"], t["ingredient_name"]) for t in top] == [
+        ("l", "milk"), ("piece", "egg"), ("piece", "bread"),
+    ]
+
+
+def test_top_wasted_does_not_compare_different_units():
+    events = [
+        {"event_type": "wasted", "ingredient_name": "flour", "quantity": 500, "unit": "g"},
+        {"event_type": "wasted", "ingredient_name": "rice", "quantity": 2, "unit": "kg"},
+    ]
+    top = get_top_wasted_ingredients(events, limit=1)
+    assert {(t["ingredient_name"], t["unit"]) for t in top} == {("flour", "g"), ("rice", "kg")}
+
+
+def test_top_wasted_at_most_limit_per_unit():
+    events = [
+        {"event_type": "wasted", "ingredient_name": f"item{i}", "quantity": i + 1, "unit": "g"}
+        for i in range(8)
+    ]
+    top = get_top_wasted_ingredients(events, limit=5)
+    assert len(top) == 5
+    assert top[0]["ingredient_name"] == "item7"
+
+
+# --- 4.13 summarize_by_period ---
+def test_period_daily_chronological_and_by_type():
+    events = [
+        {"event_type": "wasted", "ingredient_name": "milk", "quantity": 0.5, "unit": "l", "event_date": "2026-11-28"},
+        {"event_type": "used", "ingredient_name": "egg", "quantity": 3, "unit": "piece", "event_date": "2026-11-28"},
+        {"event_type": "used", "ingredient_name": "egg", "quantity": 2, "unit": "piece", "event_date": "2026-11-27"},
+        {"event_type": "used", "ingredient_name": "egg", "quantity": 1, "unit": "piece", "event_date": "2026-11-27"},
+        {"event_type": "used", "ingredient_name": "egg", "quantity": 1, "unit": "piece", "event_date": "bad"},
+    ]
+    assert summarize_by_period(events, "day") == [
+        {"date": "2026-11-27", "type": "used", "unit": "piece", "quantity": 3.0},
+        {"date": "2026-11-28", "type": "used", "unit": "piece", "quantity": 3.0},
+        {"date": "2026-11-28", "type": "wasted", "unit": "l", "quantity": 0.5},
+    ]
+
+
+def test_period_weekly_groups_by_monday():
+    events = [
+        {"event_type": "used", "ingredient_name": "egg", "quantity": 1, "unit": "piece", "event_date": "2026-11-23"},
+        {"event_type": "used", "ingredient_name": "egg", "quantity": 2, "unit": "piece", "event_date": "2026-11-29"},
+        {"event_type": "used", "ingredient_name": "egg", "quantity": 4, "unit": "piece", "event_date": "2026-11-30"},
+    ]
+    rows = summarize_by_period(events, "week")
+    assert [(r["date"], r["quantity"]) for r in rows] == [("2026-11-23", 3.0), ("2026-11-30", 4.0)]
+
+
+def test_period_invalid():
+    with pytest.raises(ValueError):
+        summarize_by_period([], "month")
+
+
+# --- 4.16 grafikler: Figure veya None, dosya yazmaz ---
+def test_plots_return_none_for_empty_data():
+    assert plot_consumption_by_ingredient(summarize_consumption([]), "piece") is None
+    assert plot_waste_by_reason(summarize_waste([])) is None
+    assert plot_period([], "piece") is None
+
+
+def test_plots_return_figures_without_files(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    events = [
+        {"event_type": "used", "ingredient_name": "egg", "quantity": 3, "unit": "piece", "event_date": TODAY},
+        {"event_type": "wasted", "ingredient_name": "milk", "quantity": 0.5, "unit": "l",
+         "event_date": TODAY, "reason": "expired"},
+    ]
+    figs = [
+        plot_consumption_by_ingredient(summarize_consumption(events), "piece"),
+        plot_waste_by_reason(summarize_waste(events)),
+        plot_period(summarize_by_period(events), "l"),
+    ]
+    try:
+        assert all(isinstance(f, Figure) for f in figs)
+        assert plot_consumption_by_ingredient(summarize_consumption(events), "kg") is None
+        assert list(tmp_path.iterdir()) == []
+    finally:
+        for f in figs:
+            plt.close(f)

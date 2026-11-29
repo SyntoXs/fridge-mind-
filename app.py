@@ -1,80 +1,152 @@
 """
 app.py — FridgeMind 2.0 Streamlit Arayüzü (Çok Dilli)
-Kişi 4 sorumluluğu: diğer modüllerin fonksiyonlarını çağırır,
-iç mantığı kopyalamaz.
+Kişi 4 sorumluluğu: diğer modüllerin public fonksiyonlarını çağırır,
+iç mantığı kopyalamaz ve SQL çalıştırmaz (V3 §01, §14).
 """
 
-import os
+import hashlib
+import logging
 import sys
 import tempfile
 from datetime import date
+from pathlib import Path
 
 import streamlit as st
 
-# Proje kökünü sys.path'e ekle
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# 4.3 — st.set_page_config ilk Streamlit çağrısıdır.
+st.set_page_config(page_title="FridgeMind 2.0", layout="wide")
 
-# Çeviri modülü
-from fridgemind.translations import (
-    t,
-    set_language,
+ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import matplotlib.pyplot as plt  # noqa: E402
+
+from fridgemind.translations import (  # noqa: E402
+    REASON_VALUES,
+    UNIT_VALUES,
     get_language,
+    set_language,
+    t,
+    translate_event_type,
     translate_ingredient,
     translate_ingredients,
+    translate_reason,
     translate_unit,
-    UNIT_VALUES,
 )
 
-# ---------------------------------------------------------------------------
-# Modül importları
-# ---------------------------------------------------------------------------
-try:
-    from fridgemind.inventory import (
-        init_db,
-        add_ingredient,
-        get_ingredients,
-        update_ingredient,
-        delete_ingredient,
-    )
-except ImportError:
-    st.error(t("inventory_module_missing"))
-    st.stop()
+# 4.2 — Ortak API (Kişi 2 ve Kişi 3). Eksikse uygulama açılmamalı: hata görünür.
+from fridgemind.inventory import (  # noqa: E402
+    add_confirmed_ingredients,
+    add_ingredient,
+    delete_ingredient,
+    get_events,
+    get_ingredients,
+    init_db,
+    record_waste,
+    update_ingredient,
+    use_ingredient,
+)
+from fridgemind.recipe_engine import load_recipes, recommend_recipes  # noqa: E402
 
 try:
-    from fridgemind.recipe_engine import recommend_recipes
-except ImportError:
-    recommend_recipes = None
+    from fridgemind.models import ValidationError  # Kişi 2
+except ImportError:  # pragma: no cover - models her zaman Kişi 2'den gelir
+    ValidationError = ValueError
 
+# Kullanıcı girdisi kaynaklı beklenen hatalar (V3: geçersiz veri ValidationError,
+# record_waste başarısızlıkta istisna).
+INPUT_ERRORS = (ValidationError, ValueError, KeyError)
+
+# 4.3 — Gerçek CV modülü. Bağımlılık (ultralytics/torch) eksikse yalnız
+# fotoğraf sekmesi açıklayıcı hata gösterir; manuel giriş ve tarifler çalışır.
 try:
     from fridgemind.image_recognition import detect_ingredients
-except ImportError:
+    CV_IMPORT_ERROR = None
+except Exception as exc:  # ImportError, OSError (torch DLL) vb.
     detect_ingredients = None
+    CV_IMPORT_ERROR = exc
 
-from fridgemind.analytics import (
+from fridgemind.analytics import (  # noqa: E402
+    get_expired,
     get_expiring_soon,
-    summarize_consumption,
-    summarize_waste,
     get_top_wasted_ingredients,
     plot_consumption_by_ingredient,
+    plot_period,
     plot_waste_by_reason,
+    summarize_by_period,
+    summarize_consumption,
+    summarize_waste,
+    summary_rows,
 )
+
+logger = logging.getLogger("fridgemind.app")
+
+PHOTO_TYPES = ["jpg", "jpeg", "png", "webp"]
 
 
 # ---------------------------------------------------------------------------
-# Dil seçimi — EN BAŞTA (session_state'e kaydedilir)
+# Yardımcılar
+# ---------------------------------------------------------------------------
+def flash_and_rerun(message: str) -> None:
+    """Başarı mesajını bir sonraki çalıştırmada göstermek üzere saklar."""
+    st.session_state["flash"] = message
+    st.rerun()
+
+
+def show_figure(fig) -> None:
+    """4.16 — Figure'ı gösterir ve her durumda kapatır."""
+    if fig is None:
+        return
+    try:
+        st.pyplot(fig)
+    finally:
+        plt.close(fig)
+
+
+def fmt_qty(value) -> str:
+    return f"{float(value):g}"
+
+
+def ingredient_label(ing: dict) -> str:
+    return (
+        f"#{ing['id']} {translate_ingredient(ing['name'])} — "
+        f"{fmt_qty(ing['quantity'])} {translate_unit(ing['unit'])}"
+    )
+
+
+def safe_date(value):
+    try:
+        return date.fromisoformat(value) if value else None
+    except (TypeError, ValueError):
+        return None
+
+
+def summary_table(summary: dict) -> list[dict]:
+    """4.11 — (isim, birim) anahtarlı özeti tablo satırlarına çevirir."""
+    return [
+        {
+            t("col_name"): translate_ingredient(r["name"]),
+            t("col_unit"): translate_unit(r["unit"]),
+            t("col_qty"): r["quantity"],
+        }
+        for r in summary_rows(summary)
+    ]
+
+
+def units_of(rows: list[dict], key: str = "unit") -> list[str]:
+    return sorted({r[key] for r in rows})
+
+
+# ---------------------------------------------------------------------------
+# Dil seçimi ve başlık
 # ---------------------------------------------------------------------------
 if "language" not in st.session_state:
     st.session_state["language"] = "tr"
 
-
-# ---------------------------------------------------------------------------
-# Sayfa ayarları
-# ---------------------------------------------------------------------------
-st.set_page_config(page_title="FridgeMind 2.0", layout="wide")
 st.title(t("app_title"))
 st.caption(t("app_subtitle"))
 
-# Sidebar — Dil seçici
 with st.sidebar:
     st.header(t("language_label"))
     lang = st.radio(
@@ -89,10 +161,28 @@ with st.sidebar:
         set_language(lang)
         st.rerun()
 
-# Veri tabanını başlat
-init_db()
+flash = st.session_state.pop("flash", None)
+if flash:
+    st.success(flash)
 
-# Sekmeler
+# Veri tabanı ve envanter — hata boş envanter gibi gösterilmez.
+inventory_error = None
+try:
+    init_db()
+    ingredients = get_ingredients()
+except Exception as exc:
+    logger.exception("Envanter okunamadı")
+    inventory_error = exc
+    ingredients = []
+
+
+def inventory_failed() -> bool:
+    if inventory_error is not None:
+        st.error(f"{t('error_inventory_load')}: {inventory_error}")
+        return True
+    return False
+
+
 tab_photo, tab_inventory, tab_recipes, tab_analytics = st.tabs([
     t("tab_photo"),
     t("tab_inventory"),
@@ -102,298 +192,496 @@ tab_photo, tab_inventory, tab_recipes, tab_analytics = st.tabs([
 
 
 # ===========================================================================
-# SEKME 1: Fotoğraf yükleme ve tespit
+# SEKME 1: Fotoğraf yükleme, tespit ve onay (4.4, 4.5)
 # ===========================================================================
+def render_confirmation(detections: list[dict], photo_id: str, already_saved: bool) -> None:
+    """4.4 — Her tespit için onay, isim, birim, miktar ve tarih."""
+    st.subheader(t("detected_header"))
+    if already_saved:
+        st.success(t("photo_already_saved"))
+    st.caption(t("detected_count_hint"))
+
+    confirmed: list[dict] = []
+    errors: list[str] = []
+    for i, det in enumerate(detections):
+        key = f"{photo_id[:16]}_{i}"
+        with st.container(border=True):
+            cols = st.columns([1, 3, 2, 2, 3])
+            keep = cols[0].checkbox(t("confirm_item"), value=True, key=f"{key}_keep")
+            name = cols[1].text_input(t("field_name"), value=det.get("name", ""),
+                                      key=f"{key}_name")
+            unit = cols[2].selectbox(t("field_unit"), UNIT_VALUES,
+                                     format_func=translate_unit, key=f"{key}_unit")
+            # detected_count yalnız 'piece' için öneridir; diğer birimlerde
+            # kullanıcı miktarı açıkça girer (otomatik "3 litre" oluşmaz).
+            suggested = float(det.get("detected_count") or 0) if unit == "piece" else 0.0
+            qty = cols[3].number_input(t("field_quantity"), min_value=0.0, value=suggested,
+                                       step=1.0 if unit == "piece" else 0.1,
+                                       key=f"{key}_qty_{unit}")
+            expiry = cols[4].date_input(t("field_date"), value=None, key=f"{key}_date")
+
+            confidence = det.get("confidence")
+            conf_text = f"{confidence:.0%}" if isinstance(confidence, (int, float)) else "—"
+            st.caption(
+                f"{t('confidence')}: {conf_text} · "
+                f"{t('detected_count')}: {det.get('detected_count', '—')}"
+            )
+
+        if not keep:
+            continue
+        clean_name = name.strip().lower()
+        row = f"{t('error_item_row')} {i + 1}"
+        if not clean_name:
+            errors.append(f"{row}: {t('error_empty_name')}")
+        elif qty <= 0:
+            errors.append(f"{row}: {t('error_invalid_quantity')}")
+        else:
+            confirmed.append({
+                "name": clean_name,
+                "quantity": float(qty),
+                "unit": unit,
+                "expiry_date": expiry.isoformat() if expiry else None,
+            })
+
+    for message in errors:
+        st.warning(message)
+
+    disabled = already_saved or not confirmed or bool(errors)
+    if st.button(t("btn_add_confirmed"), disabled=disabled, key="save_confirmed"):
+        try:
+            ids = add_confirmed_ingredients(confirmed)
+        except INPUT_ERRORS as exc:
+            # Başarısız kayıtta fotoğraf "kaydedildi" işaretlenmez.
+            st.error(f"{t('error_save')}: {exc}")
+        else:
+            saved = set(st.session_state.get("saved_photo_ids", set()))
+            saved.add(photo_id)
+            st.session_state["saved_photo_ids"] = saved
+            flash_and_rerun(f"{len(ids)} {t('success_added')}")
+
+
+def render_photo_section() -> None:
+    """4.5 — Inference yalnız 'Tespit et' ile çalışır, sonuç session_state'te."""
+    uploaded_file = st.file_uploader(t("photo_uploader_label"), type=PHOTO_TYPES)
+    if uploaded_file is None:
+        return
+
+    content = uploaded_file.getvalue()
+    photo_id = hashlib.sha256(content).hexdigest()
+    if st.session_state.get("photo_id") != photo_id:
+        # Yeni fotoğraf: eski tespit ve hata taşınmaz.
+        st.session_state.update(photo_id=photo_id, detections=None, detect_error=None)
+
+    if st.button(t("btn_detect"), key="detect_btn"):
+        image_path = None
+        try:
+            suffix = Path(uploaded_file.name).suffix.lower() or ".jpg"
+            with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+                image_path = tmp.name
+                tmp.write(content)
+            st.session_state["detections"] = detect_ingredients(image_path)
+            st.session_state["detect_error"] = None
+        except Exception as exc:  # model yok, bozuk dosya vb.
+            logger.exception("Görüntü tanıma hatası")
+            st.session_state["detections"] = None
+            st.session_state["detect_error"] = f"{type(exc).__name__}: {exc}"
+        finally:
+            if image_path:
+                Path(image_path).unlink(missing_ok=True)
+
+    if st.session_state.get("detect_error"):
+        st.error(f"{t('image_error')}: {st.session_state['detect_error']}")
+        st.info(t("image_module_unavailable"))
+        return
+
+    detections = st.session_state.get("detections")
+    if detections is None:
+        st.info(t("detect_first"))
+    elif not detections:
+        st.info(t("no_detection"))
+    else:
+        already_saved = photo_id in st.session_state.get("saved_photo_ids", set())
+        render_confirmation(detections, photo_id, already_saved)
+
+
 with tab_photo:
     st.header(t("photo_header"))
 
-    uploaded_file = st.file_uploader(
-        t("photo_uploader_label"),
-        type=["jpg", "jpeg", "png"],
-    )
+    if detect_ingredients is None:
+        st.error(
+            f"{t('image_module_unavailable')} "
+            f"({type(CV_IMPORT_ERROR).__name__}: {CV_IMPORT_ERROR})"
+        )
+    else:
+        render_photo_section()
 
-    detections: list[dict] = []
-    confirmed_names: list[str] = []
-
-    if uploaded_file is not None and detect_ingredients is not None:
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".jpg") as tmp:
-            tmp.write(uploaded_file.read())
-            image_path = tmp.name
-
-        try:
-            detections = detect_ingredients(image_path)
-        except Exception as e:
-            st.error(f"{t('image_error')}: {e}")
-            detections = []
-        finally:
-            try:
-                os.unlink(image_path)
-            except OSError:
-                pass
-
-        if detections:
-            st.subheader(t("detected_header"))
-            confirmed_names = []
-            for i, det in enumerate(detections):
-                col1 = st.columns(1)[0]
-                with col1:
-                    keep = st.checkbox(
-                        f"{translate_ingredient(det.get('name', '?'))} "
-                        f"(güven: {det.get('confidence', 'N/A')})",
-                        value=True,
-                        key=f"det_{i}",
-                    )
-                if keep:
-                    confirmed_names.append(det["name"])
-
-            if st.button(t("btn_add_confirmed")):
-                added = 0
-                for name in confirmed_names:
-                    add_ingredient(
-                        name=name,
-                        quantity=1.0,
-                        unit="piece",
-                        expiry_date=None,
-                        source="image",
-                    )
-                    added += 1
-                st.success(f"{added} {t('success_added')}")
-        else:
-            st.info(t("no_detection"))
-
-    elif detect_ingredients is None:
-        st.warning(t("image_module_not_ready"))
-
-    # Manuel ekleme
+    # 4.6 — Manuel ekleme
     st.subheader(t("manual_add_header"))
     with st.form("manual_add"):
-        # Etiket + hint yan yana
         st.markdown(f"**{t('field_name')}**")
         st.caption(t("field_name_hint"))
         m_name = st.text_input(
             "name_input",
             label_visibility="collapsed",
             placeholder=t("field_name_placeholder"),
+            key="manual_name",
         )
-        m_qty = st.number_input(t("field_quantity"), min_value=0.0, value=1.0, step=0.5)
-        from fridgemind.translations import translate_unit, UNIT_VALUES
-
-        m_unit = st.selectbox(
-            t("field_unit"),
-            options=UNIT_VALUES,
-            format_func=lambda x: translate_unit(x),
-        )
-        m_date = st.date_input(t("field_date"), value=None)
+        m_qty = st.number_input(t("field_quantity"), min_value=0.0, value=1.0, step=0.5,
+                                key="manual_qty")
+        m_unit = st.selectbox(t("field_unit"), options=UNIT_VALUES,
+                              format_func=translate_unit, key="manual_unit")
+        m_date = st.date_input(t("field_date"), value=None, key="manual_date")
         submitted = st.form_submit_button(t("btn_add"))
-        if submitted and m_name.strip():
-            add_ingredient(
-                name=m_name.strip().lower(),
-                quantity=float(m_qty),
-                unit=m_unit,
-                expiry_date=m_date.isoformat() if m_date else None,
-                source="manual",
-            )
-            st.success(f"{translate_ingredient(m_name.strip().lower())} {t('success_added_manual')}")
+
+    if submitted:
+        clean_name = m_name.strip().lower()
+        if not clean_name:
+            st.error(t("error_empty_name"))
+        else:
+            try:
+                add_ingredient(
+                    name=clean_name,
+                    quantity=float(m_qty),
+                    unit=m_unit,
+                    expiry_date=m_date.isoformat() if m_date else None,
+                    source="manual",
+                )
+            except INPUT_ERRORS as exc:
+                st.error(f"{t('error_save')}: {exc}")
+            else:
+                flash_and_rerun(f"{translate_ingredient(clean_name)} {t('success_added_manual')}")
 
 
 # ===========================================================================
-# SEKME 2: Envanter
+# SEKME 2: Envanter — CRUD (4.6), tüketim (4.7), israf (4.8)
 # ===========================================================================
+def render_edit(selected: dict) -> None:
+    sid = selected["id"]
+    unit_index = UNIT_VALUES.index(selected["unit"]) if selected["unit"] in UNIT_VALUES else 0
+    with st.form(f"edit_form_{sid}"):
+        new_name = st.text_input(t("field_name"), value=selected["name"], key=f"edit_name_{sid}")
+        new_qty = st.number_input(t("field_new_qty"), value=float(selected["quantity"]),
+                                  min_value=0.0, key=f"edit_qty_{sid}")
+        new_unit = st.selectbox(t("field_new_unit"), options=UNIT_VALUES, index=unit_index,
+                                format_func=translate_unit, key=f"edit_unit_{sid}")
+        new_date = st.date_input(t("field_new_date"), value=safe_date(selected.get("expiry_date")),
+                                 key=f"edit_date_{sid}")
+        update_clicked = st.form_submit_button(t("btn_update"))
+
+    if update_clicked:
+        clean_name = new_name.strip().lower()
+        if not clean_name:
+            st.error(t("error_empty_name"))
+        else:
+            try:
+                ok = update_ingredient(
+                    sid,
+                    name=clean_name,
+                    quantity=float(new_qty),
+                    unit=new_unit,
+                    expiry_date=new_date.isoformat() if new_date else None,
+                )
+            except INPUT_ERRORS as exc:
+                st.error(f"{t('error_save')}: {exc}")
+            else:
+                if ok:
+                    flash_and_rerun(t("success_updated"))
+                else:
+                    st.error(t("error_not_found"))
+
+    if st.button(t("btn_delete"), type="secondary", key=f"delete_{sid}"):
+        if delete_ingredient(sid):
+            flash_and_rerun(t("success_deleted"))
+        else:
+            st.error(t("error_not_found"))
+
+
+def render_use_and_waste(selected: dict) -> None:
+    sid = selected["id"]
+    stock = float(selected["quantity"])
+    unit_text = translate_unit(selected["unit"])
+    st.caption(f"{t('current_stock')}: {fmt_qty(stock)} {unit_text}")
+    if stock <= 0:
+        st.info(t("no_stock"))
+        return
+
+    col_use, col_waste = st.columns(2)
+
+    with col_use:
+        st.subheader(t("use_header"))
+        use_amount = st.number_input(f"{t('field_use_amount')} ({unit_text})",
+                                     min_value=0.0, max_value=stock, value=0.0,
+                                     key=f"use_amount_{sid}")
+        if st.button(t("btn_use"), key=f"use_btn_{sid}"):
+            if use_amount <= 0:
+                st.error(t("error_invalid_quantity"))
+            elif use_amount > stock:
+                st.error(t("error_exceeds_stock"))
+            else:
+                try:
+                    ok = use_ingredient(sid, use_amount)
+                except INPUT_ERRORS as exc:
+                    st.error(f"{t('error_save')}: {exc}")
+                else:
+                    if ok:
+                        flash_and_rerun(t("success_used"))
+                    else:
+                        st.error(t("error_not_found"))
+
+    with col_waste:
+        st.subheader(t("waste_header"))
+        waste_amount = st.number_input(f"{t('field_waste_amount')} ({unit_text})",
+                                       min_value=0.0, max_value=stock, value=0.0,
+                                       key=f"waste_amount_{sid}")
+        reason = st.selectbox(t("field_reason"), REASON_VALUES,
+                              format_func=translate_reason, key=f"waste_reason_{sid}")
+        if st.button(t("btn_waste"), key=f"waste_btn_{sid}"):
+            if waste_amount <= 0:
+                st.error(t("error_invalid_quantity"))
+            elif waste_amount > stock:
+                st.error(t("error_exceeds_stock"))
+            else:
+                # record_waste başarıda None döndürür, başarısızlıkta istisna atar.
+                try:
+                    record_waste(sid, waste_amount, reason)
+                except INPUT_ERRORS as exc:
+                    st.error(f"{t('error_save')}: {exc}")
+                else:
+                    flash_and_rerun(t("success_wasted"))
+
+
 with tab_inventory:
     st.header(t("inventory_header"))
 
-    ingredients = get_ingredients()
-
-    if not ingredients:
+    if inventory_failed():
+        pass
+    elif not ingredients:
         st.info(t("inventory_empty"))
     else:
-        # Tabloyu çevirilmiş olarak göster
-        display_ingredients = []
-        for ing in ingredients:
-            display_ingredients.append({
-                t("col_id"): ing["id"],
-                t("col_name"): translate_ingredient(ing["name"]),
-                t("col_qty"): ing["quantity"],
-                t("col_unit"): translate_unit(ing["unit"]),
-                t("col_expiry"): ing.get("expiry_date") or t("not_specified"),
-                t("col_source"): ing.get("source", "manual"),
-            })
+        st.dataframe(
+            [
+                {
+                    t("col_id"): ing["id"],
+                    t("col_name"): translate_ingredient(ing["name"]),
+                    t("col_qty"): ing["quantity"],
+                    t("col_unit"): translate_unit(ing["unit"]),
+                    t("col_expiry"): ing.get("expiry_date") or t("not_specified"),
+                    t("col_source"): ing.get("source", "manual"),
+                }
+                for ing in ingredients
+            ],
+            use_container_width=True,
+        )
 
-        st.dataframe(display_ingredients, use_container_width=True)
-
+        by_id = {ing["id"]: ing for ing in ingredients}
         st.subheader(t("edit_header"))
-        ing_ids = [ing["id"] for ing in ingredients]
-        selected_id = st.selectbox(t("select_ingredient"), ing_ids)
-
-        if selected_id:
-            selected = next((i for i in ingredients if i["id"] == selected_id), None)
-            if selected:
-                with st.form("edit_form"):
-                    new_qty = st.number_input(
-                        t("field_new_qty"),
-                        value=float(selected["quantity"]),
-                        min_value=0.0,
-                    )
-                    new_unit = st.selectbox(
-                        t("field_new_unit"),
-                        options=UNIT_VALUES,
-                        index=UNIT_VALUES.index(selected["unit"]),
-                        format_func=lambda x: translate_unit(x),
-                    )
-                    new_date = st.date_input(
-                        t("field_new_date"),
-                        value=date.fromisoformat(selected["expiry_date"]) if selected.get("expiry_date") else None,
-                    )
-                    if st.form_submit_button(t("btn_update")):
-                        update_ingredient(
-                            selected_id,
-                            quantity=new_qty,
-                            unit=new_unit,
-                            expiry_date=new_date.isoformat() if new_date else None,
-                        )
-                        st.success(t("success_updated"))
-
-                if st.button(t("btn_delete"), type="secondary"):
-                    delete_ingredient(selected_id)
-                    st.success(t("success_deleted"))
-                    st.rerun()
+        selected_id = st.selectbox(
+            t("select_ingredient"),
+            list(by_id),
+            format_func=lambda i: ingredient_label(by_id[i]),
+            key="selected_ingredient",
+        )
+        if selected_id in by_id:
+            render_edit(by_id[selected_id])
+            render_use_and_waste(by_id[selected_id])
 
 
 # ===========================================================================
-# SEKME 3: Tarif Önerileri
+# SEKME 3: Tarif Önerileri (4.14)
 # ===========================================================================
 with tab_recipes:
     st.header(t("recipes_header"))
 
-    ingredients = get_ingredients()
-
-    if recommend_recipes is None:
-        st.warning(t("recipe_module_not_ready"))
+    if inventory_failed():
+        pass
     elif not ingredients:
         st.info(t("add_ingredients_first"))
     else:
-        import json
-        recipes_path = "data/recipes.json"
-        if not os.path.exists(recipes_path):
-            st.error(t("recipes_file_missing"))
-        else:
-            with open(recipes_path, "r", encoding="utf-8") as f:
-                recipes = json.load(f)
+        try:
+            recipes = load_recipes()
+            matches = recommend_recipes(recipes, ingredients, date.today().isoformat())
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            logger.exception("Tarifler yüklenemedi")
+            st.error(f"{t('recipes_load_error')}: {exc}")
+            matches = None
 
-            today_str = date.today().isoformat()
-            matches = recommend_recipes(recipes, ingredients, today_str)
+        if matches is not None and not matches:
+            st.info(t("no_matches"))
+        elif matches:
+            recipes_by_id = {r["id"]: r for r in recipes}
+            for m in matches:
+                matched_tr = translate_ingredients(m["matched_ingredients"])
+                missing_tr = translate_ingredients(m["missing_ingredients"])
 
-            if not matches:
-                st.info(t("no_matches"))
-            else:
-                for m in matches:
-                    matched_tr = translate_ingredients(m["matched_ingredients"])
-                    missing_tr = translate_ingredients(m["missing_ingredients"])
+                with st.expander(f"🍽️ {m['recipe_name']} — {t('match')}: {m['match_ratio']:.0%}"):
+                    st.write(f"**{t('priority_score')}:** {m['priority_score']:.2f}")
+                    st.write(
+                        f"**{t('matched_ingredients')}:** "
+                        f"{', '.join(matched_tr) if matched_tr else t('none')}"
+                    )
+                    if missing_tr:
+                        st.warning(f"**{t('missing_ingredients')}:** {', '.join(missing_tr)}")
+                    else:
+                        st.success(f"✅ {t('all_available')}")
 
-                    with st.expander(
-                        f"🍽️ {m['recipe_name']} — {t('matched_ingredients').split()[0] if get_language() == 'tr' else 'Match'}: "
-                        f"{m['match_ratio']:.0%}"
-                    ):
-                        st.write(f"**{t('priority_score')}:** {m['priority_score']:.2f}")
-
-                        if matched_tr:
-                            st.write(f"**{t('matched_ingredients')}:** {', '.join(matched_tr)}")
-                        else:
-                            st.write(f"**{t('matched_ingredients')}:** {t('none')}")
-
-                        if missing_tr:
-                            st.warning(f"**{t('missing_ingredients')}:** {', '.join(missing_tr)}")
-                        else:
-                            st.success(f"✅ {t('all_available')}")
+                    recipe = recipes_by_id.get(m["recipe_id"])
+                    if recipe is None:
+                        st.caption(t("recipe_details_missing"))
+                        continue
+                    st.write(
+                        f"**{t('preparation_time')}:** "
+                        f"{recipe.get('preparation_minutes', '—')} {t('minutes_short')}"
+                    )
+                    st.markdown(f"**{t('instructions')}:**")
+                    for n, step in enumerate(recipe.get("instructions", []), start=1):
+                        st.write(f"{n}. {step}")
 
 
 # ===========================================================================
-# SEKME 4: Analiz
+# SEKME 4: Analiz (4.10–4.16)
 # ===========================================================================
-with tab_analytics:
-    st.header(t("analytics_header"))
+def render_date_warnings() -> None:
+    """4.10 — Olaylardan bağımsız; envanterden hesaplanır."""
+    today = date.today().isoformat()
 
-    from fridgemind.database import get_db_connection
-
-    conn = get_db_connection()
-    try:
-        cursor = conn.cursor()
-        cursor.execute("SELECT * FROM consumption_events ORDER BY event_date DESC")
-        columns = [desc[0] for desc in cursor.description] if cursor.description else []
-        events = [dict(zip(columns, row)) for row in cursor.fetchall()]
-    except Exception:
-        events = []
-    finally:
-        conn.close()
-
-    if not events:
-        st.info(t("no_events"))
-    else:
-        col1, col2 = st.columns(2)
-
-        with col1:
-            st.subheader(t("consumption_summary"))
-            cons_summary = summarize_consumption(events)
-            st.metric(t("total_consumption_events"), cons_summary["total_events"])
-            if cons_summary["total_by_ingredient"]:
-                st.write(f"**{t('by_ingredient')}:**")
-                # Malzeme isimlerini çevir
-                translated = {
-                    translate_ingredient(k): v
-                    for k, v in cons_summary["total_by_ingredient"].items()
-                }
-                st.json(translated)
-
-        with col2:
-            st.subheader(t("waste_summary"))
-            waste_summary = summarize_waste(events)
-            st.metric(t("total_waste_events"), waste_summary["total_events"])
-            if waste_summary["total_by_ingredient"]:
-                st.write(f"**{t('by_ingredient')}:**")
-                translated = {
-                    translate_ingredient(k): v
-                    for k, v in waste_summary["total_by_ingredient"].items()
-                }
-                st.json(translated)
-
-        st.subheader(t("top_wasted_header"))
-        top_wasted = get_top_wasted_ingredients(events, limit=5)
-        if top_wasted:
-            display_wasted = []
-            for item in top_wasted:
-                display_wasted.append({
-                    t("col_name"): translate_ingredient(item["ingredient_name"]),
-                    t("col_unit"): translate_unit(item["unit"]),
-                    t("col_total_wasted"): item["total_wasted"],
-                })
-            st.dataframe(display_wasted, use_container_width=True)
-        else:
-            st.info(t("no_waste_record"))
-
-        st.subheader(t("expiring_soon_header"))
-        expiring = get_expiring_soon(ingredients, date.today().isoformat(), days=3)
-        if expiring:
-            display_expiring = []
-            for item in expiring:
-                display_expiring.append({
+    st.subheader(t("expiring_soon_header"))
+    expiring = get_expiring_soon(ingredients, today, days=3)
+    if expiring:
+        st.dataframe(
+            [
+                {
                     t("col_name"): translate_ingredient(item["name"]),
                     t("col_qty"): item["quantity"],
                     t("col_unit"): translate_unit(item["unit"]),
-                    t("col_expiry"): item.get("expiry_date", t("not_specified")),
+                    t("col_expiry"): item["expiry_date"],
                     t("col_days_left"): item["days_left"],
-                })
-            st.dataframe(display_expiring, use_container_width=True)
-        else:
-            st.success(t("no_expiring"))
+                }
+                for item in expiring
+            ],
+            use_container_width=True,
+        )
+    else:
+        st.success(t("no_expiring"))
 
-        # Grafikler
-        st.subheader(t("charts_header"))
-        g1, g2 = st.columns(2)
-        with g1:
-            path = plot_consumption_by_ingredient(cons_summary)
-            if path and os.path.exists(path):
-                st.image(path, caption=t("consumption_chart_caption"))
-        with g2:
-            path = plot_waste_by_reason(waste_summary)
-            if path and os.path.exists(path):
-                st.image(path, caption=t("waste_chart_caption"))
+    st.subheader(t("expired_header"))
+    expired = get_expired(ingredients, today)
+    if expired:
+        st.dataframe(
+            [
+                {
+                    t("col_name"): translate_ingredient(item["name"]),
+                    t("col_qty"): item["quantity"],
+                    t("col_unit"): translate_unit(item["unit"]),
+                    t("col_expiry"): item["expiry_date"],
+                    t("col_days_expired"): item["days_expired"],
+                }
+                for item in expired
+            ],
+            use_container_width=True,
+        )
+    else:
+        st.success(t("no_expired"))
+
+
+def render_event_analytics(events: list[dict]) -> None:
+    cons_summary = summarize_consumption(events)
+    waste_summary = summarize_waste(events)
+
+    col1, col2 = st.columns(2)
+    with col1:
+        st.subheader(t("consumption_summary"))
+        st.metric(t("total_consumption_events"), cons_summary["total_events"])
+        if cons_summary["total_by_ingredient"]:
+            st.write(f"**{t('by_ingredient')}:**")
+            st.dataframe(summary_table(cons_summary), use_container_width=True)
+    with col2:
+        st.subheader(t("waste_summary"))
+        st.metric(t("total_waste_events"), waste_summary["total_events"])
+        if waste_summary["total_by_ingredient"]:
+            st.write(f"**{t('by_ingredient')}:**")
+            st.dataframe(summary_table(waste_summary), use_container_width=True)
+
+    # 4.12 — Top 5, birim bazında
+    st.subheader(t("top_wasted_header"))
+    top_wasted = get_top_wasted_ingredients(events, limit=5)
+    if not top_wasted:
+        st.info(t("no_waste_record"))
+    for unit in units_of(top_wasted):
+        st.markdown(f"**{t('unit_section')}: {translate_unit(unit)}**")
+        st.dataframe(
+            [
+                {
+                    t("col_name"): translate_ingredient(item["ingredient_name"]),
+                    t("col_total_wasted"): item["total_wasted"],
+                }
+                for item in top_wasted if item["unit"] == unit
+            ],
+            use_container_width=True,
+        )
+
+    # 4.16 — Grafikler bellekte; tüketim grafikleri birim bazında ayrı
+    st.subheader(t("charts_header"))
+    g1, g2 = st.columns(2)
+    with g1:
+        for unit in units_of(summary_rows(cons_summary)):
+            show_figure(plot_consumption_by_ingredient(
+                cons_summary,
+                unit,
+                title=f"{t('consumption_chart_title')} ({translate_unit(unit)})",
+                ylabel=translate_unit(unit),
+                label_fn=translate_ingredient,
+            ))
+    with g2:
+        show_figure(plot_waste_by_reason(
+            waste_summary,
+            title=t("waste_chart_caption"),
+            label_fn=translate_reason,
+        ))
+
+    # 4.13 — Dönemsel grafik (miktar), her birim ayrı
+    st.subheader(t("period_header"))
+    period = st.radio(
+        t("period"),
+        options=["day", "week"],
+        format_func=lambda p: t(f"period_{p}"),
+        horizontal=True,
+        key="period",
+    )
+    period_rows = summarize_by_period(events, period)
+    type_labels = {"used": t("event_used"), "wasted": t("event_wasted")}
+    for unit in units_of(period_rows):
+        st.markdown(f"**{t('unit_section')}: {translate_unit(unit)}**")
+        show_figure(plot_period(period_rows, unit,
+                                title=f"{t(f'period_{period}')} ({translate_unit(unit)})",
+                                type_labels=type_labels))
+        st.dataframe(
+            [
+                {
+                    t("col_date"): r["date"],
+                    t("col_type"): translate_event_type(r["type"]),
+                    t("col_qty"): r["quantity"],
+                }
+                for r in period_rows if r["unit"] == unit
+            ],
+            use_container_width=True,
+        )
+
+
+with tab_analytics:
+    st.header(t("analytics_header"))
+
+    if not inventory_failed():
+        render_date_warnings()
+
+    # 4.15 — SQL yok; get_events() hatası boş olay gibi gösterilmez.
+    try:
+        events = get_events()
+    except Exception as exc:
+        logger.exception("Olaylar okunamadı")
+        st.error(f"{t('error_events_load')}: {exc}")
+        events = None
+
+    if events is not None and not events:
+        st.info(t("no_events"))
+    elif events:
+        render_event_analytics(events)

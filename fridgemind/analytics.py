@@ -1,30 +1,89 @@
 """
 analytics.py — Tüketim/israf istatistikleri ve grafik verileri.
+Kişi 4 sorumluluğu.
 
-Ortak veri sözleşmesi (consumption_events):
+Ortak veri sözleşmesi (Event, V3):
 {
     "id": int,
-    "ingredient_id": int,
+    "ingredient_id": int | None,
     "ingredient_name": str,
     "event_type": "used" | "wasted",
     "quantity": float,
-    "unit": str,
+    "unit": "piece" | "g" | "kg" | "ml" | "l",
     "event_date": "YYYY-MM-DD",
     "reason": str | None
 }
+
+Kurallar:
+- Farklı birimler asla birbirine eklenmez; toplamlar (isim, birim) anahtarlıdır.
+- Grafik fonksiyonları dosya yazmaz; matplotlib Figure veya None döndürür.
+  Figure'ı kapatmak (plt.close) çağıranın sorumluluğundadır.
+- Veri anahtarları (malzeme, birim, neden kodları) İngilizce kalır; çeviri
+  yalnızca ekranda, UI tarafından verilen etiketlerle yapılır.
 """
 
-from datetime import datetime, timedelta
+import math
 from collections import defaultdict
-from typing import Optional
+from datetime import date, datetime, timedelta
+from typing import Callable, Optional
 
 import matplotlib
 matplotlib.use("Agg")  # Streamlit için sunucu modu
 import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+
+UNSPECIFIED_REASON = "unspecified"
 
 
 # ---------------------------------------------------------------------------
-# 1) Son kullanma tarihi yaklaşan malzemeler
+# Yardımcılar
+# ---------------------------------------------------------------------------
+def _parse_date(value) -> Optional[date]:
+    """Kesin YYYY-MM-DD biçimindeki string'i date'e çevirir; aksi halde None."""
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+def _quantity(value) -> float:
+    """Miktarı float'a çevirir; geçersizse 0.0 döner."""
+    if isinstance(value, bool):
+        return 0.0
+    try:
+        q = float(value)
+    except (TypeError, ValueError):
+        return 0.0
+    return q if math.isfinite(q) else 0.0
+
+
+def _in_stock_with_expiry(ingredients, today: str):
+    """
+    Stokta (>0) olan ve geçerli son kullanma tarihi bulunan malzemeleri
+    (ing, exp_dt, today_dt) olarak üretir. today geçersizse hiçbir şey üretmez.
+    """
+    today_dt = _parse_date(today)
+    if today_dt is None:
+        return
+    for ing in ingredients or []:
+        if _quantity(ing.get("quantity", 0)) <= 0:
+            continue
+        exp_dt = _parse_date(ing.get("expiry_date"))
+        if exp_dt is None:
+            continue
+        yield ing, exp_dt, today_dt
+
+
+def _event_key(e: dict) -> tuple[str, str]:
+    name = str(e.get("ingredient_name") or "unknown")
+    unit = str(e.get("unit") or "piece")
+    return name, unit
+
+
+# ---------------------------------------------------------------------------
+# 1) Son kullanma tarihi yaklaşan / geçmiş malzemeler
 # ---------------------------------------------------------------------------
 def get_expiring_soon(
     ingredients: list[dict],
@@ -32,175 +91,227 @@ def get_expiring_soon(
     days: int = 3,
 ) -> list[dict]:
     """
-    today tarihinden itibaren 'days' gün içinde son kullanma tarihi dolacak
-    (veya bugün dolan) malzemeleri döndürür. expiry_date=None olanlar
-    yaklaşan tarihli sayılmaz.
+    Bugün dahil, today + days dahil aralıkta tarihi dolan ve stokta olan
+    malzemeleri döndürür. Geçmiş ürünler burada değil get_expired'dadır.
+    expiry_date=None olanlar dahil edilmez.
     """
-    if not ingredients:
-        return []
-
-    try:
-        today_dt = datetime.strptime(today, "%Y-%m-%d").date()
-    except (ValueError, TypeError):
-        return []
-
-    cutoff = today_dt + timedelta(days=days)
     result = []
+    for ing, exp_dt, today_dt in _in_stock_with_expiry(ingredients, today):
+        cutoff = today_dt + timedelta(days=days)
+        if today_dt <= exp_dt <= cutoff:
+            result.append({**ing, "days_left": (exp_dt - today_dt).days})
 
-    for ing in ingredients:
-        exp = ing.get("expiry_date")
-        if not exp:
-            continue
-        try:
-            exp_dt = datetime.strptime(exp, "%Y-%m-%d").date()
-        except (ValueError, TypeError):
-            continue
-
-        # Geçmiş veya yaklaşan (bugün dahil, cutoff dahil)
-        if exp_dt <= cutoff:
-            result.append({
-                **ing,
-                "days_left": (exp_dt - today_dt).days,
-            })
-
-    # En yakında dolan önce gelsin
     result.sort(key=lambda x: x["days_left"])
     return result
 
 
+def get_expired(ingredients: list[dict], today: str) -> list[dict]:
+    """
+    Tarihi bugünden önce dolmuş ve stokta olan malzemeleri döndürür.
+    days_expired: kaç gün önce dolduğu (>=1).
+    """
+    result = []
+    for ing, exp_dt, today_dt in _in_stock_with_expiry(ingredients, today):
+        if exp_dt < today_dt:
+            result.append({**ing, "days_expired": (today_dt - exp_dt).days})
+
+    result.sort(key=lambda x: x["days_expired"], reverse=True)
+    return result
+
+
 # ---------------------------------------------------------------------------
-# 2) Tüketim özeti
+# 2) Tüketim / israf özetleri
 # ---------------------------------------------------------------------------
+def _summarize(events: list[dict], event_type: str) -> tuple[int, dict, dict, list]:
+    selected = [e for e in (events or []) if e.get("event_type") == event_type]
+    by_unit: dict[str, float] = defaultdict(float)
+    by_ingredient: dict[tuple[str, str], float] = defaultdict(float)
+    for e in selected:
+        qty = _quantity(e.get("quantity", 0))
+        name, unit = _event_key(e)
+        by_unit[unit] += qty
+        by_ingredient[(name, unit)] += qty
+    return len(selected), dict(by_unit), dict(by_ingredient), selected
+
+
 def summarize_consumption(events: list[dict]) -> dict:
     """
-    event_type='used' olan kayıtlar için özet döndürür.
-    Farklı birimleri anlamsız biçimde toplamaz.
+    event_type='used' kayıtlarının özeti.
+    total_by_ingredient anahtarı (isim, birim) tuple'ıdır; 1 l ve 500 ml
+    ayrı satırlardır. Tuple anahtarlı dict doğrudan JSON'a verilmez.
     """
-    used = [e for e in (events or []) if e.get("event_type") == "used"]
-
-    total_events = len(used)
-    by_unit: dict[str, float] = defaultdict(float)
-    by_ingredient: dict[str, float] = defaultdict(float)
-
-    for e in used:
-        qty = float(e.get("quantity", 0.0) or 0.0)
-        unit = str(e.get("unit", "piece") or "piece")
-        name = str(e.get("ingredient_name", "unknown") or "unknown")
-        by_unit[unit] += qty
-        by_ingredient[name] += qty
-
+    total, by_unit, by_ingredient, _ = _summarize(events, "used")
     return {
-        "total_events": total_events,
-        "total_by_unit": dict(by_unit),
-        "total_by_ingredient": dict(by_ingredient),
+        "total_events": total,
+        "total_by_unit": by_unit,
+        "total_by_ingredient": by_ingredient,
     }
 
 
-# ---------------------------------------------------------------------------
-# 3) İsraf özeti
-# ---------------------------------------------------------------------------
 def summarize_waste(events: list[dict]) -> dict:
-    """
-    event_type='wasted' olan kayıtlar için özet döndürür.
-    """
-    wasted = [e for e in (events or []) if e.get("event_type") == "wasted"]
-
-    total_events = len(wasted)
-    by_unit: dict[str, float] = defaultdict(float)
-    by_ingredient: dict[str, float] = defaultdict(float)
+    """event_type='wasted' kayıtlarının özeti (neden bazında olay sayısı dahil)."""
+    total, by_unit, by_ingredient, wasted = _summarize(events, "wasted")
     by_reason: dict[str, int] = defaultdict(int)
-
     for e in wasted:
-        qty = float(e.get("quantity", 0.0) or 0.0)
-        unit = str(e.get("unit", "piece") or "piece")
-        name = str(e.get("ingredient_name", "unknown") or "unknown")
-        reason = str(e.get("reason") or "belirtilmedi")
-        by_unit[unit] += qty
-        by_ingredient[name] += qty
-        by_reason[reason] += 1
-
+        by_reason[str(e.get("reason") or UNSPECIFIED_REASON)] += 1
     return {
-        "total_events": total_events,
-        "total_by_unit": dict(by_unit),
-        "total_by_ingredient": dict(by_ingredient),
+        "total_events": total,
+        "total_by_unit": by_unit,
+        "total_by_ingredient": by_ingredient,
         "by_reason": dict(by_reason),
     }
 
 
+def summary_rows(summary: dict) -> list[dict]:
+    """
+    total_by_ingredient'i UI/tablo için satır listesine çevirir:
+    [{"name", "unit", "quantity"}], birim sonra miktar (azalan) sırasıyla.
+    """
+    rows = [
+        {"name": name, "unit": unit, "quantity": qty}
+        for (name, unit), qty in summary.get("total_by_ingredient", {}).items()
+    ]
+    rows.sort(key=lambda r: (r["unit"], -r["quantity"], r["name"]))
+    return rows
+
+
 # ---------------------------------------------------------------------------
-# 4) En çok israf edilen malzemeler
+# 3) En çok israf edilen malzemeler (birim bazında)
 # ---------------------------------------------------------------------------
 def get_top_wasted_ingredients(
     events: list[dict],
     limit: int = 5,
 ) -> list[dict]:
     """
-    İsraf edilen malzemeleri miktar olarak sıralayıp en üst 'limit' kadarını
-    döndürür. Farklı birimler yine ayrı tutulur; toplam için 'piece' bazında
-    birleştirme yapılmaz.
+    Her birim için ayrı ayrı en çok israf edilen 'limit' malzemeyi döndürür.
+    Farklı birimler (ör. 500 g ve 2 kg) aynı sıralamada karşılaştırılmaz.
+    Dönüş: birim adına göre, birim içinde miktara göre azalan list[dict].
     """
-    wasted = [e for e in (events or []) if e.get("event_type") == "wasted"]
+    _, _, totals, _ = _summarize(events, "wasted")
 
-    # (isim, birim) -> toplam miktar
-    totals: dict[tuple[str, str], float] = defaultdict(float)
-    for e in wasted:
-        qty = float(e.get("quantity", 0.0) or 0.0)
-        name = str(e.get("ingredient_name", "unknown") or "unknown")
-        unit = str(e.get("unit", "piece") or "piece")
-        totals[(name, unit)] += qty
-
-    ranked = sorted(totals.items(), key=lambda x: x[1], reverse=True)[:limit]
+    ranked = []
+    for unit in sorted({u for _, u in totals}):
+        group = [(k, v) for k, v in totals.items() if k[1] == unit]
+        ranked.extend(sorted(group, key=lambda x: (-x[1], x[0][0]))[:limit])
 
     return [
-        {
-            "ingredient_name": name,
-            "unit": unit,
-            "total_wasted": qty,
-        }
+        {"ingredient_name": name, "unit": unit, "total_wasted": qty}
         for (name, unit), qty in ranked
     ]
 
 
 # ---------------------------------------------------------------------------
-# 5) Grafik yardımcıları (Kişi 4'ün app.py'de kullanacağı)
+# 4) Dönemsel (günlük / haftalık) özet
 # ---------------------------------------------------------------------------
-def plot_consumption_by_ingredient(summary: dict) -> str:
-    """Tüketim özetinden çubuk grafik üretir, dosya yolunu döndürür."""
-    by_ing = summary.get("total_by_ingredient", {})
-    if not by_ing:
-        return ""
+def summarize_by_period(events: list[dict], period: str = "day") -> list[dict]:
+    """
+    Olayları (dönem, olay türü, birim) bazında miktar olarak toplar.
+    period="day": event_date; period="week": o haftanın pazartesi tarihi.
+    Geçersiz tarihli olaylar atlanır. Dönüş kronolojik sıralıdır:
+    [{"date", "type", "unit", "quantity"}]
+    """
+    if period not in ("day", "week"):
+        raise ValueError(f"Geçersiz dönem: {period}")
 
-    names = list(by_ing.keys())
-    values = list(by_ing.values())
+    totals: dict[tuple[str, str, str], float] = defaultdict(float)
+    for e in events or []:
+        d = _parse_date(e.get("event_date"))
+        event_type = e.get("event_type")
+        if d is None or event_type not in ("used", "wasted"):
+            continue
+        if period == "week":
+            d = d - timedelta(days=d.weekday())
+        unit = str(e.get("unit") or "piece")
+        totals[(d.isoformat(), event_type, unit)] += _quantity(e.get("quantity", 0))
+
+    return [
+        {"date": d, "type": t, "unit": u, "quantity": q}
+        for (d, t, u), q in sorted(totals.items())
+    ]
+
+
+# ---------------------------------------------------------------------------
+# 5) Grafikler — dosya yazmaz, Figure veya None döndürür
+# ---------------------------------------------------------------------------
+def _identity(x: str) -> str:
+    return x
+
+
+def plot_consumption_by_ingredient(
+    summary: dict,
+    unit: str,
+    title: str = "Consumption",
+    ylabel: Optional[str] = None,
+    label_fn: Callable[[str], str] = _identity,
+) -> Optional[Figure]:
+    """Verilen birimdeki malzeme toplamları için çubuk grafik."""
+    rows = [r for r in summary_rows(summary) if r["unit"] == unit]
+    if not rows:
+        return None
 
     fig, ax = plt.subplots(figsize=(7, 4))
-    ax.bar(names, values, color="#4CAF50")
-    ax.set_title("Malzemeye Göre Tüketim")
-    ax.set_ylabel("Toplam Miktar")
-    plt.xticks(rotation=45, ha="right")
-    plt.tight_layout()
-
-    path = "data/consumption_plot.png"
-    fig.savefig(path, dpi=100)
-    plt.close(fig)
-    return path
+    ax.bar([label_fn(r["name"]) for r in rows], [r["quantity"] for r in rows],
+           color="#4CAF50")
+    ax.set_title(title)
+    ax.set_ylabel(ylabel or unit)
+    ax.tick_params(axis="x", labelrotation=45)
+    fig.tight_layout()
+    return fig
 
 
-def plot_waste_by_reason(summary: dict) -> str:
-    """İsraf özetinden pasta grafik üretir, dosya yolunu döndürür."""
+def plot_waste_by_reason(
+    summary: dict,
+    title: str = "Waste reasons",
+    label_fn: Callable[[str], str] = _identity,
+) -> Optional[Figure]:
+    """İsraf nedenleri (olay sayısı) için pasta grafik."""
     by_reason = summary.get("by_reason", {})
     if not by_reason:
-        return ""
-
-    labels = list(by_reason.keys())
-    values = list(by_reason.values())
+        return None
 
     fig, ax = plt.subplots(figsize=(6, 6))
-    ax.pie(values, labels=labels, autopct="%1.1f%%", startangle=140)
-    ax.set_title("İsraf Nedenleri")
-    plt.tight_layout()
+    ax.pie(list(by_reason.values()),
+           labels=[label_fn(r) for r in by_reason],
+           autopct="%1.1f%%", startangle=140)
+    ax.set_title(title)
+    fig.tight_layout()
+    return fig
 
-    path = "data/waste_reason_plot.png"
-    fig.savefig(path, dpi=100)
-    plt.close(fig)
-    return path
+
+def plot_period(
+    rows: list[dict],
+    unit: str,
+    title: str = "",
+    type_labels: Optional[dict] = None,
+) -> Optional[Figure]:
+    """
+    summarize_by_period çıktısından tek bir birim için kronolojik,
+    used/wasted yan yana çubuk grafik (miktar).
+    """
+    rows = [r for r in rows if r["unit"] == unit]
+    if not rows:
+        return None
+
+    type_labels = type_labels or {}
+    dates = sorted({r["date"] for r in rows})
+    index = {d: i for i, d in enumerate(dates)}
+    width = 0.4
+    colors = {"used": "#4CAF50", "wasted": "#E57373"}
+
+    fig, ax = plt.subplots(figsize=(7, 4))
+    for offset, event_type in ((-width / 2, "used"), (width / 2, "wasted")):
+        values = [0.0] * len(dates)
+        for r in rows:
+            if r["type"] == event_type:
+                values[index[r["date"]]] = r["quantity"]
+        if any(values):
+            ax.bar([i + offset for i in range(len(dates))], values, width,
+                   label=type_labels.get(event_type, event_type),
+                   color=colors[event_type])
+    ax.set_xticks(range(len(dates)))
+    ax.set_xticklabels(dates, rotation=45, ha="right")
+    ax.set_ylabel(unit)
+    ax.set_title(title)
+    ax.legend()
+    fig.tight_layout()
+    return fig
