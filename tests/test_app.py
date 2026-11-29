@@ -63,9 +63,14 @@ def apptest_format_func_shim(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def fake_modules():
+def fake_modules(tmp_path, monkeypatch):
     fakes.install()
     fakes.reset()
+    # Tercihler gerçek SQLite modülüyle çalışır; her test geçici bir veritabanı kullanır.
+    from fridgemind import database, preferences
+    db = tmp_path / "prefs.db"
+    database.init_db(db)
+    monkeypatch.setattr(preferences, "DB_PATH", db)
     yield
     fakes.reset()
     fakes.uninstall()
@@ -101,7 +106,7 @@ def button(at: AppTest, key: str):
 def test_app_opens_with_four_pages_on_empty_db():
     at = run_app()
     assert [b.key for b in at.button if (b.key or "").startswith("nav_")] == [
-        "nav_photo", "nav_inventory", "nav_recipes", "nav_analytics"]
+        "nav_photo", "nav_inventory", "nav_recipes", "nav_preferences", "nav_analytics"]
     info = ""
     for page in ("inventory", "recipes", "analytics"):
         at = go_to(at, page)
@@ -401,6 +406,83 @@ def test_weekly_table_shows_week_label_and_no_waste_caption():
     at.get("button_group")[0].set_value("week").run()
     week_cells = set(at.dataframe[-1].value.iloc[:, 0])
     assert all(c.endswith("haftası") for c in week_cells), week_cells
+
+
+# --- Tercihler sayfası ve tarif süzme ---
+PREF_RECIPES = [
+    {"id": 1, "name": "Peanut Toast", "ingredients": ["peanut", "bread"], "instructions": ["Toast"],
+     "preparation_minutes": 5},
+    {"id": 2, "name": "Omelette", "ingredients": ["egg", "milk"], "instructions": ["Cook"],
+     "preparation_minutes": 10},
+    {"id": 3, "name": "Rice with Mushrooms", "ingredients": ["rice", "mushroom"], "instructions": ["Cook"],
+     "preparation_minutes": 20},
+    {"id": 4, "name": "Bread with Tomato", "ingredients": ["bread", "tomato"], "instructions": ["Slice"],
+     "preparation_minutes": 5},
+]
+
+
+@pytest.fixture
+def pref_recipes(monkeypatch):
+    monkeypatch.setattr(fakes.recipe_engine, "load_recipes", lambda *a, **k: PREF_RECIPES)
+    for name in ("peanut", "bread", "egg", "milk", "rice", "mushroom", "tomato"):
+        fake_inv.add_ingredient(name, 1, "piece")
+
+
+def recipe_titles(at):
+    return [e.label.split(" — ")[0] for e in at.expander]
+
+
+def test_preferences_page_saves_diet_and_servings_and_keeps_them():
+    from fridgemind import preferences
+    at = run_app("tr", page="preferences")
+    at.selectbox[0].set_value("vegan")
+    at.number_input[0].set_value(4)
+    at.button(key="FormSubmitter:preferences_form-Kaydet").click().run()
+    assert "Tercihler kaydedildi." in texts(at.success)
+    assert (preferences.get_preferences().diet, preferences.get_preferences().servings) == ("vegan", 4)
+    again = run_app("tr", page="preferences")              # uygulama yeniden açıldı
+    assert again.selectbox[0].value == "vegan" and again.number_input[0].value == 4
+
+
+def test_preferences_page_adds_and_removes_allergy():
+    from fridgemind import preferences
+    at = run_app("tr", page="preferences")
+    at.text_input(key="pref_new_alerji").set_value("  Fıstık ")
+    at.button(key="pref_add_alerji").click().run()
+    assert preferences.get_preferences().allergies == {"fıstık"}
+    assert at.text_input(key="pref_new_alerji").value == ""
+    at.button(key="pref_del_alerji_fıstık").click().run()
+    assert preferences.get_preferences().allergies == set()
+    at.button(key="pref_add_alerji").click().run()          # boş ad: hata, kayıt yok
+    assert at.error and preferences.get_preferences().allergies == set()
+
+
+def test_peanut_allergy_hides_peanut_recipes_even_with_show_disliked(pref_recipes):
+    from fridgemind import preferences
+    preferences.add_ingredient("fıstık", "alerji")
+    preferences.add_ingredient("peanut", "alerji")
+    at = run_app("tr", page="recipes")
+    assert "Peanut Toast" not in recipe_titles(at) and len(recipe_titles(at)) == 3
+    assert "Tercihlerine göre 1 tarif gizlendi." in texts(at.info)
+    at.checkbox(key="show_disliked").check().run()
+    assert len(recipe_titles(at)) == 3                      # alerji filtresi checkbox'tan etkilenmez
+
+
+def test_vegan_hides_egg_and_milk_recipes(pref_recipes):
+    from fridgemind import preferences
+    preferences.save_preferences("vegan", 2)
+    at = run_app("en", page="recipes")
+    assert "Omelette" not in recipe_titles(at)
+    assert "1 recipes hidden based on your preferences." in texts(at.info)
+
+
+def test_disliked_recipes_return_with_checkbox(pref_recipes):
+    from fridgemind import preferences
+    preferences.add_ingredient("mantar", "sevilmeyen")
+    at = run_app("en", page="recipes")
+    assert "Rice with Mushrooms" not in recipe_titles(at)
+    at.checkbox(key="show_disliked").check().run()
+    assert "Rice with Mushrooms" in recipe_titles(at) and len(recipe_titles(at)) == 4
 
 
 # --- Tarif adları seçilen dilde ---

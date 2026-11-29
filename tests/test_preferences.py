@@ -1,0 +1,224 @@
+"""Tercihler modülü (fridgemind/preferences.py) testleri — 4. kişi."""
+
+import sqlite3
+
+import pytest
+
+from fridgemind import database, preferences
+from fridgemind.models import ValidationError
+from fridgemind.preferences import Preferences, filter_recipes, scale_servings
+
+
+@pytest.fixture
+def db(tmp_path, monkeypatch):
+    path = tmp_path / "fridgemind.db"
+    database.init_db(path)
+    monkeypatch.setattr(preferences, "DB_PATH", path)
+    return path
+
+
+def recipe(rid, *ingredients, **extra):
+    return {"id": rid, "name": f"r{rid}", "ingredients": list(ingredients), **extra}
+
+
+# ------------------------------------------------------------- şema ve init_db
+def test_init_db_adds_preference_tables_to_existing_db_without_losing_data(tmp_path):
+    path = tmp_path / "old.db"
+    database.init_db(path)
+    conn = sqlite3.connect(path)
+    conn.execute("DROP TABLE user_preferences")
+    conn.execute("DROP TABLE preference_ingredients")
+    conn.execute("INSERT INTO ingredients (name, quantity, unit, created_at) "
+                 "VALUES ('egg', 3, 'piece', '2026-11-29T10:00:00')")
+    conn.commit()
+    conn.close()
+
+    database.init_db(path)            # eski veritabanı yeni tabloları alır
+    database.init_db(path)            # tekrar çağırmak zararsız
+    conn = sqlite3.connect(path)
+    tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    assert {"user_preferences", "preference_ingredients", "photo_uploads"} <= tables
+    assert conn.execute("SELECT name, quantity FROM ingredients").fetchall() == [("egg", 3)]
+    conn.close()
+
+
+def test_schema_checks_reject_invalid_rows(db):
+    conn = sqlite3.connect(db)
+    with pytest.raises(sqlite3.IntegrityError):
+        conn.execute("INSERT INTO user_preferences (id, diet, servings) VALUES (2, 'hepsi', 2)")
+    with pytest.raises(sqlite3.IntegrityError):
+        conn.execute("INSERT INTO user_preferences (id, diet, servings) VALUES (1, 'keto', 2)")
+    with pytest.raises(sqlite3.IntegrityError):
+        conn.execute("INSERT INTO preference_ingredients (name, kind) VALUES ('x', 'favori')")
+    conn.close()
+
+
+# ------------------------------------------------------------- okuma ve kaydetme
+def test_defaults_when_nothing_saved(db):
+    assert preferences.get_preferences() == Preferences("hepsi", 2, set(), set())
+
+
+def test_save_and_read_back_persists_across_connections(db):
+    preferences.save_preferences("vegan", 4)
+    preferences.save_preferences("pesketaryen", 6)          # güncelleme, ikinci satır yok
+    preferences.add_ingredient("Fıstık", "alerji")
+    preferences.add_ingredient("mantar", "sevilmeyen")
+    prefs = preferences.get_preferences()                    # yeni bağlantı = uygulama yeniden açıldı
+    assert (prefs.diet, prefs.servings) == ("pesketaryen", 6)
+    assert prefs.allergies == {"fıstık"} and prefs.dislikes == {"mantar"}
+    conn = sqlite3.connect(db)
+    assert conn.execute("SELECT COUNT(*) FROM user_preferences").fetchone()[0] == 1
+    conn.close()
+
+
+@pytest.mark.parametrize("diet, servings", [
+    ("keto", 2), ("", 2), (None, 2), ("Vegan", 2),
+    ("hepsi", 0), ("hepsi", 13), ("hepsi", 2.5), ("hepsi", "2"), ("hepsi", True),
+])
+def test_invalid_diet_or_servings_raise_validation_error(db, diet, servings):
+    with pytest.raises(ValidationError):
+        preferences.save_preferences(diet, servings)
+    assert preferences.get_preferences().diet == "hepsi"
+
+
+def test_preference_error_is_a_validation_error_not_plain_value_error():
+    assert issubclass(preferences.PreferenceError, ValidationError)
+
+
+@pytest.mark.parametrize("name, kind", [("", "alerji"), ("   ", "alerji"), (None, "alerji"),
+                                        ("süt", "favori"), ("süt", "")])
+def test_add_ingredient_rejects_empty_name_or_bad_kind(db, name, kind):
+    with pytest.raises(ValidationError):
+        preferences.add_ingredient(name, kind)
+
+
+def test_adding_same_ingredient_twice_is_silently_ignored(db):
+    preferences.add_ingredient("süt", "alerji")
+    preferences.add_ingredient("  SÜT ", "alerji")
+    preferences.add_ingredient("süt", "sevilmeyen")         # farklı tür ayrı kayıt
+    prefs = preferences.get_preferences()
+    assert prefs.allergies == {"süt"} and prefs.dislikes == {"süt"}
+
+
+def test_remove_ingredient(db):
+    preferences.add_ingredient("ırmık", "sevilmeyen")
+    assert preferences.remove_ingredient("IRMIK", "sevilmeyen") is True
+    assert preferences.remove_ingredient("ırmık", "sevilmeyen") is False
+    assert preferences.get_preferences().dislikes == set()
+    with pytest.raises(ValidationError):
+        preferences.remove_ingredient("", "alerji")
+    with pytest.raises(ValidationError):
+        preferences.remove_ingredient("süt", "x")
+
+
+# ------------------------------------------------------------- normalize_term
+def test_normalize_term_turkish_case_and_spaces():
+    assert preferences.normalize_term("  IRMIK ") == "ırmık"
+    assert preferences.normalize_term("İNCİR") == "incir"
+    assert preferences.normalize_term("Tavuk   Göğsü") == "tavuk göğsü"
+    assert preferences.normalize_term(None) == ""
+
+
+def test_turkish_uppercase_allergy_matches_lowercase_ingredient():
+    prefs = Preferences(allergies={"IRMIK"})
+    visible, hidden = filter_recipes([recipe(1, "ırmık", "milk"), recipe(2, "rice")], prefs)
+    assert [r["id"] for r in visible] == [2] and hidden == 1
+
+
+# ------------------------------------------------------------- filter_recipes
+RECIPES = [
+    recipe(1, "peanut", "sugar"),
+    recipe(2, "fıstık ezmesi", "bread"),
+    recipe(3, "mushroom", "rice"),
+    recipe(4, "tomato", "rice"),
+]
+
+
+def test_allergen_recipe_is_always_hidden_even_with_include_disliked():
+    prefs = Preferences(allergies={"fıstık", "peanut"})
+    for include in (False, True):
+        visible, hidden = filter_recipes(RECIPES, prefs, include_disliked=include)
+        assert [r["id"] for r in visible] == [3, 4] and hidden == 2
+
+
+def test_allergy_written_in_another_language_matches_recipe_key():
+    prefs = Preferences(allergies={"Yumurta"})          # tarifte İngilizce anahtar: egg
+    visible, hidden = filter_recipes([recipe(1, "egg", "flour"), recipe(2, "rice")], prefs)
+    assert [r["id"] for r in visible] == [2] and hidden == 1
+
+
+def test_include_disliked_shows_disliked_recipes_again():
+    prefs = Preferences(dislikes={"mantar"})            # "mushroom" = mantar
+    visible, hidden = filter_recipes(RECIPES, prefs)
+    assert 3 not in [r["id"] for r in visible] and hidden == 1
+    visible, hidden = filter_recipes(RECIPES, prefs, include_disliked=True)
+    assert [r["id"] for r in visible] == [1, 2, 3, 4] and hidden == 0
+
+
+DIET_RECIPES = [
+    recipe(1, "chicken", "rice"),       # et
+    recipe(2, "fish", "lemon"),         # balık
+    recipe(3, "egg", "milk"),           # hayvansal
+    recipe(4, "tomato", "pasta"),       # bitkisel
+    recipe(5, "tavuk göğsü", "pirinç"), # Türkçe, çok kelimeli et
+]
+
+
+@pytest.mark.parametrize("diet, expected", [
+    ("hepsi", [1, 2, 3, 4, 5]),
+    ("pesketaryen", [2, 3, 4]),
+    ("vejetaryen", [3, 4]),
+    ("vegan", [4]),
+])
+def test_diet_filters(diet, expected):
+    visible, hidden = filter_recipes(DIET_RECIPES, Preferences(diet=diet))
+    assert [r["id"] for r in visible] == expected
+    assert hidden == len(DIET_RECIPES) - len(expected)
+
+
+def test_vegan_hides_egg_and_milk_recipes_in_real_recipe_data():
+    from fridgemind.recipe_engine import load_recipes
+    recipes = load_recipes()
+    visible, hidden = filter_recipes(recipes, Preferences(diet="vegan"))
+    animal = {"egg", "milk", "cheese", "butter", "yogurt", "cream", "chicken", "beef", "sausage", "fish"}
+    assert hidden > 0 and visible
+    assert not any(animal & set(r["ingredients"]) for r in visible)
+
+
+def test_diet_tag_in_recipe_data_wins_over_keywords():
+    tagged = recipe(1, "tofu", "meat substitute", diet="vegan")   # "meat" geçse de etiket vegan
+    assert preferences.recipe_diet(tagged) == "vegan"
+    assert filter_recipes([tagged], Preferences(diet="vegan")) == ([tagged], 0)
+
+
+def test_no_false_word_matches():
+    # "domates" içinde "et", "balkabağı" içinde "bal" var ama kelime olarak değil.
+    plants = [recipe(1, "domates", "biber"), recipe(2, "balkabağı"), recipe(3, "eggplant")]
+    assert preferences.recipe_diet(plants[0]) == "vegan"
+    visible, hidden = filter_recipes(plants, Preferences(diet="vegan"))
+    assert len(visible) == 3 and hidden == 0
+    visible, _ = filter_recipes(plants, Preferences(allergies={"egg"}))   # eggplant ≠ egg
+    assert len(visible) == 3
+
+
+def test_multi_word_term_matches_consecutive_words_only():
+    prefs = Preferences(dislikes={"tavuk göğsü"})
+    visible, _ = filter_recipes([recipe(1, "tavuk göğsü"), recipe(2, "tavuk but")], prefs)
+    assert [r["id"] for r in visible] == [2]
+
+
+# ------------------------------------------------------------- scale_servings
+def test_scale_servings_scales_quantities_proportionally():
+    base = recipe(1, "rice", "milk", servings=2, quantities={"rice": 200, "milk": 0.5})
+    scaled = scale_servings(base, 3)
+    assert scaled["servings"] == 3 and scaled["quantities"] == {"rice": 300, "milk": 0.75}
+    assert base["quantities"] == {"rice": 200, "milk": 0.5}       # orijinal değişmez
+
+
+def test_scale_servings_returns_recipe_unchanged_without_quantity_info():
+    plain = recipe(1, "rice")
+    assert scale_servings(plain, 4) is plain
+    no_qty = recipe(2, "rice", servings=2)
+    assert scale_servings(no_qty, 4) is no_qty
+    with pytest.raises(ValidationError):
+        scale_servings(plain, 0)
