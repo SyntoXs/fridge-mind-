@@ -96,14 +96,14 @@ UI_STRINGS = {
         "de": "Zutatname",
     },
     "field_name_hint": {
-        "tr": "(İngilizce, küçük harf — örn. tomato, egg, milk)",
+        "tr": "(Türkçe, küçük harf — örn. domates, yumurta, süt)",
         "en": "(English, lowercase — e.g. tomato, egg, milk)",
-        "de": "(Englisch, Kleinbuchstaben — z.B. tomato, egg, milk)",
+        "de": "(Deutsch, Kleinbuchstaben — z. B. tomate, ei, milch)",
     },
     "field_name_placeholder": {
-        "tr": "tomato",
+        "tr": "domates",
         "en": "tomato",
-        "de": "tomato",
+        "de": "tomate",
     },
     "field_quantity": {
         "tr": "Miktar",
@@ -471,6 +471,7 @@ INGREDIENT_TR = {
     "banana": "muz", "orange": "portakal", "lemon": "limon",
     "strawberry": "çilek", "watermelon": "karpuz", "grape": "üzüm",
     "zucchini": "kabak", "eggplant": "patlıcan", "spinach": "ıspanak",
+    "lentil": "mercimek", "mushroom": "mantar", "broccoli": "brokoli",
 }
 
 INGREDIENT_EN = {  # İngilizce zaten ana dil, ama tutarlılık için
@@ -485,6 +486,7 @@ INGREDIENT_EN = {  # İngilizce zaten ana dil, ama tutarlılık için
     "banana": "banana", "orange": "orange", "lemon": "lemon",
     "strawberry": "strawberry", "watermelon": "watermelon", "grape": "grape",
     "zucchini": "zucchini", "eggplant": "eggplant", "spinach": "spinach",
+    "lentil": "lentil", "mushroom": "mushroom", "broccoli": "broccoli",
 }
 
 INGREDIENT_DE = {
@@ -499,6 +501,7 @@ INGREDIENT_DE = {
     "banana": "Banane", "orange": "Orange", "lemon": "Zitrone",
     "strawberry": "Erdbeere", "watermelon": "Wassermelone", "grape": "Traube",
     "zucchini": "Zucchini", "eggplant": "Aubergine", "spinach": "Spinat",
+    "lentil": "Linsen", "mushroom": "Pilz", "broccoli": "Brokkoli",
 }
 
 INGREDIENT_DICTS = {
@@ -542,6 +545,34 @@ def translate_ingredient(name: str) -> str:
     lang = get_language()
     dictionary = INGREDIENT_DICTS.get(lang, INGREDIENT_EN)
     return dictionary.get(name.lower().strip(), name)
+
+
+def _fold(text: str, lang: str) -> str:
+    """Boşlukları sadeleştirip küçük harfe çevirir; Türkçede İ→i, I→ı."""
+    folded = " ".join(str(text or "").split())
+    if lang == "tr":
+        folded = folded.replace("İ", "i").replace("I", "ı")
+    return folded.lower()
+
+
+def ingredient_key(text: str) -> str:
+    """
+    Ekranda seçilen dilde yazılan malzeme adını veri tabanı anahtarına
+    (İngilizce, küçük harf) çevirir: "Domates" → "tomato", "Ei" → "egg".
+    Önce seçili dil, sonra İngilizce, sonra diğer diller aranır; dil
+    değiştirildiğinde formda kalan eski dildeki ad da tanınır. Sözlükte
+    olmayan ad küçük harfle olduğu gibi döner (yeni malzemeler eklenebilir).
+    """
+    lang = get_language()
+    folded = _fold(text, lang)
+    if not folded:
+        return ""
+    order = [lang] + [code for code in ("en", "tr", "de") if code != lang]
+    for code in order:
+        for key, label in INGREDIENT_DICTS[code].items():
+            if _fold(label, code) == folded or _fold(label, lang) == folded:
+                return key
+    return folded
 
 
 def translate_ingredients(names: list[str]) -> list[str]:
@@ -631,5 +662,5 @@ __all__ = [
     "translate_ingredient", "translate_ingredients",
     "translate_unit", "translate_units", "UNIT_VALUES",
     "translate_reason", "translate_event_type", "REASON_VALUES",
-    "translate_source",
+    "translate_source", "ingredient_key",
 ]
