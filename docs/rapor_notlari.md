@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 251/251 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 256/256 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21).
 
 ---
 
@@ -1057,13 +1057,57 @@ Sunum sayfası (§17) güncellendi:
 - **Test sayıları:** toplam 251.
 - **Diyagram:** 3. kişinin kutusunda "100 tarif".
 
-### 20.5 Güncel durum
+### 20.5 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
 | Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
 | `main`'deki tüm testler (görüntü tanıma dahil) | **251/251 geçti** |
 | Tarif veri kümesi | 100 tarif (28 genel, 24 Türk, 24 İngiliz, 24 Alman), 37 malzeme adı, üç dilde |
+
+---
+
+## 21. Dil seçimi ekranı, sol menü ve menü renkleri (29 Kasım 2026)
+
+### 21.1 Değişiklik
+
+| Önce | Sonra |
+|---|---|
+| Uygulama doğrudan Türkçe açılıyor, dil kenar çubuğundan değiştiriliyordu | İlk açılışta yalnız uygulama adı, üç dilde "Dil seçin · Choose your language · Sprache wählen" başlığı ve üç düğme (🇹🇷 Türkçe, 🇬🇧 English, 🇩🇪 Deutsch) görünüyor; dil seçilmeden hiçbir sayfa açılmıyor |
+| Sayfa başında dört sekme | Sol menüde "Menü" başlığı altında Fotoğraf, Envanter, Tarif önerileri, Analiz düğmeleri; açık sayfanın düğmesi vurgulu |
+| Her açılışta dört sekmenin içeriği birlikte hesaplanıyordu | Yalnız açık sayfa çiziliyor |
+| Açık yeşil kenar çubuğu | Açık temada koyu yeşil menü (`#1E3D30`), açık renk yazı; koyu temada içerikten bir ton koyu menü |
+
+- Dil, kenar çubuğunun altından sonradan da değiştirilebiliyor; seçili sayfa korunuyor.
+- **Renk kontrastı:** menü yazısı ile koyu yeşil zemin arası 10,8:1; aktif düğmenin beyaz yazısı ile düğme rengi (`#2E8B60`) arası 4,2:1. Koyu temada daha açık bir yeşil (3,15:1) okunurluğu düşürdüğü için iki temada da aynı yeşil kullanıldı.
+- **Değişen dosyalar:** `app.py` (dil ekranı, menü, sayfa seçimi), `.streamlit/config.toml` (menü renkleri), `translations.py` (`menu_label`).
+
+Commit: `4785be60`.
+
+### 21.2 Doğrulama
+
+- **Arayüz testleri:** sekmeler kalktığı için 23 test doğru sayfayı açacak şekilde güncellendi (test yardımcısı `run_app(lang, page)` ve menü düğmesiyle sayfa değiştiren `go_to`). 5 yeni test eklendi:
+  - dil seçilmeden hiçbir sayfanın açılmaması,
+  - her dil düğmesinin uygulamayı o dilde açması (3 parametre),
+  - menü düğmelerinin sayfayı değiştirmesi ve yalnız açık sayfanın düğmesinin vurgulanması.
+- **Toplam:** `main`'deki testlerin hepsi geçti, **256/256** (1. kişi 37, 2. kişi 47, 3. kişi 76, 4. kişi 96).
+- **Görsel kontrol:** dil ekranı ve sayfalar, örnek verili geçici bir kopyada açık ve koyu temada ekran görüntüleriyle kontrol edildi.
+- **Kabul testi script'leri:** `docs/kabul_testleri/scriptler/` altındaki Playwright script'leri eski sekme düzenine göre yazılmıştı. §12'deki sonuçlar ve ekran görüntüleri o günün kanıtı olarak geçerlidir, ancak script'ler yeni arayüzde olduğu gibi yeniden çalışmaz.
+
+### 21.3 Sunum sayfası
+
+Sunum sayfası (§17) güncellendi:
+- 4. kişi bölümünde "dört sekme" yerine dil seçimi ekranı ve sol menüden açılan dört sayfa yazıyor.
+- Test sayıları: 4. kişi 96, toplam 256.
+- Özet tablodaki demo akışı "dil seçimi → fotoğraf → onay → envanter → tarif → analiz grafikleri" oldu.
+
+### 21.4 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **256/256 geçti** |
+| Arayüz | Dil seçimi ekranı, sol menüden dört sayfa, koyu yeşil menü |
 
 **Kalan işler:**
 - Yeni tarif çevirilerinin (Türkçe ve Almanca) bir ekip üyesi tarafından gözden geçirilmesi.
