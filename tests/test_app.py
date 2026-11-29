@@ -401,23 +401,35 @@ def test_every_real_recipe_has_tr_and_de_steps_matching_count():
 
 
 @pytest.mark.parametrize("lang, first_step", [
-    ("tr", "1. Domatesi tavada pişirin"), ("en", "1. Cook the tomato in a pan"),
-    ("de", "1. Die Tomate in der Pfanne garen"),
+    ("tr", "1. Domatesi küçük küpler hâlinde doğrayın :gray[(3 dk)]"),
+    ("en", "1. Chop the tomato into small cubes :gray[(3 min)]"),
+    ("de", "1. Die Tomate in kleine Würfel schneiden :gray[(3 Min.)]"),
 ])
-def test_recipe_steps_in_selected_language(lang, first_step, monkeypatch):
-    real_style = [{"id": 25, "name": "Eggs with Tomato", "ingredients": ["egg", "tomato"],
-                   "instructions": ["Cook the tomato in a pan", "Crack in the eggs and cook"],
-                   "preparation_minutes": 10}]
-    monkeypatch.setattr(fakes.recipe_engine, "load_recipes", lambda *a, **k: real_style)
+def test_recipe_steps_in_selected_language_with_minutes(lang, first_step, monkeypatch):
+    import json
+    real = [r for r in json.loads((Path(APP).parent / "data" / "recipes.json").read_text(encoding="utf-8"))
+            if r["name"] == "Eggs with Tomato"]
+    monkeypatch.setattr(fakes.recipe_engine, "load_recipes", lambda *a, **k: real)
     fake_inv.add_ingredient("egg", 2, "piece")
     fake_inv.add_ingredient("tomato", 2, "piece")
     at = run_app(lang, page="recipes")
-    assert first_step in texts(at.markdown)
+    body = texts(at.markdown)
+    assert first_step in body
+    assert body.count(":gray[(") == len(real[0]["instructions"])
+
+
+def test_steps_without_minutes_are_shown_without_times(monkeypatch):
+    plain = [{"id": 1, "name": "Brand New Dish", "ingredients": ["egg"], "instructions": ["Cook", "Serve"],
+              "preparation_minutes": 5}]
+    monkeypatch.setattr(fakes.recipe_engine, "load_recipes", lambda *a, **k: plain)
+    fake_inv.add_ingredient("egg", 2, "piece")
+    at = run_app(page="recipes")
+    assert "1. Cook" in texts(at.markdown) and ":gray[(" not in texts(at.markdown)
 
 
 def test_steps_fall_back_to_original_when_count_differs():
     from fridgemind.translations import translate_steps
-    changed = ["Cook the tomato", "Add eggs", "Serve"]          # tarif sonradan 3 adım olmuş
+    changed = ["Cook the tomato", "Serve"]                       # tarif sonradan 2 adıma inmiş
     assert translate_steps("Eggs with Tomato", changed) == changed
     assert translate_steps("Brand New Dish", ["Cook"]) == ["Cook"]
 
