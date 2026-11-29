@@ -12,10 +12,10 @@ from pathlib import Path
 import pytest
 import streamlit
 from streamlit.testing.v1 import AppTest
-from streamlit.runtime.scriptrunner import ScriptRunnerEvent
+from streamlit.runtime.scriptrunner import get_script_run_ctx
 from streamlit.testing.v1.element_tree import Radio, Selectbox
-from streamlit.testing.v1.local_script_runner import LocalScriptRunner
 
+from fridgemind import translations
 from tests import fakes
 from tests.fakes import image_recognition as fake_cv
 from tests.fakes import inventory as fake_inv
@@ -23,44 +23,43 @@ from tests.fakes import inventory as fake_inv
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
 
 
-def _index_with_format_func(original):
+_APPTEST_LANGUAGE: dict = {"value": None}
+
+
+def _index_in_app_language(original):
     """
-    AppTest (Streamlit 1.32) format_func kullanan radio/selectbox'larda ham
-    değeri biçimlendirilmiş etiketler içinde arar ve ValueError verir. Bu
-    durumda ham değer widget'ın kendi serializer'ı ile index'e çevrilir.
+    Streamlit 1.66 AppTest, radio/selectbox seçimini bulmak için uygulamanın
+    format_func'ını (ör. translate_unit) test iş parçacığında çağırır. Orada
+    ScriptRunContext olmadığı için st.session_state boştur ve get_language()
+    varsayılan "tr" döner; ekran İngilizce iken "adet" aranır ve ValueError
+    oluşur. Bu sarmalayıcı, index hesaplanırken uygulama oturumundaki dili
+    geçici olarak kullanılabilir yapar. Uygulama kodu değişmez.
     Testlerde değer seçerken ekranda görünen etiket verilir (ör. "liter").
     """
     def index(self):
         try:
+            _APPTEST_LANGUAGE["value"] = self.root.session_state["language"]
+        except KeyError:
+            _APPTEST_LANGUAGE["value"] = None
+        try:
             return original.fget(self)
-        except ValueError:
-            wstates = self.root.session_state._state._new_widget_state
-            meta = wstates.widget_metadata.get(self.id)
-            return meta.serializer(self.value) if meta else self.proto.default
+        finally:
+            _APPTEST_LANGUAGE["value"] = None
     return property(index)
 
 
 @pytest.fixture(autouse=True)
 def apptest_format_func_shim(monkeypatch):
-    monkeypatch.setattr(Radio, "index", _index_with_format_func(Radio.index))
-    monkeypatch.setattr(Selectbox, "index", _index_with_format_func(Selectbox.index))
+    real_get_language = translations.get_language
 
+    def get_language():
+        if get_script_run_ctx(suppress_warning=True) is None and _APPTEST_LANGUAGE["value"]:
+            return _APPTEST_LANGUAGE["value"]
+        return real_get_language()
 
-@pytest.fixture(autouse=True)
-def apptest_rerun_shim(monkeypatch):
-    """
-    Gerçek ScriptRunner st.rerun() sonrası buton tetiklerini sıfırlar;
-    AppTest 1.32'nin LocalScriptRunner'ı sıfırlamaz ve "buton -> st.rerun"
-    deseni sonsuz döngüye girer. Gerçek davranışı burada taklit ediyoruz.
-    """
-    original = LocalScriptRunner._on_script_finished
-
-    def on_finished(self, ctx, event, premature_stop):
-        if event == ScriptRunnerEvent.SCRIPT_STOPPED_FOR_RERUN:
-            self._session_state._state._reset_triggers()
-        original(self, ctx, event, premature_stop)
-
-    monkeypatch.setattr(LocalScriptRunner, "_on_script_finished", on_finished)
+    monkeypatch.setattr(translations, "get_language", get_language)
+    monkeypatch.setattr(Radio, "index", _index_in_app_language(Radio.index))
+    monkeypatch.setattr(Selectbox, "index", _index_in_app_language(Selectbox.index))
 
 
 @pytest.fixture(autouse=True)

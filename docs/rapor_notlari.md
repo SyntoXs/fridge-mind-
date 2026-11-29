@@ -1,9 +1,9 @@
-fina# FridgeMind — Kişi 4 (UI ve Analitik) Değişiklik Notları
+# FridgeMind — Kişi 4 (UI ve Analitik) Değişiklik Notları
 
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Kod tamamlandı, testler geçiyor (44/44). Henüz commit edilmedi. Gerçek Kişi 1/2/3 modülleriyle birlikte çalıştırma merge sonrasına kaldı.
+**Durum:** Kod tamamlandı ve `f0010881` commit'iyle GitHub'a gönderildi. Testler Streamlit 1.66 ile geçiyor (44/44). Dört branch'in yerel deneme birleştirmesi yapıldı; birleşmiş kodda 162/162 test geçti (bkz. §7). `main`'e gerçek birleştirme henüz yapılmadı.
 
 ---
 
@@ -240,20 +240,81 @@ Sonuç: **44 test geçti** (`python -m pytest -q`). `python -m compileall -q fri
   - Model dosyası yokken hata gösterilir ve manuel ekleme çalışır.
   - Toplu kayıt başarısız olursa fotoğraf "kaydedildi" işaretlenmez.
 
-### AppTest için test tarafı uyumlar
-Streamlit 1.32 AppTest'in iki kusuru için `tests/test_app.py` içine fixture eklendi. Uygulama kodu bu nedenle değiştirilmedi.
-1. `format_func` kullanan radio/selectbox'larda AppTest ham değeri biçimlendirilmiş etiketler içinde arıyor ve `ValueError` veriyor. Fixture, ham değeri widget'ın kendi serializer'ı ile index'e çeviriyor.
-2. Gerçek Streamlit `st.rerun()` sonrası düğme tetiklerini sıfırlıyor, AppTest sıfırlamıyor. Bu yüzden "düğme → `st.rerun`" deseni testte sonsuz döngüye giriyordu. Fixture gerçek davranışı taklit ediyor.
+### AppTest için test tarafı uyum
+Testler Streamlit **1.66** sürümüne göre düzenlendi. Uyum yalnız `tests/test_app.py` içindedir; uygulama kodu bu nedenle değiştirilmedi. Ayrıntılar ve 1.32'den geçiş §7.2'de.
 
 ---
 
 ## 6. Açık kalanlar ve riskler
 
 - Bu branch'te gerçek `fridgemind/inventory.py`, `recipe_engine.py`, `models.py` ve `image_recognition.py` yok. Bu yüzden `streamlit run app.py` merge öncesinde import hatası verir. Geliştirme için `tests/fakes/dev_app.py` kullanılmalı.
-- UI testleri sahte modüllerle çalışıyor. Gerçek modüllerle doğrulama (T01–T16) merge sonrası yapılmalı.
-- Gerçek `ValidationError`'ın `fridgemind.models` içinde olduğu varsayıldı. Farklı bir yerdeyse `app.py`'deki import güncellenmeli.
-- `tests/fakes/recipes.json` 5 tarif içeriyor. Gerçek 28 tarif 3. kişinin `data/recipes.json` dosyasından gelecek.
+- UI testleri bu branch'te sahte modüllerle çalışıyor. Deneme birleştirmesinde gerçek modüllerle de geçtiler (§7.3). Elle yapılacak uçtan uca doğrulama (T01–T16) gerçek merge sonrasına kaldı.
+- ~~Gerçek `ValidationError`'ın `fridgemind.models` içinde olduğu varsayıldı.~~ Deneme birleştirmesinde doğrulandı: `ValidationError` 2. kişinin `fridgemind/models.py` dosyasında.
+- `tests/fakes/recipes.json` 5 tarif içeriyor. Gerçek 28 tarifin 3. kişinin `data/recipes.json` dosyasından yüklendiği deneme birleştirmesinde doğrulandı.
+- Görüntü tanıma (`ultralytics`/`torch`) gerçek modülle henüz test edilmedi; geliştirme ortamında bu paketler kurulu değil (§7.4).
 - Aynı fotoğrafın tekrar kaydedilmesi yalnız aynı oturum içinde engelleniyor. Oturumlar arası engel için veritabanında upload hash kaydı gerekir (V3 §16).
 - `requirements.txt` ve `.gitignore` ortak dosyalar olduğu için değiştirilmedi. V3 §22'deki paket listesi ve gitignore önerileri ekipçe uygulanmalı.
 - `fridgemind/__init__.py` ortak dosyadır; sadeleştirme ekiple paylaşılmalı.
-- Değişiklikler henüz commit edilmedi.
+
+---
+
+## 7. Entegrasyon öncesi doğrulama (29 Kasım 2026)
+
+Kendi kısmımız tamamlandıktan sonra, dört branch'in `main`'e birleştirildiğinde sorun çıkarıp çıkarmayacağını önceden görmek için yerel bir deneme birleştirmesi yapıldı. Deneme, çalışma klasöründen bağımsız geçici bir kopyada (`git worktree`) yapıldı; `main`'e ve diğer kişilerin branch'lerine hiçbir şey gönderilmedi.
+
+### 7.1 Deneme birleştirmesi
+
+Branch'ler, her biri bir öncekinin API'sine dayandığı için şu sırayla `origin/main` üzerine birleştirildi:
+
+| Sıra | Branch | Sorumlu | Sonuç |
+|---|---|---|---|
+| 1 | `feature/inventory` | 2. kişi | Çakışmasız |
+| 2 | `feature/recipe-engine` | 3. kişi | Çakışmasız |
+| 3 | `feature/image-recognition` | 1. kişi | `.gitignore` çakışması |
+| 4 | `feature/ui-analytics` | 4. kişi | `.gitignore` ve `requirements.txt` çakışması |
+
+**Bulgular:**
+- Python kaynak dosyalarının hiçbirinde çakışma çıkmadı. §4.1'de geçici modüllerin `tests/fakes/` altına taşınması amacına ulaştı: `fridgemind/inventory.py`, `models.py`, `recipe_engine.py` ve `image_recognition.py` gerçek sahiplerinin sürümüyle geldi.
+- Çakışmaların ikisi de "add/add" türündeydi, yani dosyayı iki taraf ayrı ayrı oluşturmuştu. İçerikleri birbiriyle çelişmiyor; iki tarafın satırlarının birleştirilmesi yeterli.
+  - `.gitignore`: her kişi kendi geçici dosyalarını eklemiş (`runs/`, `*.db`, `datasets/...`, `.DS_Store` vb.).
+  - `requirements.txt`: 2. kişide yalnız açıklama satırı var (modül yalnız standart kütüphaneyi kullanıyor); 4. kişide arayüz paketleri var (`streamlit`, `pillow`, `matplotlib`, `pytest`, `watchdog`). 1. kişinin paketleri ayrı bir dosyada, `fridgemind/requirements.txt` içinde (`ultralytics`, `torch`, `opencv-python` vb.).
+- `app.py`'nin import ettiği ortak API fonksiyonlarının tamamının gerçek modüllerde bulunduğu doğrulandı: `init_db`, `add_ingredient`, `get_ingredients`, `update_ingredient`, `delete_ingredient`, `use_ingredient`, `record_waste`, `get_events`, `add_confirmed_ingredients`, `ValidationError`, `load_recipes`, `recommend_recipes`, `detect_ingredients`.
+
+### 7.2 Streamlit 1.66 uyumu
+
+Deneme birleştirmesinde `tests/test_app.py` içindeki 11 test başarısız oldu. Aynı 11 testin `feature/ui-analytics` tek başına çalıştırıldığında da başarısız olduğu görüldü; yani sorun birleştirmeden değil, geliştirme ortamındaki Streamlit sürümünden kaynaklanıyordu. Testler Streamlit 1.32 için yazılmıştı, ortamda ise 1.66 kurulu. `requirements.txt`'te sürüm sabitlenmediği için ekibin her üyesi bu sürümü kuracaktı.
+
+**Hata:** `TypeError: list indices must be integers or slices, not str` (Streamlit `testing/v1/element_tree.py`).
+
+**Kök neden:**
+1. 1.32 için yazılan uyum, radio/selectbox seçiminin sırasını widget'ın serializer'ından alıyordu. 1.66'da serializer sıra numarası yerine seçeneğin metnini döndürüyor; metin, liste indeksi olarak kullanılınca `TypeError` oluştu.
+2. Bu uyum kaldırıldığında asıl sorun görüldü: AppTest 1.66, seçili değeri bulmak için uygulamanın `format_func` fonksiyonunu (ör. `translate_unit`) test iş parçacığında çağırıyor. Orada uygulama oturumu (`ScriptRunContext`) olmadığı için `st.session_state` boş geliyor ve `get_language()` varsayılan `"tr"` değerini döndürüyor. Ekran İngilizce olduğu halde AppTest seçenekler içinde Türkçe `"adet"` etiketini arıyor ve `ValueError: 'adet' is not in list` hatası veriyor.
+
+Bu, uygulamanın kendi hatası değil. Gerçek Streamlit'te `format_func` her zaman oturum içinde çalışır ve doğru dili görür. Birleşmiş kodda `app.py` gerçek modüllerle hatasız açıldı.
+
+**Yapılan düzeltme (yalnız `tests/test_app.py`):**
+- Eski 1.32 uyumu (`_index_with_format_func`) kaldırıldı. Yerine `_index_in_app_language` eklendi. Radio/selectbox sırası hesaplanırken AppTest oturumundaki `language` değeri geçici olarak kullanılabilir oluyor. `translations.get_language()` ise yalnız oturum dışındayken ve yalnız bu hesaplama sırasında o değeri döndürüyor. Uygulama içindeki davranış değişmedi.
+- 1.32'deki ikinci uyum (`st.rerun()` sonrası düğme tetiklerinin sıfırlanması) kaldırıldı. Streamlit 1.66'da bu davranış AppTest'in kendisinde düzeltilmiş; uyum devre dışıyken 19 testin hepsinin geçtiği doğrulandı.
+- Kullanılmayan importlar (`ScriptRunnerEvent`, `LocalScriptRunner`) temizlendi.
+- Testlerin senaryolarında ve beklenen sonuçlarında değişiklik yapılmadı.
+
+### 7.3 Sonuçlar
+
+| Ortam | Önce | Sonra |
+|---|---|---|
+| `feature/ui-analytics` (sahte modüllerle) | 33 geçti, 11 başarısız | **44/44 geçti** (art arda 3 çalıştırmada aynı sonuç) |
+| Deneme birleştirmesi (gerçek modüllerle) | 151 geçti, 11 başarısız | **162/162 geçti** |
+
+Birleşmiş kodda ayrıca `app.py` Streamlit AppTest ile gerçek modüllerle çalıştırıldı:
+- Çalışma sırasında hiçbir istisna oluşmadı; dört sekme de (Fotoğraf, Envanter, Tarif Önerileri, Analiz) açıldı.
+- `fridgemind.models` doğru dosyadan (`models.py`) yüklendi. 1. kişinin model ağırlıklarını tuttuğu `fridgemind/models/` klasörüyle isim çakışmasının sorun çıkarmadığı görüldü.
+- 3. kişinin 28 tarifi yüklendi.
+- `ultralytics` kurulu olmadığı için fotoğraf sekmesi beklendiği gibi yalnız o sekmede hata mesajı gösterdi; manuel ekleme çalışmaya devam etti (§4.3).
+
+### 7.4 Gerçek birleştirme için öneriler
+
+- Branch'ler §7.1'deki sırayla birleştirilmeli; iki "add/add" çakışması iki tarafın satırları korunarak çözülmeli.
+- Paket listeleri tek bir `requirements.txt` içinde toplanmalı ve Streamlit sürümü sabitlenmeli (ör. `streamlit>=1.66,<2`). Sürüm sabit olmazsa AppTest'in iç davranışı değiştiğinde UI testleri yeniden kırılabilir.
+- `fridgemind/models/` (1. kişinin model ağırlıkları) ile `fridgemind/models.py` (2. kişinin veri modelleri) aynı adı taşıyor. Şu an Python `models.py`'yi seçtiği için sorun yok. Yine de karışıklığı önlemek için klasörün adının değiştirilmesi önerilir (ör. `fridgemind/weights/`).
+- `test_image_recognition.py` ve fotoğraftan gerçek tespit akışı, `ultralytics` ve `torch` kurulu bir ortamda ayrıca test edilmeli.
+- Gerçek birleştirmeden sonra elle yapılacak uçtan uca doğrulama (T01–T16) `streamlit run app.py` ile yapılmalı.
