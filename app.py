@@ -197,6 +197,25 @@ def choose_language(code: str) -> None:
     st.session_state["language_chosen"] = True
 
 
+def lang_key(base: str) -> str:
+    """
+    Ekranda çeviri gösteren widget'ların anahtarı dile bağlıdır: aynı anahtarla dil
+    değişince eski dildeki etiket ya da ad ekranda kalıyordu ("#5 tereyağı" İngilizcede).
+    """
+    return f"{base}_{get_language()}"
+
+
+def remembered_index(base: str, options: list, default_index: int = 0) -> int:
+    """Dil değişince yeni anahtarlı kutu önceki seçimle açılsın (değerler dilden bağımsız)."""
+    previous = st.session_state.get(f"{base}__value")
+    return options.index(previous) if previous in options else default_index
+
+
+def remember(base: str, value):
+    st.session_state[f"{base}__value"] = value
+    return value
+
+
 def go_to(page_key: str) -> None:
     st.session_state["page"] = page_key
     st.session_state.pop("cook_target", None)
@@ -284,9 +303,10 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
             keep = cols[0].checkbox(t("confirm_item"), value=True, key=f"{key}_keep")
             name = cols[1].text_input(t("field_name"),
                                       value=translate_ingredient(det.get("name", "")),
-                                      key=f"{key}_name")
-            unit = cols[2].selectbox(t("field_unit"), UNIT_VALUES,
-                                     format_func=translate_unit, key=f"{key}_unit")
+                                      key=lang_key(f"{key}_name"))
+            unit = remember(f"{key}_unit", cols[2].selectbox(
+                t("field_unit"), UNIT_VALUES, index=remembered_index(f"{key}_unit", UNIT_VALUES),
+                format_func=translate_unit, key=lang_key(f"{key}_unit")))
             # detected_count yalnız 'piece' için öneridir; diğer birimlerde
             # kullanıcı miktarı açıkça girer (otomatik "3 litre" oluşmaz).
             suggested = float(det.get("detected_count") or 0) if unit == "piece" else 0.0
@@ -459,8 +479,9 @@ if page == "photo":
         )
         m_qty = st.number_input(t("field_quantity"), min_value=0.0, value=1.0, step=0.5,
                                 key="manual_qty")
-        m_unit = st.selectbox(t("field_unit"), options=UNIT_VALUES,
-                              format_func=translate_unit, key="manual_unit")
+        m_unit = remember("manual_unit", st.selectbox(
+            t("field_unit"), options=UNIT_VALUES, index=remembered_index("manual_unit", UNIT_VALUES),
+            format_func=translate_unit, key=lang_key("manual_unit")))
         m_date = st.date_input(t("field_date"), value=None, key="manual_date")
         submitted = st.form_submit_button(t("btn_add"), type="primary", icon=":material/add:")
 
@@ -491,11 +512,13 @@ def render_edit(selected: dict) -> None:
     unit_index = UNIT_VALUES.index(selected["unit"]) if selected["unit"] in UNIT_VALUES else 0
     with st.form(f"edit_form_{sid}"):
         new_name = st.text_input(t("field_name"), value=translate_ingredient(selected["name"]),
-                                 key=f"edit_name_{sid}")
+                                 key=lang_key(f"edit_name_{sid}"))
         new_qty = st.number_input(t("field_new_qty"), value=float(selected["quantity"]),
                                   min_value=0.0, key=f"edit_qty_{sid}")
-        new_unit = st.selectbox(t("field_new_unit"), options=UNIT_VALUES, index=unit_index,
-                                format_func=translate_unit, key=f"edit_unit_{sid}")
+        new_unit = remember(f"edit_unit_{sid}", st.selectbox(
+            t("field_new_unit"), options=UNIT_VALUES,
+            index=remembered_index(f"edit_unit_{sid}", UNIT_VALUES, unit_index),
+            format_func=translate_unit, key=lang_key(f"edit_unit_{sid}")))
         new_date = st.date_input(t("field_new_date"), value=safe_date(selected.get("expiry_date")),
                                  key=f"edit_date_{sid}")
         update_clicked = st.form_submit_button(t("btn_update"), type="primary", icon=":material/save:")
@@ -565,8 +588,9 @@ def render_use_and_waste(selected: dict) -> None:
         waste_amount = st.number_input(f"{t('field_waste_amount')} ({unit_text})",
                                        min_value=0.0, max_value=stock, value=0.0,
                                        key=f"waste_amount_{sid}")
-        reason = st.selectbox(t("field_reason"), REASON_VALUES,
-                              format_func=translate_reason, key=f"waste_reason_{sid}")
+        reason = remember(f"waste_reason_{sid}", st.selectbox(
+            t("field_reason"), REASON_VALUES, index=remembered_index(f"waste_reason_{sid}", REASON_VALUES),
+            format_func=translate_reason, key=lang_key(f"waste_reason_{sid}")))
         if st.button(t("btn_waste"), key=f"waste_btn_{sid}", icon=":material/delete_sweep:"):
             if waste_amount <= 0:
                 st.error(t("error_invalid_quantity"))
@@ -608,12 +632,13 @@ if page == "inventory":
 
         by_id = {ing["id"]: ing for ing in ingredients}
         st.subheader(t("edit_header"), icon=":material/edit:")
-        selected_id = st.selectbox(
+        selected_id = remember("selected_ingredient", st.selectbox(
             t("select_ingredient"),
             list(by_id),
+            index=remembered_index("selected_ingredient", list(by_id)),
             format_func=lambda i: ingredient_label(by_id[i]),
-            key="selected_ingredient",
-        )
+            key=lang_key("selected_ingredient"),
+        ))
         if selected_id in by_id:
             render_edit(by_id[selected_id])
             render_use_and_waste(by_id[selected_id])
@@ -1019,19 +1044,15 @@ def render_event_analytics(events: list[dict]) -> None:
             format_func=lambda p: t(f"period_{p}"),
             key="period",
         )
-        # Anahtar dile bağlı: dil değişince kutu yeni dildeki adı göstersin (aynı anahtarla eski
-        # dildeki etiket ekranda kalıyordu). Seçim dil değişiminde korunsun diye ayrıca saklanır.
         options = [ALL_INGREDIENTS] + ingredient_names
-        previous = st.session_state.get("period_ingredient_value", ALL_INGREDIENTS)
-        chosen = st.selectbox(
+        chosen = remember("period_ingredient", st.selectbox(
             t("col_name"),
             options=options,
-            index=options.index(previous) if previous in options else 0,
+            index=remembered_index("period_ingredient", options),
             format_func=lambda n: t("all_ingredients") if n == ALL_INGREDIENTS else translate_ingredient(n),
-            key=f"period_ingredient_{get_language()}",
+            key=lang_key("period_ingredient"),
             width=280,
-        )
-        st.session_state["period_ingredient_value"] = chosen
+        ))
     type_labels = {"used": t("event_used"), "wasted": t("event_wasted")}
     date_text = format_week if period == "week" else format_date_short
 
