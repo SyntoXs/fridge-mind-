@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 210/210 test geçiyor; uygulama gerçek modellerle çalışıyor. Elle yapılacak uçtan uca kontroller (T01–T16) kaldı.
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 210/210 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`). Ekip onayı bekleniyor.
 
 ---
 
@@ -251,7 +251,7 @@ Testler Streamlit **1.66** sürümüne göre düzenlendi. Uyum yalnız `tests/te
 ## 6. Açık kalanlar ve riskler
 
 - `feature/ui-analytics` branch'inde gerçek `fridgemind/inventory.py`, `recipe_engine.py`, `models.py` ve `image_recognition.py` yok; bu branch tek başına `streamlit run app.py` ile açılmaz. Uygulama `main` üzerinden çalıştırılmalı; yalnız arayüz geliştirmesi için `tests/fakes/dev_app.py` kullanılabilir.
-- UI testleri bu branch'te sahte modüllerle, `main`'de gerçek modüllerle de geçiyor (§11.5). Elle yapılacak uçtan uca doğrulama (T01–T16) kaldı.
+- UI testleri bu branch'te sahte modüllerle, `main`'de gerçek modüllerle de geçiyor (§12). Uçtan uca doğrulama (T01–T16) yapıldı ve geçti (§12).
 - ~~Gerçek `ValidationError`'ın `fridgemind.models` içinde olduğu varsayıldı.~~ Deneme birleştirmesinde doğrulandı: `ValidationError` 2. kişinin `fridgemind/models.py` dosyasında.
 - `tests/fakes/recipes.json` 5 tarif içeriyor. Gerçek 28 tarifin 3. kişinin `data/recipes.json` dosyasından yüklendiği deneme birleştirmesinde doğrulandı.
 - ~~Görüntü tanıma (`ultralytics`/`torch`) gerçek modülle henüz test edilmedi.~~ Paketler kuruldu; gerçek model test fotoğrafında doğru sonuç verdi ve görüntü tanıma testleri geçti (§8.3). Arayüzden fotoğraf yükleyerek uçtan uca deneme de yapıldı (§10.1).
@@ -322,7 +322,7 @@ Bu önerilerin durumu §8'de işlendi.
 - ✅ Streamlit sürümü sabitlenmeli (`streamlit>=1.66,<2`). → Yapıldı (§8.4). ✅ Paket listeleri tek `requirements.txt` içinde toplanmalı. → Yapıldı (§8.6).
 - ✅ `fridgemind/models/` (1. kişinin model ağırlıkları) ile `fridgemind/models.py` (2. kişinin veri modelleri) aynı adı taşıyordu; klasörün adı değiştirilmeli. → Yapıldı, klasör `fridgemind/weights/` oldu (§8.5).
 - ✅ `test_image_recognition.py` `ultralytics` ve `torch` kurulu ortamda çalıştırılmalı. → Yapıldı (§8.3). ✅ Arayüzden fotoğraf yükleyerek uçtan uca deneme yapıldı (§10.1).
-- ⏳ Elle yapılacak uçtan uca doğrulama (T01–T16) `streamlit run app.py` ile yapılmalı.
+- ✅ Uçtan uca doğrulama (T01–T16) yapılmalı. → Yapıldı, 15/15 geçti; T16'da ekip onayı bekleniyor (§12).
 
 ---
 
@@ -625,7 +625,7 @@ Commit'ler:
 | 1 | Açık | "2 malzeme envantere eklendi" | yumurta 4 adet, süt 2 adet; parmak izi kayıtlı |
 | 2 (aynı fotoğraf) | **Kapalı** | "Bu fotoğrafın malzemeleri zaten kaydedildi" | **değişmedi** (yumurta 8'e çıkmadı) |
 
-### 11.5 Güncel durum
+### 11.5 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -636,8 +636,58 @@ Commit'ler:
 | Son kullanma tarihi seçicisi (gerçek tarayıcıda, elle) | Çalışıyor; 4. kişi tarafından denendi (§10.1'deki açık nokta kapandı) |
 | `streamlit run app.py` | Hatasız açılıyor; mevcut veritabanı yeni tabloyu açılışta aldı |
 
+---
+
+## 12. Final kabul testleri T01–T16 (29 Kasım 2026)
+
+V3 el kitabındaki 16 final kabul testi (sayfa 24–25) `main` @ `5d30252b` üzerinde yapıldı. Proje El Kitapçığı entegrasyon testlerinin koordinasyonunu 4. kişiye verdiği için testler ve kanıtlar 4. kişinin branch'inde tutuluyor.
+
+**Sonuç:** 15 testin hepsi geçti. T16'nın kontrol edilebilir maddeleri tamam; **ekip onayı** bekleniyor.
+
+| Test | Konu | Sonuç |
+|---|---|---|
+| T01 | Temiz kurulum | ✅ Sıfırdan sanal ortamda kurulum, `pip check`, `compileall` hatasız; 210 test geçti |
+| T02 | Boş veritabanı | ✅ 4 sekme, istisna yok, boş mesajları doğru |
+| T03 | Manuel CRUD | ✅ tomato ekle → güncelle → sil; ID ve tablo tutarlı |
+| T04 | Geçersiz giriş | ✅ Boş isim, NaN, inf, negatif, yanlış birim ve tarih reddedildi |
+| T05 | Fotoğraf | ✅ JPG/PNG/WEBP; `list[dict]`, `confidence` 0–1, `detected_count` doğru |
+| T06 | Bozuk/eksik fotoğraf ve model | ✅ Açıklayıcı hata, çökme yok, manuel giriş çalışıyor |
+| T07 | Fotoğraf onayı | ✅ Yalnız onaylı ve düzeltilmiş kayıtlar eklendi |
+| T08 | Fotoğraf rerun | ✅ Model tekrar çalışmıyor; çift kayıt yok; rollback |
+| T09 | Envanter → tarif | ✅ match_ratio değerleri doğru |
+| T10 | Geçmiş stok | ✅ Geçmiş ürün tarifte yok; bugün ve +3 gün uyarıda; tarihsiz ayrı |
+| T11 | Tüketim | ✅ 10 → 3 kullan → 7; `used` olayı miktar 3 |
+| T12 | İsraf | ✅ 2 l → 0.5 l `expired` → 1.5 l; neden ve grafik doğru |
+| T13 | Fazla stok / rollback | ✅ Fazla işlem reddedildi; olay yazma hatasında stok değişmedi |
+| T14 | Birimler | ✅ l ve ml ayrı; top 5 birim bazında; dönemsel grafik doğru |
+| T15 | Silme ve migration | ✅ Geçmiş olay korundu; aktarım çift kayıt üretmedi |
+| T16 | Son kontrol | ✅ Model erişilebilir, git temiz, çakışma yok, testler geçti, uygulama açık; ⏳ ekip onayı |
+
+**Yöntem:** Arayüz testleri `main`'in geçici bir kopyasında, temiz veritabanıyla, Playwright ile Chrome'da kullanıcı gibi yapıldı ve her adım veritabanından doğrulandı. Veri ve kural testleri gerçek modüllerle, her test için ayrı geçici veritabanıyla çalıştırıldı. Geliştiricinin kendi veritabanı kullanılmadı. Ayrıntılar, kontrol sayıları ve yeniden çalıştırma talimatı `docs/kabul_testleri/README.md` dosyasında.
+
+**Kanıtlar (`docs/kabul_testleri/`):**
+- `ciktilar/`: 6 test çıktısı dosyası,
+- `ekran/`: 16 ekran görüntüsü,
+- `scriptler/`: testleri yeniden çalıştırmak için script'ler,
+- `README.md`: sonuç tablosu, yöntem, bulgular ve ekip onayı tablosu.
+
+**Bulgular (testi düşürmedi):**
+- Bozuk fotoğrafta hata mesajının bir kısmı İngilizce (1. kişinin modülünden) ve altındaki bilgi kutusu "Görüntü tanıma kullanılamıyor" diyor; oysa sorun fotoğrafta. Kullanıcıyı yanıltabilir; düzeltilmesi önerilir.
+- WEBP'ye çevrilen fotoğrafta model biraz farklı sonuç verdi (kayıplı sıkıştırma); hata değil.
+
+**Script yeniden çalıştırmaları:** T11/T12 arayüz script'i ve veri testleri script'i ilk denemede script kaynaklı hatalar verdi (zamanlama, dosya yolu, birim etiketi); uygulama hatası değildi. Script'ler düzeltilip yeniden çalıştırıldı; sonuçlar ikinci çalıştırmadandır.
+
+### 12.1 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti**; T16 ekip onayı bekleniyor |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **210/210 geçti** |
+| Temiz kurulum (Python 3.12) | Başarılı |
+
 **Kalan işler:**
-- Elle yapılacak T01–T16 kontrolleri.
+- Ekip onayı (`docs/kabul_testleri/README.md` sonundaki tablo).
+- Bozuk fotoğraf mesajının düzeltilmesi (1. kişi ve 4. kişi; öneri).
 - 1. kişinin yeni paketleri bundan sonra kök `requirements.txt`'e eklemesi (branch'indeki eski `fridgemind/requirements.txt` dosyası artık kullanılmıyor).
 - Ekip üyelerinin `git pull` yapması:
   - 1. kişinin branch'ine iki commit eklendi (Pillow sürümü ve `weights/` klasörü),

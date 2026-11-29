@@ -1,0 +1,18 @@
+# T16 — 2026-11-29 12:05:34
+== git status (izlenen dosyalarda değişiklik)
+çıkış: 0 (boş = temiz)
+== yerel main = origin/main
+EVET 5d30252b
+== çakışma işareti
+(boş = yok)
+== birleştirilmemiş dosya
+(boş = yok)
+== feature branch'leri main'de mi
+feature/inventory: main'de
+feature/recipe-engine: main'de
+feature/image-recognition: main'de
+feature/ui-analytics: main'de
+== python -m pytest -v (özet)
+==================== 210 passed, 6 subtests passed in 6.75s ====================
+== streamlit run app.py
+8501 (main): HTTP 200

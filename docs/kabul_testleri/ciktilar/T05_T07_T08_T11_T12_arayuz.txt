@@ -1,0 +1,19 @@
+# Arayüz testleri (Playwright + Chrome, kabul kopyası) — 29 Kasım 2026
+T05 GEÇTİ | JPG tespit edildi | isimler=['milk', 'egg'] | ['Güven: 41% · Fotoğraftaki adet: 2', 'Güven: 36% · Fotoğraftaki adet: 4']
+T05 GEÇTİ | PNG tespit edildi | isimler=['milk', 'egg'] | ['Güven: 41% · Fotoğraftaki adet: 2', 'Güven: 36% · Fotoğraftaki adet: 4']
+T05 GEÇTİ | WEBP tespit edildi | isimler=['milk', 'egg'] | ['Güven: 33% · Fotoğraftaki adet: 3', 'Güven: 31% · Fotoğraftaki adet: 4']
+T05 GEÇTİ | onaylanmadan hiçbir şey kaydedilmedi | malzeme=0
+T07 GEÇTİ | litreye geçince adet önerisi taşınmadı | miktar=0.00
+T07 GEÇTİ | yalnız onaylanan satır, düzeltilmiş isim/birim/miktarla | [{'name': 'yogurt', 'quantity': 1.0, 'unit': 'l', 'source': 'image'}]
+T08 GEÇTİ | aynı oturumda kaydet düğmesi kapandı | ['1 malzeme envantere eklendi.', 'Bu fotoğrafın malzemeleri zaten kaydedildi.']
+T08 GEÇTİ | yeni oturumda (sayfa yenilendi) kaydet kapalı | 
+T08 GEÇTİ | veritabanı değişmedi | 
+# T11/T12: ilk çalıştırmada script envanter seçiminde zaman aşımına uğradı (uygulama hatası değil); beklemeler artırılarak yeniden çalıştırıldı:
+T11 GEÇTİ | başlangıç: 10 egg |
+T11 GEÇTİ | 10 egg - 3 = 7 | stok=7.0
+T11 GEÇTİ | used olayı quantity=3 | [{'event_type': 'used', 'quantity': 3.0, 'unit': 'piece', 'ingredient_name': 'egg'}]
+T12 GEÇTİ | başlangıç: 2 l milk |
+T12 GEÇTİ | 2 l milk - 0.5 l = 1.5 l | {'quantity': 1.5, 'unit': 'l'}
+T12 GEÇTİ | wasted olayı, reason=expired | [{'event_type': 'wasted', 'quantity': 0.5, 'unit': 'l', 'reason': 'expired'}]
+T12 GEÇTİ | analiz grafikleri çizildi (tüketim, israf nedeni, dönemsel) | grafik=4
+ÖZET: T05 4/4, T07 2/2, T08 3/3, T11 3/3, T12 4/4
