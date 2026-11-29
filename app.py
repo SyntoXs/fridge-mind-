@@ -31,6 +31,7 @@ from fridgemind.translations import (  # noqa: E402
     translate_ingredient,
     translate_ingredients,
     translate_reason,
+    translate_recipe,
     translate_source,
     translate_unit,
 )
@@ -596,7 +597,7 @@ with tab_recipes:
                 matched_tr = translate_ingredients(m["matched_ingredients"])
                 missing_tr = translate_ingredients(m["missing_ingredients"])
 
-                with st.expander(f"{m['recipe_name']} — {t('match')}: {m['match_ratio']:.0%}",
+                with st.expander(f"{translate_recipe(m['recipe_name'])} — {t('match')}: {m['match_ratio']:.0%}",
                                  icon=":material/restaurant_menu:"):
                     st.write(f"**{t('priority_score')}:** {m['priority_score']:.2f}")
                     st.write(

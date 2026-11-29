@@ -305,6 +305,34 @@ def test_recipe_details_show_time_and_steps():
     assert "1. " in body
 
 
+# --- Tarif adları seçilen dilde ---
+@pytest.mark.parametrize("lang, expected", [
+    ("tr", "Domatesli yumurta"), ("en", "Eggs with Tomato"), ("de", "Eier mit Tomaten"),
+])
+def test_recipe_names_in_selected_language(lang, expected, monkeypatch):
+    # Sahte tarif listesinin adları Türkçe; gerçek data/recipes.json'daki bir adla dene.
+    real_style = [{"id": 25, "name": "Eggs with Tomato", "ingredients": ["egg", "tomato"],
+                   "instructions": ["Cook"], "preparation_minutes": 10}]
+    monkeypatch.setattr(fakes.recipe_engine, "load_recipes", lambda *a, **k: real_style)
+    fake_inv.add_ingredient("egg", 2, "piece")
+    fake_inv.add_ingredient("tomato", 2, "piece")
+    at = run_app(lang)
+    assert any(e.label.startswith(expected + " — ") for e in at.expander), [e.label for e in at.expander]
+
+
+def test_every_real_recipe_has_tr_and_de_name():
+    import json
+    from fridgemind.translations import RECIPE_NAMES
+    names = [r["name"] for r in json.loads((Path(APP).parent / "data" / "recipes.json").read_text(encoding="utf-8"))]
+    missing = [n for n in names if not RECIPE_NAMES.get(n, {}).get("tr") or not RECIPE_NAMES.get(n, {}).get("de")]
+    assert missing == []
+
+
+def test_unknown_recipe_name_falls_back_to_original():
+    from fridgemind.translations import translate_recipe
+    assert translate_recipe("Brand New Dish") == "Brand New Dish"
+
+
 # --- 4.4 / 4.5 Fotoğraf onayı ve rerun (T07, T08) ---
 class FakeUpload:
     def __init__(self, content: bytes, name: str):
