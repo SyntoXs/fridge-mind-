@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 374/374 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29). Tercihler sayfası yeni özelliklerle birlikte yeniden kontrol edildi (bkz. §30).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 374/374 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29). Tercihler sayfası yeni özelliklerle birlikte yeniden kontrol edildi (bkz. §30). `requirements.txt`'teki watchdog sürümünün Windows ve Linux'ta Streamlit ile çakışması düzeltildi (bkz. §31).
 
 ---
 
@@ -770,7 +770,7 @@ Kodda doğrudan import edilen dış kütüphaneler Python'un AST ayrıştırıc�
 
 | Dosya | Değişiklik |
 |---|---|
-| `requirements.txt` | `streamlit==1.66.0`, `altair==6.3.0`, `watchdog==7.0.0`, `pillow==12.3.0` olarak sabitlendi (diğer 5 paket zaten sabitti); başlığa sürümlerin kaynağı yazıldı. Ortak dosya olduğu için doğrudan `main`'de değiştirildi (`663bd3c1`), sonra 4. kişinin branch'ine alındı. |
+| `requirements.txt` | `streamlit==1.66.0`, `altair==6.3.0`, `watchdog==7.0.0` (sonradan 6.0.0, bkz. §31), `pillow==12.3.0` olarak sabitlendi (diğer 5 paket zaten sabitti); başlığa sürümlerin kaynağı yazıldı. Ortak dosya olduğu için doğrudan `main`'de değiştirildi (`663bd3c1`), sonra 4. kişinin branch'ine alındı. |
 | `README.md` | Yeni. Proje ve modül sorumluları; macOS ve Windows (PowerShell, cmd) için sanal ortam oluşturma, etkinleştirme, `pip install -r requirements.txt`, çalıştırma ve test komutları; PowerShell betik engeli için çözüm. |
 | `docs/rapor_virtual_environment.md` | Yeni. Proje raporu için: sanal ortamın ne olduğu ve neden kullanıldığı (projede yaşanan Streamlit 1.32/1.66 ve Pillow 13 sürüm sorunları örnek olarak), kurulum adımları, kütüphane tablosu (paket, sürüm, görev), bağımlılık yönetimi (`requirements.txt`, `.venv`'in Git'e eklenmemesi, `.gitignore`), başka bilgisayarda çalıştırma. |
 | `.gitignore` | Değişmedi; istenen satırlar zaten vardı. |
@@ -1617,7 +1617,7 @@ Commit: `89df0ba2` (birleştirme: `10fa4457`).
 - **1 yeni test:** kaydedilen kişi sayısının pişirme penceresinde varsayılan olması, miktarların ölçeklenmesi ve yardım metninin pişirmeden söz etmesi.
 - `main`'deki testlerin hepsi geçti: **374/374** (1. kişi 37, 2. kişi 47, 3. kişi 92, 4. kişi 198).
 
-### 30.4 Güncel durum
+### 30.4 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -1627,12 +1627,57 @@ Commit: `89df0ba2` (birleştirme: `10fa4457`).
 
 **Öneri (yapılmadı):** tarif kartlarında yalnız malzeme adları görünüyor. Tariflerde miktar olduğu için kartta kişi sayısına göre ölçeklenmiş bir malzeme listesi ("Malzemeler (4 kişilik): 4 adet yumurta, 400 ml süt…") gösterilebilir; geliştiricinin kararına bırakıldı.
 
+---
+
+## 31. Paket kurulumunda watchdog çakışması (29 Kasım 2026)
+
+### 31.1 Sorun
+
+Paket kurulumunda şu hata bildirildi:
+
+```
+ERROR: Cannot install -r requirements.txt (line 15) and watchdog==7.0.0 because these package versions have conflicting dependencies.
+streamlit 1.66.0 depends on watchdog<7 and >=2.1.5; platform_system != "Darwin"
+ERROR: ResolutionImpossible
+```
+
+`requirements.txt`'te `streamlit==1.66.0` ve `watchdog==7.0.0` sabitlenmişti (§14). Streamlit 1.66.0'ın paket bilgisinde ise şu kural var:
+
+`watchdog<7,>=2.1.5; platform_system != "Darwin"`
+
+Yani macOS'ta watchdog sürümü serbest, Windows ve Linux'ta 7'den küçük olmalı. Sürümler §14'te macOS'taki geliştirme ortamının `pip freeze` çıktısından alındığı ve bu kural macOS'ta uygulanmadığı için çakışma o sırada görünmemişti. 1. kişi Windows kullandığı için kurulum onda başarısız oluyor.
+
+### 31.2 Doğrulama ve çözüm
+
+- **Kural değerlendirmesi:** Streamlit'in kuralı `packaging` kütüphanesiyle üç işletim sistemi için değerlendirildi:
+
+| | watchdog 7.0.0 | watchdog 6.0.0 |
+|---|---|---|
+| Windows | çakışıyor | uyumlu |
+| Linux | çakışıyor | uyumlu |
+| macOS | uyumlu | uyumlu |
+
+- **Paket:** watchdog 6.0.0'ın Windows (`win_amd64`) ve Linux (`manylinux2014_x86_64`) için hazır paketi PyPI'da var (Python 3.13 için indirilerek denendi).
+- **Çözüm:** `requirements.txt`'te `watchdog==6.0.0`; satıra nedeni yazıldı ("Streamlit 1.66 Windows/Linux'ta watchdog<7 gerektirir"). Bütün işletim sistemlerinde aynı sürüm kullanılsın diye platforma göre ayrı satır yazılmadı. `docs/rapor_virtual_environment.md`'deki paket tablosu da güncellendi.
+- **Geliştirme ortamı:** 6.0.0 macOS'taki `.venv`'e kuruldu; `pip check` bağımlılık sorunu bulmadı, testlerin hepsi geçti (374/374). Uygulama yeniden başlatıldı; Streamlit'in dosya izleyicisi watchdog ile çalışıyor (`EventBasedPathWatcher`).
+- **Sınır:** hata macOS'ta birebir yeniden üretilemedi; pip hedef platform verilse bile bu tür koşulları çalıştığı bilgisayara göre değerlendiriyor. Kesin sınama, 1. kişinin Windows'ta `git pull` ve `python -m pip install -r requirements.txt` çalıştırması.
+- `requirements.txt` ortak dosya olduğu için değişiklik §14'teki gibi doğrudan `main`'de yapıldı, sonra branch'ler `main`'e ileri sarıldı. Commit: `ffb4c2f3`.
+
+**Ders:** sürümler tek bir işletim sisteminin `pip freeze` çıktısından sabitlenince, yalnız başka işletim sistemlerinde geçerli bağımlılık kuralları gözden kaçabiliyor. Ekipte farklı işletim sistemleri varsa kurulum her birinde denenmeli (§14'teki "Windows'ta README adımlarının denenmesi" kalan işi bu yüzden önemli).
+
+### 31.3 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **374/374 geçti** |
+| `requirements.txt` | watchdog 6.0.0; Streamlit 1.66.0 ile üç işletim sisteminde uyumlu |
+
 **Kalan işler:**
-- Sunum sayfasındaki test sayılarının güncellenmesi (4. kişi 198, toplam 374).
+- 1. kişinin Windows'ta `git pull` ve `python -m pip install -r requirements.txt` ile kurulumu denemesi (watchdog düzeltmesinin kesin sınaması; README kurulum adımları da böylece Windows'ta denenmiş olur).
 - 100 tarife eklenen miktarların bir ekip üyesi (tercihen 3. kişi) tarafından gözden geçirilmesi.
 - 2. kişinin, branch'ine eklenen yeni tablolardan (`user_preferences`, `preference_ingredients`, `cooking_history`, `cooking_history_items`, `favorites`) ve `InsufficientIngredientsError`'dan haberdar edilmesi ve `git pull` yapması.
 - 3. kişinin, branch'ine eklenen tarif genişletmesi, ayrıntılı adımlar ve miktarlardan haberdar edilmesi ve `git pull` yapması.
 - Yeni tarif adımlarının, sürelerinin ve çevirilerinin (Türkçe ve Almanca) bir ekip üyesi tarafından gözden geçirilmesi.
 - Sunum sayfasının ve güncelleme sayfasının, paylaşılmadıysa, Paylaş menüsünden ekiple paylaşılması (§16, §17).
-- Windows'ta README kurulum adımlarının bir ekip üyesi tarafından denenmesi (1. kişi Windows kullanıyor, `README_CV.md`).
 - 1., 2. ve 3. kişinin güncelleme sayfasındaki adımları uygulaması (`git pull`, `python -m pip install -r requirements.txt`), henüz yapmadılarsa.
