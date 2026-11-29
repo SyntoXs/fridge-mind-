@@ -124,6 +124,19 @@ def test_missing_cv_module_shows_error_and_manual_add_still_works():
         sys.modules.pop("fridgemind.image_recognition", None)
 
 
+# --- Kaynak sütunu çevrilir; veritabanında kod kalır ---
+@pytest.mark.parametrize("lang, manual, photo", [
+    ("tr", "Manuel", "Fotoğraf"), ("en", "Manual", "Photo"), ("de", "Manuell", "Foto"),
+])
+def test_inventory_source_column_is_translated(lang, manual, photo):
+    fake_inv.add_ingredient("egg", 2, "piece")
+    fake_inv.add_ingredient("milk", 1, "l", source="image")
+    at = run_app(lang)
+    table = next(df.value for df in at.dataframe if len(df.value) == 2)
+    assert set(table.iloc[:, -1]) == {manual, photo}
+    assert {i["source"] for i in fake_inv.get_ingredients()} == {"manual", "image"}
+
+
 # --- 4.6 Manuel CRUD (T03, T04) ---
 def submit_manual(at: AppTest, name: str) -> AppTest:
     at.text_input(key="manual_name").input(name)

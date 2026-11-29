@@ -30,6 +30,7 @@ from fridgemind.translations import (  # noqa: E402
     translate_ingredient,
     translate_ingredients,
     translate_reason,
+    translate_source,
     translate_unit,
 )
 
@@ -476,7 +477,7 @@ with tab_inventory:
                     t("col_qty"): ing["quantity"],
                     t("col_unit"): translate_unit(ing["unit"]),
                     t("col_expiry"): ing.get("expiry_date") or t("not_specified"),
-                    t("col_source"): ing.get("source", "manual"),
+                    t("col_source"): translate_source(ing.get("source") or "manual"),
                 }
                 for ing in ingredients
             ],
