@@ -389,3 +389,34 @@ def test_validate_rejects_missing_field(field):
 def test_validate_rejects_duplicate_ids():
     with pytest.raises(ValueError):
         validate_recipes([valid_recipe(), valid_recipe(name="Other")])
+
+
+
+# --- Optional servings and quantities (used by "Bunu pişirdim") ---
+def test_real_recipes_have_servings_and_quantities_for_every_ingredient():
+    for r in load_recipes():
+        assert r["servings"] == 2, r["name"]
+        assert set(r["quantities"]) == set(r["ingredients"]), r["name"]
+        assert all(q["amount"] > 0 and q["unit"] in {"piece", "g", "kg", "ml", "l"}
+                   for q in r["quantities"].values()), r["name"]
+
+
+@pytest.mark.parametrize("extra", [
+    {"servings": 0},
+    {"servings": "2"},
+    {"quantities": {"egg": {"amount": 2, "unit": "piece"}}},                      # tomato missing
+    {"quantities": {"egg": {"amount": 0, "unit": "piece"}, "tomato": {"amount": 1, "unit": "piece"}}},
+    {"quantities": {"egg": {"amount": 2, "unit": "dozen"}, "tomato": {"amount": 1, "unit": "piece"}}},
+    {"quantities": ["egg"]},
+])
+def test_invalid_servings_or_quantities_rejected(extra):
+    with pytest.raises(ValueError):
+        validate_recipes([valid_recipe(ingredients=["egg", "tomato"], **extra)])
+
+
+def test_servings_and_quantities_are_optional_and_kept():
+    q = {"egg": {"amount": 2, "unit": "piece"}, "tomato": {"amount": 1.5, "unit": "piece"}}
+    [kept] = validate_recipes([valid_recipe(ingredients=["egg", "tomato"], servings=2, quantities=q)])
+    assert kept["servings"] == 2 and kept["quantities"] == q
+    [plain] = validate_recipes([valid_recipe()])
+    assert "quantities" not in plain

@@ -19,7 +19,22 @@
       5,
       3
     ],
-    "preparation_minutes": 17
+    "preparation_minutes": 17,
+    "servings": 2,
+    "quantities": {
+      "egg": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "tomato": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "pepper": {
+        "amount": 2,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 2,
@@ -40,7 +55,18 @@
       3,
       2
     ],
-    "preparation_minutes": 8
+    "preparation_minutes": 8,
+    "servings": 2,
+    "quantities": {
+      "egg": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "milk": {
+        "amount": 50,
+        "unit": "ml"
+      }
+    }
   },
   {
     "id": 3,
@@ -61,7 +87,18 @@
       2,
       2
     ],
-    "preparation_minutes": 9
+    "preparation_minutes": 9,
+    "servings": 2,
+    "quantities": {
+      "egg": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "cheese": {
+        "amount": 60,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 4,
@@ -83,7 +120,22 @@
       8,
       2
     ],
-    "preparation_minutes": 25
+    "preparation_minutes": 25,
+    "servings": 2,
+    "quantities": {
+      "pasta": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "tomato": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 5,
@@ -105,7 +157,22 @@
       3,
       2
     ],
-    "preparation_minutes": 20
+    "preparation_minutes": 20,
+    "servings": 2,
+    "quantities": {
+      "pasta": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "cheese": {
+        "amount": 100,
+        "unit": "g"
+      },
+      "milk": {
+        "amount": 200,
+        "unit": "ml"
+      }
+    }
   },
   {
     "id": 6,
@@ -126,7 +193,18 @@
       2,
       35
     ],
-    "preparation_minutes": 47
+    "preparation_minutes": 47,
+    "servings": 2,
+    "quantities": {
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 7,
@@ -148,7 +226,22 @@
       2,
       6
     ],
-    "preparation_minutes": 25
+    "preparation_minutes": 25,
+    "servings": 2,
+    "quantities": {
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "egg": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 8,
@@ -169,7 +262,18 @@
       15,
       10
     ],
-    "preparation_minutes": 33
+    "preparation_minutes": 33,
+    "servings": 2,
+    "quantities": {
+      "rice": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 9,
@@ -191,7 +295,22 @@
       15,
       5
     ],
-    "preparation_minutes": 50
+    "preparation_minutes": 50,
+    "servings": 2,
+    "quantities": {
+      "rice": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "chicken": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 10,
@@ -213,7 +332,22 @@
       7,
       5
     ],
-    "preparation_minutes": 25
+    "preparation_minutes": 25,
+    "servings": 2,
+    "quantities": {
+      "chicken": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "pepper": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 11,
@@ -236,7 +370,26 @@
       20,
       3
     ],
-    "preparation_minutes": 30
+    "preparation_minutes": 30,
+    "servings": 2,
+    "quantities": {
+      "tomato": {
+        "amount": 4,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "flour": {
+        "amount": 20,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 12,
@@ -258,7 +411,22 @@
       3,
       3
     ],
-    "preparation_minutes": 14
+    "preparation_minutes": 14,
+    "servings": 2,
+    "quantities": {
+      "egg": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "mushroom": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "cheese": {
+        "amount": 50,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 13,
@@ -281,7 +449,26 @@
       8,
       2
     ],
-    "preparation_minutes": 25
+    "preparation_minutes": 25,
+    "servings": 2,
+    "quantities": {
+      "pasta": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "pepper": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "tomato": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "garlic": {
+        "amount": 10,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 14,
@@ -303,7 +490,22 @@
       2,
       1
     ],
-    "preparation_minutes": 15
+    "preparation_minutes": 15,
+    "servings": 2,
+    "quantities": {
+      "pasta": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "garlic": {
+        "amount": 10,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 15,
@@ -323,7 +525,22 @@
       10,
       15
     ],
-    "preparation_minutes": 30
+    "preparation_minutes": 30,
+    "servings": 2,
+    "quantities": {
+      "flour": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "milk": {
+        "amount": 300,
+        "unit": "ml"
+      }
+    }
   },
   {
     "id": 16,
@@ -344,7 +561,26 @@
       5,
       15
     ],
-    "preparation_minutes": 25
+    "preparation_minutes": 25,
+    "servings": 2,
+    "quantities": {
+      "flour": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "milk": {
+        "amount": 250,
+        "unit": "ml"
+      },
+      "butter": {
+        "amount": 30,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 17,
@@ -364,7 +600,22 @@
       1,
       6
     ],
-    "preparation_minutes": 9
+    "preparation_minutes": 9,
+    "servings": 2,
+    "quantities": {
+      "bread": {
+        "amount": 4,
+        "unit": "piece"
+      },
+      "cheese": {
+        "amount": 80,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 18,
@@ -384,7 +635,22 @@
       2,
       8
     ],
-    "preparation_minutes": 12
+    "preparation_minutes": 12,
+    "servings": 2,
+    "quantities": {
+      "bread": {
+        "amount": 4,
+        "unit": "piece"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "milk": {
+        "amount": 100,
+        "unit": "ml"
+      }
+    }
   },
   {
     "id": 19,
@@ -406,7 +672,22 @@
       3,
       3
     ],
-    "preparation_minutes": 31
+    "preparation_minutes": 31,
+    "servings": 2,
+    "quantities": {
+      "potato": {
+        "amount": 4,
+        "unit": "piece"
+      },
+      "milk": {
+        "amount": 100,
+        "unit": "ml"
+      },
+      "butter": {
+        "amount": 30,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 20,
@@ -427,7 +708,18 @@
       2,
       35
     ],
-    "preparation_minutes": 47
+    "preparation_minutes": 47,
+    "servings": 2,
+    "quantities": {
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "garlic": {
+        "amount": 10,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 21,
@@ -449,7 +741,22 @@
       15,
       5
     ],
-    "preparation_minutes": 30
+    "preparation_minutes": 30,
+    "servings": 2,
+    "quantities": {
+      "rice": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "carrot": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 22,
@@ -471,7 +778,22 @@
       25,
       2
     ],
-    "preparation_minutes": 40
+    "preparation_minutes": 40,
+    "servings": 2,
+    "quantities": {
+      "carrot": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 23,
@@ -494,7 +816,26 @@
       10,
       35
     ],
-    "preparation_minutes": 60
+    "preparation_minutes": 60,
+    "servings": 2,
+    "quantities": {
+      "flour": {
+        "amount": 250,
+        "unit": "g"
+      },
+      "cheese": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "milk": {
+        "amount": 100,
+        "unit": "ml"
+      }
+    }
   },
   {
     "id": 24,
@@ -516,7 +857,22 @@
       10,
       5
     ],
-    "preparation_minutes": 30
+    "preparation_minutes": 30,
+    "servings": 2,
+    "quantities": {
+      "pasta": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "chicken": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "cheese": {
+        "amount": 100,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 25,
@@ -535,7 +891,18 @@
       5,
       4
     ],
-    "preparation_minutes": 12
+    "preparation_minutes": 12,
+    "servings": 2,
+    "quantities": {
+      "egg": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "tomato": {
+        "amount": 2,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 26,
@@ -554,7 +921,18 @@
       7,
       4
     ],
-    "preparation_minutes": 14
+    "preparation_minutes": 14,
+    "servings": 2,
+    "quantities": {
+      "egg": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 27,
@@ -577,7 +955,26 @@
       30,
       5
     ],
-    "preparation_minutes": 45
+    "preparation_minutes": 45,
+    "servings": 2,
+    "quantities": {
+      "lentil": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "carrot": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 28,
@@ -600,7 +997,26 @@
       5,
       50
     ],
-    "preparation_minutes": 70
+    "preparation_minutes": 70,
+    "servings": 2,
+    "quantities": {
+      "chicken": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "carrot": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 29,
@@ -624,7 +1040,30 @@
       30,
       2
     ],
-    "preparation_minutes": 42
+    "preparation_minutes": 42,
+    "servings": 2,
+    "quantities": {
+      "lentil": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "bulgur": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "rice": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "tomato": {
+        "amount": 2,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 30,
@@ -646,7 +1085,22 @@
       5,
       10
     ],
-    "preparation_minutes": 50
+    "preparation_minutes": 50,
+    "servings": 2,
+    "quantities": {
+      "lentil": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "bulgur": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 31,
@@ -669,7 +1123,26 @@
       10,
       10
     ],
-    "preparation_minutes": 30
+    "preparation_minutes": 30,
+    "servings": 2,
+    "quantities": {
+      "beef": {
+        "amount": 400,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "bread": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "egg": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 32,
@@ -692,7 +1165,26 @@
       10,
       30
     ],
-    "preparation_minutes": 60
+    "preparation_minutes": 60,
+    "servings": 2,
+    "quantities": {
+      "eggplant": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "tomato": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "garlic": {
+        "amount": 10,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 33,
@@ -715,7 +1207,26 @@
       5,
       30
     ],
-    "preparation_minutes": 57
+    "preparation_minutes": 57,
+    "servings": 2,
+    "quantities": {
+      "eggplant": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "beef": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "tomato": {
+        "amount": 2,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 34,
@@ -737,7 +1248,22 @@
       5,
       40
     ],
-    "preparation_minutes": 90
+    "preparation_minutes": 90,
+    "servings": 2,
+    "quantities": {
+      "bean": {
+        "amount": 250,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "tomato": {
+        "amount": 2,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 35,
@@ -760,7 +1286,26 @@
       5,
       15
     ],
-    "preparation_minutes": 60
+    "preparation_minutes": 60,
+    "servings": 2,
+    "quantities": {
+      "chickpea": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "tomato": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 36,
@@ -783,7 +1328,26 @@
       4,
       2
     ],
-    "preparation_minutes": 10
+    "preparation_minutes": 10,
+    "servings": 2,
+    "quantities": {
+      "egg": {
+        "amount": 4,
+        "unit": "piece"
+      },
+      "yogurt": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "garlic": {
+        "amount": 10,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 30,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 37,
@@ -805,7 +1369,22 @@
       3,
       2
     ],
-    "preparation_minutes": 10
+    "preparation_minutes": 10,
+    "servings": 2,
+    "quantities": {
+      "yogurt": {
+        "amount": 400,
+        "unit": "g"
+      },
+      "cucumber": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "garlic": {
+        "amount": 10,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 38,
@@ -828,7 +1407,26 @@
       15,
       5
     ],
-    "preparation_minutes": 30
+    "preparation_minutes": 30,
+    "servings": 2,
+    "quantities": {
+      "bulgur": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "tomato": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 39,
@@ -850,7 +1448,22 @@
       5,
       5
     ],
-    "preparation_minutes": 45
+    "preparation_minutes": 45,
+    "servings": 2,
+    "quantities": {
+      "milk": {
+        "amount": 500,
+        "unit": "ml"
+      },
+      "rice": {
+        "amount": 75,
+        "unit": "g"
+      },
+      "sugar": {
+        "amount": 75,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 40,
@@ -873,7 +1486,26 @@
       15,
       45
     ],
-    "preparation_minutes": 75
+    "preparation_minutes": 75,
+    "servings": 2,
+    "quantities": {
+      "cabbage": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "rice": {
+        "amount": 100,
+        "unit": "g"
+      },
+      "beef": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 41,
@@ -896,7 +1528,26 @@
       10,
       35
     ],
-    "preparation_minutes": 60
+    "preparation_minutes": 60,
+    "servings": 2,
+    "quantities": {
+      "flour": {
+        "amount": 250,
+        "unit": "g"
+      },
+      "spinach": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "cheese": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 42,
@@ -919,7 +1570,26 @@
       12,
       2
     ],
-    "preparation_minutes": 22
+    "preparation_minutes": 22,
+    "servings": 2,
+    "quantities": {
+      "zucchini": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "flour": {
+        "amount": 50,
+        "unit": "g"
+      },
+      "cheese": {
+        "amount": 80,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 43,
@@ -942,7 +1612,26 @@
       12,
       3
     ],
-    "preparation_minutes": 35
+    "preparation_minutes": 35,
+    "servings": 2,
+    "quantities": {
+      "eggplant": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "zucchini": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "tomato": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "garlic": {
+        "amount": 10,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 44,
@@ -965,7 +1654,26 @@
       20,
       5
     ],
-    "preparation_minutes": 40
+    "preparation_minutes": 40,
+    "servings": 2,
+    "quantities": {
+      "leek": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "carrot": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "rice": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "lemon": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 45,
@@ -987,7 +1695,30 @@
       10,
       35
     ],
-    "preparation_minutes": 50
+    "preparation_minutes": 50,
+    "servings": 2,
+    "quantities": {
+      "pea": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "beef": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "carrot": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 46,
@@ -1010,7 +1741,26 @@
       18,
       2
     ],
-    "preparation_minutes": 30
+    "preparation_minutes": 30,
+    "servings": 2,
+    "quantities": {
+      "spinach": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "rice": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "yogurt": {
+        "amount": 200,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 47,
@@ -1031,7 +1781,26 @@
       10,
       55
     ],
-    "preparation_minutes": 70
+    "preparation_minutes": 70,
+    "servings": 2,
+    "quantities": {
+      "beef": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "tomato": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "pepper": {
+        "amount": 2,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 48,
@@ -1055,7 +1824,30 @@
       8,
       2
     ],
-    "preparation_minutes": 28
+    "preparation_minutes": 28,
+    "servings": 2,
+    "quantities": {
+      "yogurt": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "rice": {
+        "amount": 50,
+        "unit": "g"
+      },
+      "egg": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "flour": {
+        "amount": 20,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 49,
@@ -1077,7 +1869,22 @@
       17,
       5
     ],
-    "preparation_minutes": 30
+    "preparation_minutes": 30,
+    "servings": 2,
+    "quantities": {
+      "rice": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "chickpea": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 50,
@@ -1100,7 +1907,26 @@
       5,
       8
     ],
-    "preparation_minutes": 36
+    "preparation_minutes": 36,
+    "servings": 2,
+    "quantities": {
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "flour": {
+        "amount": 100,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 51,
@@ -1124,7 +1950,30 @@
       2,
       25
     ],
-    "preparation_minutes": 35
+    "preparation_minutes": 35,
+    "servings": 2,
+    "quantities": {
+      "fish": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "tomato": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "pepper": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "lemon": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 52,
@@ -1148,7 +1997,30 @@
       3,
       7
     ],
-    "preparation_minutes": 45
+    "preparation_minutes": 45,
+    "servings": 2,
+    "quantities": {
+      "chicken": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "carrot": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "egg": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "lemon": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "flour": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 53,
@@ -1172,7 +2044,30 @@
       5,
       30
     ],
-    "preparation_minutes": 70
+    "preparation_minutes": 70,
+    "servings": 2,
+    "quantities": {
+      "beef": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "carrot": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "pea": {
+        "amount": 200,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 54,
@@ -1196,7 +2091,30 @@
       10,
       3
     ],
-    "preparation_minutes": 48
+    "preparation_minutes": 48,
+    "servings": 2,
+    "quantities": {
+      "sausage": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "milk": {
+        "amount": 200,
+        "unit": "ml"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 55,
@@ -1221,7 +2139,34 @@
       4,
       4
     ],
-    "preparation_minutes": 26
+    "preparation_minutes": 26,
+    "servings": 2,
+    "quantities": {
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "sausage": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "tomato": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "mushroom": {
+        "amount": 100,
+        "unit": "g"
+      },
+      "bean": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "bread": {
+        "amount": 2,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 56,
@@ -1244,7 +2189,26 @@
       3,
       8
     ],
-    "preparation_minutes": 33
+    "preparation_minutes": 33,
+    "servings": 2,
+    "quantities": {
+      "fish": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "flour": {
+        "amount": 100,
+        "unit": "g"
+      },
+      "egg": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 57,
@@ -1265,7 +2229,26 @@
       10,
       30
     ],
-    "preparation_minutes": 45
+    "preparation_minutes": 45,
+    "servings": 2,
+    "quantities": {
+      "sausage": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "flour": {
+        "amount": 100,
+        "unit": "g"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "milk": {
+        "amount": 150,
+        "unit": "ml"
+      }
+    }
   },
   {
     "id": 58,
@@ -1285,7 +2268,22 @@
       5,
       20
     ],
-    "preparation_minutes": 30
+    "preparation_minutes": 30,
+    "servings": 2,
+    "quantities": {
+      "flour": {
+        "amount": 100,
+        "unit": "g"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "milk": {
+        "amount": 150,
+        "unit": "ml"
+      }
+    }
   },
   {
     "id": 59,
@@ -1308,7 +2306,26 @@
       22,
       5
     ],
-    "preparation_minutes": 40
+    "preparation_minutes": 40,
+    "servings": 2,
+    "quantities": {
+      "leek": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "cream": {
+        "amount": 100,
+        "unit": "ml"
+      }
+    }
   },
   {
     "id": 60,
@@ -1331,7 +2348,26 @@
       15,
       5
     ],
-    "preparation_minutes": 30
+    "preparation_minutes": 30,
+    "servings": 2,
+    "quantities": {
+      "pea": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "cream": {
+        "amount": 100,
+        "unit": "ml"
+      }
+    }
   },
   {
     "id": 61,
@@ -1355,7 +2391,30 @@
       3,
       4
     ],
-    "preparation_minutes": 13
+    "preparation_minutes": 13,
+    "servings": 2,
+    "quantities": {
+      "bread": {
+        "amount": 4,
+        "unit": "piece"
+      },
+      "cheese": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      },
+      "flour": {
+        "amount": 15,
+        "unit": "g"
+      },
+      "milk": {
+        "amount": 100,
+        "unit": "ml"
+      }
+    }
   },
   {
     "id": 62,
@@ -1378,7 +2437,26 @@
       4,
       1
     ],
-    "preparation_minutes": 8
+    "preparation_minutes": 8,
+    "servings": 2,
+    "quantities": {
+      "egg": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "bread": {
+        "amount": 4,
+        "unit": "piece"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      },
+      "milk": {
+        "amount": 50,
+        "unit": "ml"
+      }
+    }
   },
   {
     "id": 63,
@@ -1400,7 +2478,22 @@
       4,
       2
     ],
-    "preparation_minutes": 61
+    "preparation_minutes": 61,
+    "servings": 2,
+    "quantities": {
+      "potato": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "bean": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "cheese": {
+        "amount": 80,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 64,
@@ -1420,7 +2513,22 @@
       3,
       1
     ],
-    "preparation_minutes": 8
+    "preparation_minutes": 8,
+    "servings": 2,
+    "quantities": {
+      "bean": {
+        "amount": 400,
+        "unit": "g"
+      },
+      "bread": {
+        "amount": 4,
+        "unit": "piece"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 65,
@@ -1444,7 +2552,30 @@
       5,
       35
     ],
-    "preparation_minutes": 70
+    "preparation_minutes": 70,
+    "servings": 2,
+    "quantities": {
+      "flour": {
+        "amount": 250,
+        "unit": "g"
+      },
+      "cheese": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "potato": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "butter": {
+        "amount": 100,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 66,
@@ -1468,7 +2599,30 @@
       2,
       25
     ],
-    "preparation_minutes": 55
+    "preparation_minutes": 55,
+    "servings": 2,
+    "quantities": {
+      "fish": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "milk": {
+        "amount": 150,
+        "unit": "ml"
+      },
+      "butter": {
+        "amount": 30,
+        "unit": "g"
+      },
+      "pea": {
+        "amount": 100,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 67,
@@ -1492,7 +2646,30 @@
       5,
       35
     ],
-    "preparation_minutes": 70
+    "preparation_minutes": 70,
+    "servings": 2,
+    "quantities": {
+      "chicken": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "leek": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "cream": {
+        "amount": 150,
+        "unit": "ml"
+      },
+      "flour": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 100,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 68,
@@ -1515,7 +2692,26 @@
       2,
       10
     ],
-    "preparation_minutes": 25
+    "preparation_minutes": 25,
+    "servings": 2,
+    "quantities": {
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "cabbage": {
+        "amount": 0.5,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 69,
@@ -1538,7 +2734,26 @@
       5,
       15
     ],
-    "preparation_minutes": 30
+    "preparation_minutes": 30,
+    "servings": 2,
+    "quantities": {
+      "flour": {
+        "amount": 250,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 60,
+        "unit": "g"
+      },
+      "milk": {
+        "amount": 120,
+        "unit": "ml"
+      },
+      "sugar": {
+        "amount": 30,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 70,
@@ -1561,7 +2776,26 @@
       5,
       35
     ],
-    "preparation_minutes": 55
+    "preparation_minutes": 55,
+    "servings": 2,
+    "quantities": {
+      "apple": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "flour": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 75,
+        "unit": "g"
+      },
+      "sugar": {
+        "amount": 75,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 71,
@@ -1585,7 +2819,30 @@
       3,
       55
     ],
-    "preparation_minutes": 68
+    "preparation_minutes": 68,
+    "servings": 2,
+    "quantities": {
+      "banana": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "flour": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "butter": {
+        "amount": 75,
+        "unit": "g"
+      },
+      "sugar": {
+        "amount": 75,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 72,
@@ -1608,7 +2865,26 @@
       20,
       5
     ],
-    "preparation_minutes": 35
+    "preparation_minutes": 35,
+    "servings": 2,
+    "quantities": {
+      "broccoli": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "cheese": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 73,
@@ -1632,7 +2908,30 @@
       5,
       35
     ],
-    "preparation_minutes": 70
+    "preparation_minutes": 70,
+    "servings": 2,
+    "quantities": {
+      "chicken": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "mushroom": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "cream": {
+        "amount": 150,
+        "unit": "ml"
+      },
+      "flour": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 100,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 74,
@@ -1656,7 +2955,30 @@
       5,
       5
     ],
-    "preparation_minutes": 35
+    "preparation_minutes": 35,
+    "servings": 2,
+    "quantities": {
+      "rice": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "fish": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 75,
@@ -1680,7 +3002,30 @@
       10,
       45
     ],
-    "preparation_minutes": 80
+    "preparation_minutes": 80,
+    "servings": 2,
+    "quantities": {
+      "beef": {
+        "amount": 250,
+        "unit": "g"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "flour": {
+        "amount": 250,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 100,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 76,
@@ -1703,7 +3048,26 @@
       5,
       95
     ],
-    "preparation_minutes": 120
+    "preparation_minutes": 120,
+    "servings": 2,
+    "quantities": {
+      "beef": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "carrot": {
+        "amount": 2,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 77,
@@ -1725,7 +3089,22 @@
       3,
       2
     ],
-    "preparation_minutes": 30
+    "preparation_minutes": 30,
+    "servings": 2,
+    "quantities": {
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "cucumber": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 78,
@@ -1748,7 +3127,26 @@
       15,
       2
     ],
-    "preparation_minutes": 27
+    "preparation_minutes": 27,
+    "servings": 2,
+    "quantities": {
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "flour": {
+        "amount": 100,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 79,
@@ -1771,7 +3169,26 @@
       8,
       2
     ],
-    "preparation_minutes": 20
+    "preparation_minutes": 20,
+    "servings": 2,
+    "quantities": {
+      "chicken": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "egg": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "flour": {
+        "amount": 50,
+        "unit": "g"
+      },
+      "bread": {
+        "amount": 2,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 80,
@@ -1795,7 +3212,30 @@
       12,
       10
     ],
-    "preparation_minutes": 40
+    "preparation_minutes": 40,
+    "servings": 2,
+    "quantities": {
+      "flour": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "egg": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "cheese": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 81,
@@ -1815,7 +3255,22 @@
       20,
       12
     ],
-    "preparation_minutes": 37
+    "preparation_minutes": 37,
+    "servings": 2,
+    "quantities": {
+      "sausage": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "cabbage": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 82,
@@ -1836,7 +3291,26 @@
       10,
       5
     ],
-    "preparation_minutes": 35
+    "preparation_minutes": 35,
+    "servings": 2,
+    "quantities": {
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "egg": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "sausage": {
+        "amount": 150,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 83,
@@ -1857,7 +3331,26 @@
       5,
       50
     ],
-    "preparation_minutes": 65
+    "preparation_minutes": 65,
+    "servings": 2,
+    "quantities": {
+      "cabbage": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "apple": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "sugar": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 84,
@@ -1881,7 +3374,30 @@
       50,
       25
     ],
-    "preparation_minutes": 95
+    "preparation_minutes": 95,
+    "servings": 2,
+    "quantities": {
+      "beef": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "pepper": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "tomato": {
+        "amount": 2,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 85,
@@ -1905,7 +3421,30 @@
       35,
       10
     ],
-    "preparation_minutes": 58
+    "preparation_minutes": 58,
+    "servings": 2,
+    "quantities": {
+      "lentil": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "carrot": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "leek": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "sausage": {
+        "amount": 200,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 86,
@@ -1928,7 +3467,26 @@
       5,
       10
     ],
-    "preparation_minutes": 60
+    "preparation_minutes": 60,
+    "servings": 2,
+    "quantities": {
+      "pea": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "carrot": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "sausage": {
+        "amount": 200,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 87,
@@ -1950,7 +3508,22 @@
       5,
       10
     ],
-    "preparation_minutes": 30
+    "preparation_minutes": 30,
+    "servings": 2,
+    "quantities": {
+      "flour": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "cream": {
+        "amount": 150,
+        "unit": "ml"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 88,
@@ -1974,7 +3547,30 @@
       15,
       1
     ],
-    "preparation_minutes": 26
+    "preparation_minutes": 26,
+    "servings": 2,
+    "quantities": {
+      "flour": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "milk": {
+        "amount": 250,
+        "unit": "ml"
+      },
+      "apple": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "sugar": {
+        "amount": 30,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 89,
@@ -1998,7 +3594,30 @@
       10,
       50
     ],
-    "preparation_minutes": 75
+    "preparation_minutes": 75,
+    "servings": 2,
+    "quantities": {
+      "flour": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 100,
+        "unit": "g"
+      },
+      "sugar": {
+        "amount": 100,
+        "unit": "g"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "apple": {
+        "amount": 3,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 90,
@@ -2022,7 +3641,30 @@
       5,
       1
     ],
-    "preparation_minutes": 19
+    "preparation_minutes": 19,
+    "servings": 2,
+    "quantities": {
+      "flour": {
+        "amount": 120,
+        "unit": "g"
+      },
+      "egg": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "milk": {
+        "amount": 250,
+        "unit": "ml"
+      },
+      "sugar": {
+        "amount": 30,
+        "unit": "g"
+      },
+      "butter": {
+        "amount": 30,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 91,
@@ -2045,7 +3687,26 @@
       8,
       1
     ],
-    "preparation_minutes": 31
+    "preparation_minutes": 31,
+    "servings": 2,
+    "quantities": {
+      "fish": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      },
+      "lemon": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 92,
@@ -2069,7 +3730,30 @@
       10,
       55
     ],
-    "preparation_minutes": 80
+    "preparation_minutes": 80,
+    "servings": 2,
+    "quantities": {
+      "cabbage": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "beef": {
+        "amount": 250,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "egg": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "bread": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 93,
@@ -2094,7 +3778,34 @@
       10,
       5
     ],
-    "preparation_minutes": 40
+    "preparation_minutes": 40,
+    "servings": 2,
+    "quantities": {
+      "beef": {
+        "amount": 400,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "egg": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "bread": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "cream": {
+        "amount": 150,
+        "unit": "ml"
+      },
+      "lemon": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 94,
@@ -2117,7 +3828,26 @@
       5,
       15
     ],
-    "preparation_minutes": 30
+    "preparation_minutes": 30,
+    "servings": 2,
+    "quantities": {
+      "beef": {
+        "amount": 400,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "egg": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "bread": {
+        "amount": 1,
+        "unit": "piece"
+      }
+    }
   },
   {
     "id": 95,
@@ -2141,7 +3871,30 @@
       15,
       5
     ],
-    "preparation_minutes": 35
+    "preparation_minutes": 35,
+    "servings": 2,
+    "quantities": {
+      "leek": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "beef": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "cheese": {
+        "amount": 150,
+        "unit": "g"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "cream": {
+        "amount": 200,
+        "unit": "ml"
+      }
+    }
   },
   {
     "id": 96,
@@ -2162,7 +3915,26 @@
       8,
       7
     ],
-    "preparation_minutes": 20
+    "preparation_minutes": 20,
+    "servings": 2,
+    "quantities": {
+      "mushroom": {
+        "amount": 400,
+        "unit": "g"
+      },
+      "cream": {
+        "amount": 200,
+        "unit": "ml"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 97,
@@ -2183,7 +3955,26 @@
       12,
       3
     ],
-    "preparation_minutes": 20
+    "preparation_minutes": 20,
+    "servings": 2,
+    "quantities": {
+      "pea": {
+        "amount": 300,
+        "unit": "g"
+      },
+      "carrot": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      },
+      "sugar": {
+        "amount": 10,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 98,
@@ -2207,7 +3998,30 @@
       25,
       7
     ],
-    "preparation_minutes": 45
+    "preparation_minutes": 45,
+    "servings": 2,
+    "quantities": {
+      "potato": {
+        "amount": 3,
+        "unit": "piece"
+      },
+      "carrot": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "leek": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "sausage": {
+        "amount": 200,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 99,
@@ -2231,7 +4045,30 @@
       5,
       20
     ],
-    "preparation_minutes": 40
+    "preparation_minutes": 40,
+    "servings": 2,
+    "quantities": {
+      "bread": {
+        "amount": 6,
+        "unit": "piece"
+      },
+      "milk": {
+        "amount": 250,
+        "unit": "ml"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "onion": {
+        "amount": 1,
+        "unit": "piece"
+      },
+      "butter": {
+        "amount": 30,
+        "unit": "g"
+      }
+    }
   },
   {
     "id": 100,
@@ -2251,6 +4088,21 @@
       4,
       1
     ],
-    "preparation_minutes": 7
+    "preparation_minutes": 7,
+    "servings": 2,
+    "quantities": {
+      "bread": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "egg": {
+        "amount": 2,
+        "unit": "piece"
+      },
+      "butter": {
+        "amount": 20,
+        "unit": "g"
+      }
+    }
   }
 ]
