@@ -26,6 +26,16 @@ UI_STRINGS = {
     },
 
     # --- Sekmeler ---
+    "week_of": {
+        "tr": "{date} haftası",
+        "en": "Week of {date}",
+        "de": "Woche ab {date}",
+    },
+    "no_consumption_record": {
+        "tr": "Tüketim kaydı yok.",
+        "en": "No consumption records.",
+        "de": "Keine Verbrauchseinträge.",
+    },
     "menu_label": {
         "tr": "Menü",
         "en": "Menu",
@@ -1240,6 +1250,51 @@ def translate_steps(recipe_name: str, steps: list[str]) -> list[str]:
     return translated
 
 
+# Tarih biçimleri (veri ISO "YYYY-MM-DD" kalır; yalnız ekranda biçimlenir).
+MONTHS_SHORT = {
+    "tr": ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"],
+    "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "de": ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."],
+}
+
+
+def _split_iso(value):
+    try:
+        y, m, d = (int(x) for x in str(value)[:10].split("-"))
+        if not (1 <= m <= 12 and 1 <= d <= 31):
+            raise ValueError
+        return y, m, d
+    except (TypeError, ValueError):
+        return None
+
+
+def format_date(value) -> str:
+    """'2026-11-30' → TR/DE '30.11.2026', EN '30 Nov 2026'; geçersizse aynen döner."""
+    parts = _split_iso(value)
+    if not parts:
+        return value
+    y, m, d = parts
+    if get_language() == "en":
+        return f"{d} {MONTHS_SHORT['en'][m - 1]} {y}"
+    return f"{d:02d}.{m:02d}.{y}"
+
+
+def format_date_short(value) -> str:
+    """Grafik ekseni için kısa tarih: TR '29 Kas', EN '29 Nov', DE '29. Nov.'."""
+    parts = _split_iso(value)
+    if not parts:
+        return value
+    _, m, d = parts
+    lang = get_language()
+    month = MONTHS_SHORT.get(lang, MONTHS_SHORT["en"])[m - 1]
+    return f"{d}. {month}" if lang == "de" else f"{d} {month}"
+
+
+def format_week(value) -> str:
+    """Haftanın başlangıç (pazartesi) tarihinden hafta etiketi: '23 Kas haftası'."""
+    return t("week_of").format(date=format_date_short(value))
+
+
 def translate_event_type(event_type: str) -> str:
     """'used'/'wasted' kodunu ekranda gösterilecek metne çevirir."""
     if event_type in ("used", "wasted"):
@@ -1253,5 +1308,5 @@ __all__ = [
     "translate_unit", "translate_units", "UNIT_VALUES",
     "translate_reason", "translate_event_type", "REASON_VALUES",
     "translate_source", "ingredient_key", "translate_recipe",
-    "translate_steps",
+    "translate_steps", "format_date", "format_date_short", "format_week",
 ]

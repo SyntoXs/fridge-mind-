@@ -236,6 +236,9 @@ def summarize_by_period(events: list[dict], period: str = "day") -> list[dict]:
 DEFAULT_COLOR = "#2E7D5B"
 DEFAULT_TYPE_COLORS = {"used": "#2E7D5B", "wasted": "#f47230"}
 _QTY_FORMAT = ",.2~f"
+# Az tarih varken (ör. tek gün) çubuk sayfanın yarısını kaplamasın.
+FEW_DATES = 4
+MAX_BAR_PX = 48
 
 
 def _identity(x: str) -> str:
@@ -316,10 +319,13 @@ def period_chart(
     type_title: str = "Type",
     value_label: Optional[str] = None,
     colors: Optional[dict] = None,
+    date_label_fn: Callable[[str], str] = _identity,
 ) -> Optional[alt.Chart]:
     """
     summarize_by_period çıktısından tek bir birim için kronolojik,
-    used/wasted yan yana çubuk grafik (miktar).
+    used/wasted yan yana çubuk grafik (miktar). date_label_fn ISO tarihi
+    ekrandaki etikete çevirir (ör. "23 Kas haftası"); sıra kronolojik kalır.
+    Az tarih varken çubuk genişliği sınırlanır.
     """
     rows = [r for r in rows if r["unit"] == unit]
     if not rows:
@@ -329,18 +335,21 @@ def period_chart(
     colors = {**DEFAULT_TYPE_COLORS, **(colors or {})}
     types = [t for t in ("used", "wasted") if any(r["type"] == t for r in rows)]
     domain = [type_labels.get(t, t) for t in types]
+    dates = sorted({r["date"] for r in rows})
+    labels = [date_label_fn(d) for d in dates]
     data = [
-        {"date": r["date"], "type": type_labels.get(r["type"], r["type"]),
+        {"date": date_label_fn(r["date"]), "type": type_labels.get(r["type"], r["type"]),
          "quantity": r["quantity"]}
         for r in rows
     ]
     value_label = value_label or unit
+    bar = _bar(size=MAX_BAR_PX) if len(dates) <= FEW_DATES else _bar()
     return (
         alt.Chart(alt.Data(values=data), title=title)
-        .mark_bar(**_bar())
+        .mark_bar(**bar)
         .encode(
-            x=alt.X("date:N", sort="ascending", title=None,
-                    axis=alt.Axis(labelAngle=0 if len({r["date"] for r in rows}) <= 6 else -45)),
+            x=alt.X("date:N", sort=labels, title=None,
+                    axis=alt.Axis(labelAngle=0 if len(dates) <= 6 else -45)),
             xOffset=alt.XOffset("type:N", sort=domain, scale=alt.Scale(paddingInner=0.08)),
             y=alt.Y("quantity:Q", title=value_label),
             color=alt.Color(
