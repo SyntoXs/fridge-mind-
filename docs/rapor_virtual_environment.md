@@ -44,7 +44,7 @@ Aşağıdaki tablo `requirements.txt` dosyasındaki paketleri listeler. Sürüml
 | `PyYAML` | 6.0.4 | Model eğitiminde kullanılan veri seti yapılandırma dosyalarını (YAML) okur (`fridgemind/count_dataset_classes.py`). |
 | `streamlit` | 1.66.0 | Uygulamanın web arayüzünü oluşturur (`app.py`); arayüz testleri de Streamlit'in test aracıyla (AppTest) yazılmıştır. |
 | `altair` | 6.3.0 | Analiz sekmesindeki tüketim, israf nedeni ve dönemsel grafikleri çizer (`fridgemind/analytics.py`). |
-| `watchdog` | 7.0.0 | Geliştirme sırasında dosya değiştiğinde Streamlit'in uygulamayı otomatik yenilemesini sağlar; kodda import edilmez. |
+| `watchdog` | 6.0.0 | Geliştirme sırasında dosya değiştiğinde Streamlit'in uygulamayı otomatik yenilemesini sağlar; kodda import edilmez. |
 | `pillow` | 12.3.0 | Yüklenen fotoğrafların geçerli bir resim olup olmadığını açıp doğrular (`fridgemind/image_recognition.py`). |
 | `pytest` | 9.2.0 | Projenin otomatik testlerini çalıştırır (`tests/`). |
 
