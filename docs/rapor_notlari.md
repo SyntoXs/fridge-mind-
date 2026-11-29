@@ -255,7 +255,7 @@ Testler Streamlit **1.66** sürümüne göre düzenlendi. Uyum yalnız `tests/te
 - ~~Gerçek `ValidationError`'ın `fridgemind.models` içinde olduğu varsayıldı.~~ Deneme birleştirmesinde doğrulandı: `ValidationError` 2. kişinin `fridgemind/models.py` dosyasında.
 - `tests/fakes/recipes.json` 5 tarif içeriyor. Gerçek 28 tarifin 3. kişinin `data/recipes.json` dosyasından yüklendiği deneme birleştirmesinde doğrulandı.
 - ~~Görüntü tanıma (`ultralytics`/`torch`) gerçek modülle henüz test edilmedi.~~ Paketler kuruldu; gerçek model test fotoğrafında doğru sonuç verdi ve görüntü tanıma testleri geçti (§8.3). Arayüzden fotoğraf yükleyerek uçtan uca deneme de yapıldı (§10.1).
-- ~~Aynı fotoğrafın tekrar kaydedilmesi yalnız aynı oturum içinde engelleniyor.~~ Uçtan uca denemede yeni bir oturumda aynı fotoğrafın ikinci kez kaydedilebildiği görüldü (§10.2). Veritabanında fotoğraf özeti tutularak oturumlar arası engel eklendi (§11).
+- ~~Aynı fotoğrafın tekrar kaydedilmesi yalnız aynı oturum içinde engelleniyor.~~ Uçtan uca denemede yeni bir oturumda aynı fotoğrafın ikinci kez kaydedilebildiği görüldü (§10.2). Veritabanında fotoğrafın parmak izi tutularak oturumlar arası engel eklendi (§11).
 - `requirements.txt` ve `.gitignore` birleştirme sırasında iki tarafın satırları korunarak birleştirildi; Streamlit sürümü sabitlendi (§8.4). Paket listeleri tek kök `requirements.txt` dosyasında toplandı (§8.6). 1. kişinin branch'inde eski `fridgemind/requirements.txt` hâlâ duruyor; o dosya branch'te değiştirilip yeniden birleştirilirse çakışma çıkar, yeni paketler kök dosyaya eklenmeli.
 - `fridgemind/__init__.py` ortak dosyadır; sadeleştirme ekiple paylaşılmalı.
 
@@ -536,7 +536,7 @@ Tarih seçicinin gerçek bir tarayıcıda elle denenmesi kalan işlere eklendi.
 
 ### 10.2 Bulgular
 
-- **Aynı fotoğraf farklı oturumda tekrar kaydedilebiliyor.** Yeni bir oturumda aynı fotoğraf yüklendiğinde yumurtalar ikinci kez eklendi. Bu, §6'da zaten bilinen bir sınırlamadır: tekrar kaydetme engeli oturuma bağlı (`saved_photo_ids`); oturumlar arası engel için veritabanında fotoğraf özeti (upload hash) tutulması gerekir (V3 §16). Bu, 2. kişinin veritabanı şemasını da etkilediği için ekipçe kararlaştırılmalı.
+- **Aynı fotoğraf farklı oturumda tekrar kaydedilebiliyor.** Yeni bir oturumda aynı fotoğraf yüklendiğinde yumurtalar ikinci kez eklendi. Bu, §6'da zaten bilinen bir sınırlamadır: tekrar kaydetme engeli oturuma bağlı (`saved_photo_ids`); oturumlar arası engel için veritabanında fotoğrafın parmak izi (upload hash) tutulması gerekir (V3 §16). Bu, 2. kişinin veritabanı şemasını da etkilediği için ekipçe kararlaştırılmalı.
 - **Kaynak sütunu çevrilmemişti.** Envanter tablosundaki "Kaynak" sütunu Türkçe arayüzde de `image` / `manual` kodlarını gösteriyordu. Düzeltildi (§10.3).
 
 ### 10.3 Düzeltme: Kaynak sütununun çevrilmesi
@@ -567,10 +567,11 @@ V3 el kitabı bu durumu öngörüyor: "Oturumlar arası kesin idempotency gereki
 
 ### 11.2 Tasarım
 
-- Fotoğrafın içeriğinden SHA-256 özeti çıkarılıyor (arayüz bunu zaten 4.5'te `photo_id` olarak üretiyordu). Fotoğrafın kendisi saklanmıyor.
-- Özet, malzemelerle **aynı veritabanı işleminde (transaction)** yazılıyor. Böylece:
-  - kayıt başarısız olursa özet de yazılmıyor; kullanıcı hatayı düzeltip aynı fotoğrafı yeniden kaydedebiliyor,
-  - iki oturum aynı anda kaydetmeye çalışırsa yalnız biri başarılı oluyor (özet birincil anahtar).
+- Fotoğrafın **parmak izi** hesaplanıyor: fotoğraf dosyasının baytlarından üretilen 64 karakterlik **SHA-256 hash** kodu (ör. `3f9a1c…e72b`). Aynı dosya her zaman aynı kodu verir; dosyada tek bir piksel değişse kod tamamen değişir. Koddan fotoğraf geri elde edilemez. Bu, fotoğrafın içeriğinin (içindeki malzemelerin) bir özeti değildir; yalnız "bu fotoğraf daha önce kaydedildi mi" sorusunu cevaplamaya yarar.
+- Arayüz bu kodu zaten madde 4.5'te `photo_id` olarak üretiyordu, ama yalnız oturum hafızasında tutuyordu. Fotoğrafın kendisi saklanmıyor.
+- Parmak izi, malzemelerle **aynı veritabanı işleminde (transaction)** yazılıyor. Böylece:
+  - kayıt başarısız olursa parmak izi de yazılmıyor; kullanıcı hatayı düzeltip aynı fotoğrafı yeniden kaydedebiliyor,
+  - iki oturum aynı anda kaydetmeye çalışırsa yalnız biri başarılı oluyor (parmak izi birincil anahtar).
 - Veritabanı 2. kişinin sorumluluğunda olduğu için tablo ve API onun branch'ine, arayüz kısmı 4. kişinin branch'ine eklendi (§8.2'deki yol). Arayüz yine SQL çalıştırmıyor, yalnız ortak API'yi çağırıyor (madde 4.2).
 
 ### 11.3 Değişiklikler
@@ -581,7 +582,7 @@ V3 el kitabı bu durumu öngörüyor: "Oturumlar arası kesin idempotency gereki
 |---|---|
 | `database/schema.sql` | Yeni `photo_uploads` tablosu: `photo_hash` (64 karakter, birincil anahtar), `item_count`, `saved_at`. `CREATE TABLE IF NOT EXISTS` olduğu için eski veritabanları tabloyu `init_db()` ile kendiliğinden alıyor; mevcut veri değişmiyor. |
 | `fridgemind/models.py` | Yeni `DuplicatePhotoError` (`ValidationError` alt sınıfı). Mevcut `except ValidationError` / `except ValueError` blokları bunu da yakalar. |
-| `fridgemind/inventory.py` | `add_confirmed_ingredients(confirmed, photo_hash=None)`: özet verilirse kontrol, kayıt ve özetin yazılması tek işlemde; fotoğraf daha önce kaydedildiyse `DuplicatePhotoError` ve hiçbir malzeme eklenmez. Yeni `is_photo_saved(photo_hash) -> bool`. Özet biçimi doğrulanıyor (64 karakter küçük harf hex). `photo_hash` verilmezse davranış eskisiyle aynı. |
+| `fridgemind/inventory.py` | `add_confirmed_ingredients(confirmed, photo_hash=None)`: parmak izi verilirse kontrol, kayıt ve parmak izinin yazılması tek işlemde; fotoğraf daha önce kaydedildiyse `DuplicatePhotoError` ve hiçbir malzeme eklenmez. Yeni `is_photo_saved(photo_hash) -> bool`. Parmak izinin biçimi doğrulanıyor (64 karakter küçük harf hex). `photo_hash` verilmezse davranış eskisiyle aynı. |
 | `README_ENVANTER.md` | API tablosu ve kurallar güncellendi. |
 | `tests/test_inventory.py` | 9 yeni test (aşağıda). |
 
@@ -589,7 +590,7 @@ V3 el kitabı bu durumu öngörüyor: "Oturumlar arası kesin idempotency gereki
 
 | Dosya | Değişiklik |
 |---|---|
-| `app.py` | Fotoğraf yüklenince `photo_already_saved()` önce oturuma, sonra `is_photo_saved()` ile veritabanına bakıyor; kaydedildiyse kaydet düğmesi kapalı ve "zaten kaydedildi" mesajı görünüyor. Kayıtta `photo_hash` gönderiliyor. Form açıkken başka bir oturum aynı fotoğrafı kaydetmişse `DuplicatePhotoError` yakalanıyor; hiçbir şey eklenmeden fotoğraf "kaydedildi" olarak işaretleniyor. Özet okunamazsa uygulama çökmüyor; kontrol kayıt sırasında yine yapılıyor. |
+| `app.py` | Fotoğraf yüklenince `photo_already_saved()` önce oturuma, sonra `is_photo_saved()` ile veritabanına bakıyor; kaydedildiyse kaydet düğmesi kapalı ve "zaten kaydedildi" mesajı görünüyor. Kayıtta `photo_hash` gönderiliyor. Form açıkken başka bir oturum aynı fotoğrafı kaydetmişse `DuplicatePhotoError` yakalanıyor; hiçbir şey eklenmeden fotoğraf "kaydedildi" olarak işaretleniyor. Parmak izi okunamazsa uygulama çökmüyor; kontrol kayıt sırasında yine yapılıyor. |
 | `tests/fakes/inventory.py`, `tests/fakes/models.py` | Sahte modüller yeni API'ye uyarlandı (`is_photo_saved`, `photo_hash`, `DuplicatePhotoError`). |
 | `tests/test_app.py` | 4 yeni test (aşağıda). |
 
@@ -600,28 +601,28 @@ Commit'ler:
 ### 11.4 Testler ve doğrulama
 
 **`tests/test_inventory.py` (2. kişi), 9 yeni test:**
-- özet malzemelerle birlikte kaydediliyor; `is_photo_saved` doğru sonuç veriyor,
+- parmak izi malzemelerle birlikte kaydediliyor; `is_photo_saved` doğru sonuç veriyor,
 - aynı fotoğraf ikinci kez kaydedilince `DuplicatePhotoError` veriyor ve miktarlar ikiye katlanmıyor,
 - `DuplicatePhotoError` hem `ValidationError` hem `ValueError` alt sınıfı,
-- geçersiz bir satır yüzünden kayıt başarısız olursa özet yazılmıyor; düzeltilip yeniden kaydedilebiliyor,
-- kayıt ortasında veritabanı hatası olursa özet yazılmıyor ve hiçbir malzeme eklenmiyor,
-- özet verilmezse davranış eskisiyle aynı,
-- geçersiz özetler reddediliyor,
+- geçersiz bir satır yüzünden kayıt başarısız olursa parmak izi yazılmıyor; düzeltilip yeniden kaydedilebiliyor,
+- kayıt ortasında veritabanı hatası olursa parmak izi yazılmıyor ve hiçbir malzeme eklenmiyor,
+- parmak izi verilmezse davranış eskisiyle aynı,
+- geçersiz parmak izleri reddediliyor,
 - farklı bağlantılar (farklı oturumlar) arasında engel çalışıyor,
 - `photo_uploads` tablosu olmayan eski bir veritabanı `init_db()` ile tabloyu alıyor ve veri korunuyor.
 
 **`tests/test_app.py` (4. kişi), 4 yeni test:**
-- kayıtta fotoğraf özeti envantere gönderiliyor,
+- kayıtta fotoğrafın parmak izi envantere gönderiliyor,
 - önceki bir oturumda kaydedilmiş fotoğrafta kaydet düğmesi kapalı ve hiçbir şey eklenmiyor,
 - kayıt anında `DuplicatePhotoError` gelirse hata gösterilmeden fotoğraf "kaydedildi" olarak işaretleniyor ve hiçbir şey eklenmiyor,
-- özet okunamazsa uygulama çökmüyor.
-- Ayrıca başarısız kayıtta özetin yazılmadığı mevcut teste eklendi.
+- parmak izi okunamazsa uygulama çökmüyor.
+- Ayrıca başarısız kayıtta parmak izinin yazılmadığı mevcut teste eklendi.
 
 **Gerçek modelle ve gerçek veritabanıyla deneme:** §10.2'deki senaryo, `main`'in geçici bir kopyasında Streamlit'in test aracıyla (AppTest) iki ayrı oturumla tekrarlandı:
 
 | Oturum | Kaydet düğmesi | Sonuç | Veritabanı |
 |---|---|---|---|
-| 1 | Açık | "2 malzeme envantere eklendi" | yumurta 4 adet, süt 2 adet; özet kayıtlı |
+| 1 | Açık | "2 malzeme envantere eklendi" | yumurta 4 adet, süt 2 adet; parmak izi kayıtlı |
 | 2 (aynı fotoğraf) | **Kapalı** | "Bu fotoğrafın malzemeleri zaten kaydedildi" | **değişmedi** (yumurta 8'e çıkmadı) |
 
 ### 11.5 Güncel durum
@@ -640,5 +641,5 @@ Commit'ler:
 - 1. kişinin yeni paketleri bundan sonra kök `requirements.txt`'e eklemesi (branch'indeki eski `fridgemind/requirements.txt` dosyası artık kullanılmıyor).
 - Ekip üyelerinin `git pull` yapması:
   - 1. kişinin branch'ine iki commit eklendi (Pillow sürümü ve `weights/` klasörü),
-  - 2. kişinin branch'ine bir commit eklendi (fotoğraf özeti, `photo_uploads`),
+  - 2. kişinin branch'ine bir commit eklendi (fotoğrafın parmak izi, `photo_uploads`),
   - ikisi de çalışmaya devam etmeden önce `git pull` yapmalı.
