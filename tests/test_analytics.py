@@ -266,3 +266,15 @@ def test_period_chart_colors_follow_type_not_order():
     spec = period_chart(only_waste, "l", type_labels=labels,
                         colors={"used": "#00aa00", "wasted": "#ff8800"}).to_dict()
     assert spec["encoding"]["color"]["scale"]["range"] == ["#ff8800"]
+
+
+def test_period_chart_labels_keep_chronological_order_and_cap_bar_width():
+    rows = [{"date": d, "type": "used", "unit": "l", "quantity": 1.0}
+            for d in ("2026-12-01", "2026-11-29", "2026-11-30")]
+    labels = {"2026-11-29": "29 Kas", "2026-11-30": "30 Kas", "2026-12-01": "1 Ara"}
+    spec = period_chart(rows, "l", date_label_fn=labels.get).to_dict()
+    assert spec["encoding"]["x"]["sort"] == ["29 Kas", "30 Kas", "1 Ara"]   # alfabetik değil
+    assert {v["date"] for v in spec["data"]["values"]} == {"29 Kas", "30 Kas", "1 Ara"}
+    assert spec["mark"]["size"] == 48                                       # az tarih: sınırlı
+    many = [{"date": f"2026-11-{d:02d}", "type": "used", "unit": "l", "quantity": 1.0} for d in range(1, 11)]
+    assert "size" not in period_chart(many, "l").to_dict()["mark"]

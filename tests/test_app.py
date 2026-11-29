@@ -368,6 +368,41 @@ def test_recipe_details_show_time_and_steps():
     assert "1. " in body
 
 
+# --- Tarih biçimleri, hafta etiketi, boş grafik alanı ---
+@pytest.mark.parametrize("lang, full, short, week", [
+    ("tr", "30.11.2026", "29 Kas", "23 Kas haftası"),
+    ("en", "30 Nov 2026", "29 Nov", "Week of 23 Nov"),
+    ("de", "30.11.2026", "29. Nov.", "Woche ab 23. Nov."),
+])
+def test_date_formats_in_each_language(lang, full, short, week, monkeypatch):
+    from fridgemind import translations
+    monkeypatch.setattr(translations, "get_language", lambda: lang)
+    assert translations.format_date("2026-11-30") == full
+    assert translations.format_date_short("2026-11-29") == short
+    assert translations.format_week("2026-11-23") == week
+    assert translations.format_date(None) is None and translations.format_date("bozuk") == "bozuk"
+
+
+def test_inventory_and_analytics_tables_show_formatted_dates():
+    soon = (date.today() + timedelta(days=1))
+    fake_inv.add_ingredient("milk", 1, "l", expiry_date=soon.isoformat())
+    at = run_app("tr", page="inventory")
+    inv_table = next(df.value for df in at.dataframe if len(df.value) == 1)
+    assert soon.strftime("%d.%m.%Y") in set(inv_table.iloc[:, 4])
+    at = go_to(at, "analytics")
+    assert soon.strftime("%d.%m.%Y") in set(at.dataframe[0].value.iloc[:, 3])
+
+
+def test_weekly_table_shows_week_label_and_no_waste_caption():
+    item_id = fake_inv.add_ingredient("egg", 10, "piece")
+    fake_inv.use_ingredient(item_id, 2)
+    at = run_app("tr", page="analytics")
+    assert "İsraf kaydı yok." in texts(at.caption)        # israf grafiği yerine yazı
+    at.get("button_group")[0].set_value("week").run()
+    week_cells = set(at.dataframe[-1].value.iloc[:, 0])
+    assert all(c.endswith("haftası") for c in week_cells), week_cells
+
+
 # --- Tarif adları seçilen dilde ---
 @pytest.mark.parametrize("lang, expected", [
     ("tr", "Domatesli yumurta"), ("en", "Eggs with Tomato"), ("de", "Eier mit Tomaten"),

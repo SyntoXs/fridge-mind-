@@ -28,6 +28,9 @@ from fridgemind.translations import (  # noqa: E402
     t,
     translate_event_type,
     ingredient_key,
+    format_date,
+    format_date_short,
+    format_week,
     translate_ingredient,
     translate_ingredients,
     translate_reason,
@@ -585,7 +588,7 @@ if page == "inventory":
                     t("col_name"): translate_ingredient(ing["name"]),
                     t("col_qty"): ing["quantity"],
                     t("col_unit"): translate_unit(ing["unit"]),
-                    t("col_expiry"): ing.get("expiry_date") or t("not_specified"),
+                    t("col_expiry"): format_date(ing.get("expiry_date")) or t("not_specified"),
                     t("col_source"): translate_source(ing.get("source") or "manual"),
                 }
                 for ing in ingredients
@@ -682,7 +685,7 @@ def render_date_warnings() -> None:
                     t("col_name"): translate_ingredient(item["name"]),
                     t("col_qty"): item["quantity"],
                     t("col_unit"): translate_unit(item["unit"]),
-                    t("col_expiry"): item["expiry_date"],
+                    t("col_expiry"): format_date(item["expiry_date"]),
                     t("col_days_left"): item["days_left"],
                 }
                 for item in expiring
@@ -702,7 +705,7 @@ def render_date_warnings() -> None:
                     t("col_name"): translate_ingredient(item["name"]),
                     t("col_qty"): item["quantity"],
                     t("col_unit"): translate_unit(item["unit"]),
-                    t("col_expiry"): item["expiry_date"],
+                    t("col_expiry"): format_date(item["expiry_date"]),
                     t("col_days_expired"): item["days_expired"],
                 }
                 for item in expired
@@ -767,15 +770,23 @@ def render_event_analytics(events: list[dict]) -> None:
                 label_fn=translate_ingredient,
                 color=colors["main"],
             ), alt_text=title)
+        if not summary_rows(cons_summary):
+            st.markdown(f"**{t('consumption_chart_title')}**")
+            st.caption(t("no_consumption_record"))
     with g2:
-        show_chart(waste_reason_chart(
+        waste_chart = waste_reason_chart(
             waste_summary,
             title=t("waste_chart_caption"),
             count_label=t("col_event_count"),
             name_label=t("field_reason"),
             label_fn=translate_reason,
             color=colors["main"],
-        ), alt_text=t("waste_chart_caption"))
+        )
+        if waste_chart is None:
+            st.markdown(f"**{t('waste_chart_caption')}**")
+            st.caption(t("no_waste_record"))
+        else:
+            show_chart(waste_chart, alt_text=t("waste_chart_caption"))
 
     # 4.13 — Dönemsel grafik (miktar), her birim ayrı
     st.subheader(t("period_header"), icon=":material/calendar_month:")
@@ -789,8 +800,8 @@ def render_event_analytics(events: list[dict]) -> None:
     )
     period_rows = summarize_by_period(events, period)
     type_labels = {"used": t("event_used"), "wasted": t("event_wasted")}
+    date_text = format_week if period == "week" else format_date_short
     for unit in units_of(period_rows):
-        st.markdown(f"**{t('unit_section')}: {translate_unit(unit)}**")
         title = f"{t(f'period_{period}')} ({translate_unit(unit)})"
         show_chart(period_chart(
             period_rows,
@@ -801,11 +812,12 @@ def render_event_analytics(events: list[dict]) -> None:
             type_title=t("col_type"),
             value_label=translate_unit(unit),
             colors={"used": colors["used"], "wasted": colors["wasted"]},
+            date_label_fn=date_text,
         ), alt_text=title)
         st.dataframe(
             [
                 {
-                    t("col_date"): r["date"],
+                    t("col_date"): format_week(r["date"]) if period == "week" else format_date(r["date"]),
                     t("col_type"): translate_event_type(r["type"]),
                     t("col_qty"): r["quantity"],
                 }
