@@ -41,6 +41,18 @@ class DuplicatePhotoError(ValidationError):
     """Bu fotoğrafın malzemeleri daha önce kaydedildi (photo_uploads tablosu)."""
 
 
+class InsufficientIngredientsError(ValidationError):
+    """Tarif pişirilirken envanterde yetersiz malzeme var (fridgemind/history.py).
+
+    missing: [{"name", "required", "available", "unit"}, ...] — eksik malzemelerin listesi.
+    """
+
+    def __init__(self, missing):
+        self.missing = list(missing)
+        names = ", ".join(m["name"] for m in self.missing)
+        super().__init__(f"Envanterde yetersiz malzeme: {names}")
+
+
 def normalize_name(name) -> str:
     """'  Tomatoes ' -> 'tomato'. Idempotent: iki kez çağırmak aynı sonucu verir."""
     if not isinstance(name, str) or not name.strip():
