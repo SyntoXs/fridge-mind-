@@ -22,6 +22,16 @@ Tarif önerileri sayfasının üstünde kaç tarifin gizlendiği yazar. Malzeme 
 
 Tercihler veritabanındaki `user_preferences` ve `preference_ingredients` tablolarında saklanır; uygulama kapatılıp açıldığında yerinde durur. Mevcut bir veritabanı, uygulama açılırken (`init_db`) bu tabloları kendiliğinden alır; eski veri değişmez. Kod: `fridgemind/preferences.py`, testler: `tests/test_preferences.py`.
 
+## Market fişi okuma
+
+Fotoğraf sayfasında **"Ne yükleyeceksin?"** sorusunda **Market fişi** seçilirse buzdolabı fotoğrafı yerine market fişinin fotoğrafı yüklenebilir. **Fişi oku** butonu fişteki gıda ürünlerini okur ve fotoğraf onay formuna koyar; birim ve miktar fişten önceden doldurulur (örn. `DOMATES KG / 1,234 KG x 24,90` → domates 1,234 kg, `YUMURTA 10LU` → 10 adet, `2 x KASAR PEYNIR 200 G` → 400 g). Envantere yalnız kullanıcının onayladıkları eklenir; aynı fiş ikinci kez kaydedilmez.
+
+- Okuma bilgisayarda yapılır (EasyOCR, Türkçe ve İngilizce); internet yalnız ilk kullanımda okuma modellerini indirmek için gerekir (~100 MB, `~/.EasyOCR/model`). Sunumdan önce bir kez fiş okutulması önerilir.
+- Fotoğrafın eğimi okumadan önce otomatik düzeltilir. Toplam, KDV, ödeme ve poşet satırları atlanır; gıda dışı ürünler ve tanınmayan kısaltmalar "Tanınmayan satırlar" listesinde gösterilir.
+- Sınırlar: OCR bazen bir rakamı ya da harfi yanlış okur; miktarı okunamayan satırda miktar boş gelir ve kullanıcı girer. Fişlerdeki kısaltmalar ve marka adları her zaman tanınmaz.
+- `easyocr`, `opencv-python-headless` paketini ister; 1. kişinin `ultralytics`'i ise `opencv-python` kullanır. İkisi de aynı `cv2` modülünü kurduğu için `requirements.txt`'te aynı sürümde (5.0.0.93) sabitlendi.
+- Kod: `fridgemind/receipt_reader.py`, testler: `tests/test_receipt_reader.py`.
+
 ## "Bunu pişirdim", favoriler ve Pişirdiklerim sayfası
 
 Tarif önerilerindeki her kartta **Bunu pişirdim** ve **☆ Favorilere ekle** butonları var.

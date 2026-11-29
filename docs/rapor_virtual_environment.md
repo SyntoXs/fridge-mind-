@@ -45,6 +45,8 @@ Aşağıdaki tablo `requirements.txt` dosyasındaki paketleri listeler. Sürüml
 | `streamlit` | 1.66.0 | Uygulamanın web arayüzünü oluşturur (`app.py`); arayüz testleri de Streamlit'in test aracıyla (AppTest) yazılmıştır. |
 | `altair` | 6.3.0 | Analiz sekmesindeki tüketim, israf nedeni ve dönemsel grafikleri çizer (`fridgemind/analytics.py`). |
 | `watchdog` | 6.0.0 | Geliştirme sırasında dosya değiştiğinde Streamlit'in uygulamayı otomatik yenilemesini sağlar; kodda import edilmez. |
+| `easyocr` | 1.7.2 | Market fişi fotoğrafındaki yazıyı okur (OCR, `fridgemind/receipt_reader.py`); okuma modelleri ilk kullanımda indirilir. Sonradan eklendi (fiş okuma). |
+| `opencv-python-headless` | 5.0.0.93 | `easyocr`'ın istediği görüntü işleme paketi; `opencv-python` ile aynı `cv2` modülünü kurduğu için aynı sürümde tutulur. Sonradan eklendi. |
 | `pillow` | 12.3.0 | Yüklenen fotoğrafların geçerli bir resim olup olmadığını açıp doğrular (`fridgemind/image_recognition.py`). |
 | `pytest` | 9.2.0 | Projenin otomatik testlerini çalıştırır (`tests/`). |
 

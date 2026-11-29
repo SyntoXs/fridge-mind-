@@ -652,6 +652,93 @@ def test_cooked_page_keeps_history_tab_when_language_changes(cook_setup):
     assert at.session_state["cooked_tab__value"] == "history" and not at.exception
 
 
+# --- Market fişi yükleme ---
+RECEIPT_RESULT = {
+    "items": [
+        {"name": "tomato", "quantity": 1.234, "unit": "kg", "line": "DOMATES KG", "confidence": 1.0},
+        {"name": "egg", "quantity": 10, "unit": "piece", "line": "YUMURTA 10LU 54,90", "confidence": 1.0},
+        {"name": "milk", "quantity": None, "unit": None, "line": "SUT LT TAM YAGLI", "confidence": 1.0},
+    ],
+    "unknown": ["DET. SIVI 1,5L 89,90"],
+    "lines": [],
+    "angle": 0.0,
+}
+
+
+@pytest.fixture
+def receipt(monkeypatch):
+    from fridgemind import receipt_reader
+    calls = []
+    holder = {"file": FakeUpload(b"receipt-1", "fis.jpg")}
+    monkeypatch.setattr(streamlit, "file_uploader", lambda *a, **k: holder["file"])
+    monkeypatch.setattr(receipt_reader, "is_available", lambda: True)
+
+    def fake_read(path):
+        calls.append(path)
+        return RECEIPT_RESULT
+    monkeypatch.setattr(receipt_reader, "read_receipt", fake_read)
+    return calls
+
+
+def read_receipt_in_app(lang="tr"):
+    at = run_app(lang, page="photo")
+    at.get("button_group")[0].set_value("receipt").run()
+    button(at, "read_receipt_btn").click()
+    at.run()
+    assert not at.exception, at.exception
+    return at
+
+
+def test_receipt_items_prefill_units_and_quantities_and_save(receipt):
+    import hashlib
+    at = read_receipt_in_app("tr")
+    assert len(receipt) == 1 and not Path(receipt[0]).exists()         # geçici dosya silindi
+    rid = hashlib.sha256(b"receipt-1").hexdigest()[:16]
+    assert at.selectbox(key=f"{rid}_0_unit_tr").value == "kg"
+    assert at.number_input(key=f"{rid}_0_qty_kg").value == 1.234
+    assert at.number_input(key=f"{rid}_1_qty_piece").value == 10
+    assert at.number_input(key=f"{rid}_2_qty_piece").value == 0         # süt: miktar okunamadı
+    assert any("Fiş satırı: DOMATES KG" in str(c.value) for c in at.caption)
+    assert any("Tanınmayan satırlar (1)" in e.label for e in at.expander)
+    assert button(at, "save_confirmed").disabled                        # süt satırı miktarsız
+    at.checkbox(key=f"{rid}_2_keep").uncheck().run()
+    button(at, "save_confirmed").click()
+    at.run()
+    saved = {(i["name"], i["quantity"], i["unit"]) for i in fake_inv.get_ingredients()}
+    assert saved == {("tomato", 1.234, "kg"), ("egg", 10, "piece")}
+
+
+def test_same_receipt_is_not_saved_twice(receipt):
+    import hashlib
+    # AppTest segment kontrolünde format_func'ı test iş parçacığında Türkçe çağırır; bu yüzden "tr".
+    at = read_receipt_in_app("tr")
+    rid = hashlib.sha256(b"receipt-1").hexdigest()[:16]
+    at.checkbox(key=f"{rid}_2_keep").uncheck().run()
+    button(at, "save_confirmed").click()
+    at.run()
+    at = read_receipt_in_app("tr")                                      # yeni oturum, aynı fiş
+    assert "Bu fişin malzemeleri daha önce kaydedildi" in texts(at.success)
+    assert button(at, "save_confirmed").disabled
+
+
+def test_receipt_section_without_easyocr_shows_install_hint(monkeypatch):
+    from fridgemind import receipt_reader
+    monkeypatch.setattr(receipt_reader, "is_available", lambda: False)
+    at = run_app("tr", page="photo")
+    at.get("button_group")[0].set_value("receipt").run()
+    assert any("EasyOCR kurulu değil" in str(w.value) for w in at.warning) and not at.exception
+
+
+def test_receipt_unreadable_image_message(receipt, monkeypatch):
+    from fridgemind import receipt_reader
+
+    def bad(path):
+        raise receipt_reader.ReceiptImageError("bozuk")
+    monkeypatch.setattr(receipt_reader, "read_receipt", bad)
+    at = read_receipt_in_app("tr")
+    assert any("Fiş görüntüsü açılamadı" in str(w.value) for w in at.warning)
+
+
 # --- Dönemsel grafik: malzeme seçimi ---
 def test_period_section_counts_events_by_default_and_quantity_for_one_ingredient():
     egg = fake_inv.add_ingredient("egg", 10, "piece")

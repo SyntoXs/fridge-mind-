@@ -56,6 +56,7 @@ from fridgemind.inventory import (  # noqa: E402
 from fridgemind.recipe_engine import load_recipes, recommend_recipes  # noqa: E402
 from fridgemind import preferences as prefs_store  # noqa: E402
 from fridgemind import history as cook_store  # noqa: E402
+from fridgemind import receipt_reader  # noqa: E402
 
 try:
     from fridgemind.models import DuplicatePhotoError, ValidationError  # Kişi 2
@@ -287,40 +288,63 @@ def inventory_failed() -> bool:
 # ===========================================================================
 # SEKME 1: Fotoğraf yükleme, tespit ve onay (4.4, 4.5)
 # ===========================================================================
-def render_confirmation(detections: list[dict], photo_id: str, already_saved: bool) -> None:
-    """4.4 — Her tespit için onay, isim, birim, miktar ve tarih."""
-    st.subheader(t("detected_header"), icon=":material/center_focus_strong:")
-    if already_saved:
-        st.success(t("photo_already_saved"), icon=":material/task_alt:")
-    st.caption(t("detected_count_hint"))
+def render_confirmation(detections: list[dict], photo_id: str, already_saved: bool,
+                        from_receipt: bool = False) -> None:
+    """
+    4.4 — Her tespit için onay, isim, birim, miktar ve tarih. from_receipt=True ise
+    satırlar fişten gelir: birim ve miktar fişten önerilir, altında fiş satırı yazar.
+    """
+    if from_receipt:
+        st.subheader(t("receipt_found_header"), icon=":material/receipt_long:")
+        if already_saved:
+            st.success(t("receipt_already_saved"), icon=":material/task_alt:")
+        st.caption(t("receipt_hint"))
+    else:
+        st.subheader(t("detected_header"), icon=":material/center_focus_strong:")
+        if already_saved:
+            st.success(t("photo_already_saved"), icon=":material/task_alt:")
+        st.caption(t("detected_count_hint"))
 
     confirmed: list[dict] = []
     errors: list[str] = []
     for i, det in enumerate(detections):
         key = f"{photo_id[:16]}_{i}"
         with st.container(border=True):
-            cols = st.columns([1, 3, 2, 2, 3])
+            cols = st.columns([1.3, 3, 2, 2, 3])   # ilk sütun: "Confirm"/"Bestätigen" kesilmesin
             keep = cols[0].checkbox(t("confirm_item"), value=True, key=f"{key}_keep")
             name = cols[1].text_input(t("field_name"),
                                       value=translate_ingredient(det.get("name", "")),
                                       key=lang_key(f"{key}_name"))
+            read_unit = det.get("unit") if det.get("unit") in UNIT_VALUES else "piece"
             unit = remember(f"{key}_unit", cols[2].selectbox(
-                t("field_unit"), UNIT_VALUES, index=remembered_index(f"{key}_unit", UNIT_VALUES),
+                t("field_unit"), UNIT_VALUES,
+                index=remembered_index(f"{key}_unit", UNIT_VALUES, UNIT_VALUES.index(read_unit)),
                 format_func=translate_unit, key=lang_key(f"{key}_unit")))
-            # detected_count yalnız 'piece' için öneridir; diğer birimlerde
-            # kullanıcı miktarı açıkça girer (otomatik "3 litre" oluşmaz).
-            suggested = float(det.get("detected_count") or 0) if unit == "piece" else 0.0
+            # Fişten okunan miktar yalnız okunan birimde önerilir; fotoğrafta detected_count
+            # yalnız 'piece' için öneridir. Başka birimde kullanıcı miktarı açıkça girer
+            # (otomatik "3 litre" oluşmaz).
+            if det.get("quantity") and unit == det.get("unit"):
+                suggested = float(det["quantity"])
+            elif unit == "piece" and not from_receipt:
+                suggested = float(det.get("detected_count") or 0)
+            else:
+                suggested = 0.0
             qty = cols[3].number_input(t("field_quantity"), min_value=0.0, value=suggested,
                                        step=1.0 if unit == "piece" else 0.1,
+                                       # kg ve l'de 3 ondalık: fişteki 1,234 kg "1,23" görünmesin
+                                       format="%.3f" if unit in ("kg", "l") else "%.2f",
                                        key=f"{key}_qty_{unit}")
             expiry = cols[4].date_input(t("field_date"), value=None, key=f"{key}_date")
 
             confidence = det.get("confidence")
             conf_text = f"{confidence:.0%}" if isinstance(confidence, (int, float)) else "—"
-            st.caption(
-                f"{t('confidence')}: {conf_text} · "
-                f"{t('detected_count')}: {det.get('detected_count', '—')}"
-            )
+            if from_receipt:
+                st.caption(f"{t('receipt_line')}: {det.get('line', '—')} · {t('match_score')}: {conf_text}")
+            else:
+                st.caption(
+                    f"{t('confidence')}: {conf_text} · "
+                    f"{t('detected_count')}: {det.get('detected_count', '—')}"
+                )
 
         if not keep:
             continue
@@ -454,10 +478,86 @@ def render_photo_section() -> None:
         render_confirmation(detections, photo_id, photo_already_saved(photo_id))
 
 
-if page == "photo":
-    st.header(t("photo_header"), icon=":material/photo_camera:")
+def render_receipt_section() -> None:
+    """
+    Market fişi: OCR yalnız "Fişi oku" ile çalışır, sonuç session_state'te. Okunan
+    ürünler fotoğraf onay formuna gelir; aynı fiş ikinci kez kaydedilmez (fotoğraf özeti).
+    """
+    if not receipt_reader.is_available():
+        st.warning(t("receipt_unavailable"), icon=":material/receipt_long:")
+        return
+    uploaded_file = st.file_uploader(t("receipt_uploader_label"), type=PHOTO_TYPES, key="receipt_uploader")
+    if uploaded_file is None:
+        return
+    content = uploaded_file.getvalue()
+    receipt_id = hashlib.sha256(content).hexdigest()
+    if st.session_state.get("receipt_id") != receipt_id:
+        st.session_state.update(receipt_id=receipt_id, receipt_result=None, receipt_error=None)
 
-    if detect_ingredients is None:
+    if st.button(t("btn_read_receipt"), key="read_receipt_btn", type="primary", icon=":material/document_scanner:"):
+        image_path = None
+        try:
+            suffix = Path(uploaded_file.name).suffix.lower() or ".jpg"
+            with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+                image_path = tmp.name
+                tmp.write(content)
+            with st.spinner(t("receipt_reading")):
+                st.session_state["receipt_result"] = receipt_reader.read_receipt(image_path)
+            st.session_state["receipt_error"] = None
+        except receipt_reader.ReceiptImageError:
+            st.session_state.update(receipt_result=None, receipt_error="image")
+        except receipt_reader.ReceiptReaderUnavailableError as exc:
+            logger.exception("Fiş okuma kullanılamıyor")
+            st.session_state.update(receipt_result=None, receipt_error=f"unavailable: {exc}")
+        except Exception as exc:
+            logger.exception("Fiş okuma hatası")
+            st.session_state.update(receipt_result=None, receipt_error=f"{type(exc).__name__}: {exc}")
+        finally:
+            if image_path:
+                Path(image_path).unlink(missing_ok=True)
+
+    error = st.session_state.get("receipt_error")
+    if error == "image":
+        st.warning(t("receipt_image_error"), icon=":material/broken_image:")
+        return
+    if error:
+        st.error(f"{t('receipt_unavailable') if error.startswith('unavailable') else t('image_error')}: {error}",
+                 icon=":material/error:")
+        return
+
+    result = st.session_state.get("receipt_result")
+    if result is None:
+        st.info(t("receipt_read_first"), icon=":material/touch_app:")
+        return
+    if result["items"]:
+        render_confirmation(result["items"], receipt_id, photo_already_saved(receipt_id), from_receipt=True)
+    else:
+        st.info(t("receipt_no_items"), icon=":material/search_off:")
+    if result["unknown"]:
+        with st.expander(f"{t('receipt_unknown')} ({len(result['unknown'])})", icon=":material/help:"):
+            st.caption(t("receipt_unknown_hint"))
+            for line in result["unknown"]:
+                st.markdown(f"- `{line}`")
+
+
+if page == "photo":
+    header = st.empty()   # başlık seçilen kaynağa göre (fotoğraf / fiş) aşağıda yazılır
+
+    source = st.segmented_control(
+        t("photo_source"),
+        options=["fridge", "receipt"],
+        default="fridge",
+        required=True,
+        format_func=lambda o: t(f"source_{o}"),
+        key="photo_source",
+    )
+    if source == "receipt":
+        header.header(t("receipt_header"), icon=":material/receipt_long:")
+    else:
+        header.header(t("photo_header"), icon=":material/photo_camera:")
+    if source == "receipt":
+        render_receipt_section()
+    elif detect_ingredients is None:
         st.error(
             f"{t('image_module_unavailable')} "
             f"({type(CV_IMPORT_ERROR).__name__}: {CV_IMPORT_ERROR})",
