@@ -248,12 +248,12 @@ Testler Streamlit **1.66** sürümüne göre düzenlendi. Uyum yalnız `tests/te
 ## 6. Açık kalanlar ve riskler
 
 - `feature/ui-analytics` branch'inde gerçek `fridgemind/inventory.py`, `recipe_engine.py`, `models.py` ve `image_recognition.py` yok; bu branch tek başına `streamlit run app.py` ile açılmaz. Uygulama `main` üzerinden çalıştırılmalı; yalnız arayüz geliştirmesi için `tests/fakes/dev_app.py` kullanılabilir.
-- UI testleri bu branch'te sahte modüllerle, `main`'de gerçek modüllerle de geçiyor (§8.6). Elle yapılacak uçtan uca doğrulama (T01–T16) kaldı.
+- UI testleri bu branch'te sahte modüllerle, `main`'de gerçek modüllerle de geçiyor (§8.7). Elle yapılacak uçtan uca doğrulama (T01–T16) kaldı.
 - ~~Gerçek `ValidationError`'ın `fridgemind.models` içinde olduğu varsayıldı.~~ Deneme birleştirmesinde doğrulandı: `ValidationError` 2. kişinin `fridgemind/models.py` dosyasında.
 - `tests/fakes/recipes.json` 5 tarif içeriyor. Gerçek 28 tarifin 3. kişinin `data/recipes.json` dosyasından yüklendiği deneme birleştirmesinde doğrulandı.
 - ~~Görüntü tanıma (`ultralytics`/`torch`) gerçek modülle henüz test edilmedi.~~ Paketler kuruldu; gerçek model test fotoğrafında doğru sonuç verdi ve görüntü tanıma testleri geçti (§8.3). Arayüzden fotoğraf yükleyerek uçtan uca deneme henüz yapılmadı.
 - Aynı fotoğrafın tekrar kaydedilmesi yalnız aynı oturum içinde engelleniyor. Oturumlar arası engel için veritabanında upload hash kaydı gerekir (V3 §16).
-- `requirements.txt` ve `.gitignore` birleştirme sırasında iki tarafın satırları korunarak birleştirildi; Streamlit sürümü sabitlendi (§8.4). Paketler hâlâ iki dosyada duruyor (kök `requirements.txt` ve `fridgemind/requirements.txt`); tek dosyada toplanması ekipçe kararlaştırılmalı.
+- `requirements.txt` ve `.gitignore` birleştirme sırasında iki tarafın satırları korunarak birleştirildi; Streamlit sürümü sabitlendi (§8.4). Paket listeleri tek kök `requirements.txt` dosyasında toplandı (§8.6). 1. kişinin branch'inde eski `fridgemind/requirements.txt` hâlâ duruyor; o dosya branch'te değiştirilip yeniden birleştirilirse çakışma çıkar, yeni paketler kök dosyaya eklenmeli.
 - `fridgemind/__init__.py` ortak dosyadır; sadeleştirme ekiple paylaşılmalı.
 
 ---
@@ -316,7 +316,7 @@ Birleşmiş kodda ayrıca `app.py` Streamlit AppTest ile gerçek modüllerle ça
 Bu önerilerin durumu §8'de işlendi.
 
 - ✅ Branch'ler §7.1'deki sırayla birleştirilmeli; iki "add/add" çakışması iki tarafın satırları korunarak çözülmeli. → Yapıldı (§8.1).
-- ✅ Streamlit sürümü sabitlenmeli (`streamlit>=1.66,<2`). → Yapıldı (§8.4). ⏳ Paket listelerinin tek `requirements.txt` içinde toplanması ekip kararına bırakıldı.
+- ✅ Streamlit sürümü sabitlenmeli (`streamlit>=1.66,<2`). → Yapıldı (§8.4). ✅ Paket listeleri tek `requirements.txt` içinde toplanmalı. → Yapıldı (§8.6).
 - ✅ `fridgemind/models/` (1. kişinin model ağırlıkları) ile `fridgemind/models.py` (2. kişinin veri modelleri) aynı adı taşıyordu; klasörün adı değiştirilmeli. → Yapıldı, klasör `fridgemind/weights/` oldu (§8.5).
 - ✅ `test_image_recognition.py` `ultralytics` ve `torch` kurulu ortamda çalıştırılmalı. → Yapıldı (§8.3). ⏳ Arayüzden fotoğraf yükleyerek uçtan uca deneme kaldı.
 - ⏳ Elle yapılacak uçtan uca doğrulama (T01–T16) `streamlit run app.py` ile yapılmalı.
@@ -352,7 +352,7 @@ Birleştirmeden sonraki her düzeltme, ilgili dosyanın sahibinin branch'inde te
 
 **Sürüm çakışması:** Aynı dosya `Pillow==13.0.0` istiyordu; Streamlit 1.66 ise `pillow<13` şartı koyuyor. İki dosya birlikte kurulduğunda arayüz paketiyle çakışma çıkıyordu. Pillow 12.3 sürümünde tutuldu ve `pip check` ile paketler arasında uyumsuzluk kalmadığı doğrulandı.
 
-**Düzeltme:** `fridgemind/requirements.txt` içindeki satır `Pillow>=12,<13` yapıldı.
+**Düzeltme:** `fridgemind/requirements.txt` içindeki satır `Pillow>=12,<13` yapıldı. (Bu dosya sonradan kök `requirements.txt` ile birleştirildi, §8.6.)
 - 1. kişinin branch'inde commit: `18d60d6f`
 - `main`'e birleştirme: `eb4383cc`
 
@@ -392,7 +392,34 @@ Birleştirmeden sonraki her düzeltme, ilgili dosyanın sahibinin branch'inde te
 - Model yeni klasörden yüklendi ve test fotoğrafında önceki sonucu (2 yumurta, 1 süt) verdi.
 - Uygulama, model yolu hafızada eski hâliyle kalmasın diye yeniden başlatıldı ve hatasız açıldı.
 
-### 8.6 Son durum
+### 8.6 Paket listelerinin tek dosyada toplanması
+
+**Sorun:** Paketler iki ayrı dosyadaydı. Kök `requirements.txt` arayüz paketlerini, 1. kişinin `fridgemind/requirements.txt` dosyası görüntü tanıma paketlerini içeriyordu. Uygulamayı kurmak için iki ayrı komut gerekiyordu ve iki dosyadaki ortak paketlerin sürümleri birbirinden habersiz değişebiliyordu. §8.3'teki Pillow çakışması bu yüzden ortaya çıkmıştı.
+
+**Düzeltme:** İki dosya kök `requirements.txt` içinde birleştirildi ve `fridgemind/requirements.txt` silindi. Artık tüm proje tek komutla kuruluyor: `python -m pip install -r requirements.txt`.
+
+Yeni dosyada paketler sahiplerine göre gruplandı ve her satıra ne için kullanıldığını anlatan bir açıklama eklendi:
+
+| Grup | Paketler |
+|---|---|
+| Görüntü tanıma (1. kişi) | `ultralytics==8.4.197`, `torch==2.15.0`, `opencv-python==5.0.0.93`, `PyYAML==6.0.4` |
+| Envanter (2. kişi) ve tarif motoru (3. kişi) | Yok; yalnız standart kütüphane |
+| Arayüz ve analitik (4. kişi) | `streamlit>=1.66,<2`, `matplotlib`, `watchdog` |
+| Ortak | `pillow>=12,<13`, `pytest==9.2.0` |
+
+- 1. kişinin sabit sürümleri aynen korundu.
+- İki dosyada da bulunan paketler tek satıra indirildi. Pillow, §8.3'teki Streamlit uyumu nedeniyle `>=12,<13` aralığında; pytest için 1. kişinin sabitlediği 9.2.0 kullanıldı.
+- Kodun doğrudan kullandığı dış paketler (`PIL`, `matplotlib`, `pytest`, `streamlit`, `yaml`, `ultralytics`) ile listenin eksiksiz olduğu kontrol edildi. `torch` ve `opencv-python` doğrudan import edilmiyor ama `ultralytics` için gerekiyor.
+- `README_CV.md` içindeki kurulum komutu ve durum tablosu yeni dosyaya göre güncellendi.
+
+Bu değişiklik iki kişinin dosyasına birden dokunduğu için §8.2'deki yoldan farklı olarak doğrudan `main`'e tek commit olarak yapıldı: `480b4453`.
+
+**Doğrulama:**
+- Geliştirme ortamında yeni dosyayla yapılan deneme kurulumu (`pip install --dry-run`) hiçbir paketin eklenmesini ya da değiştirilmesini gerektirmedi.
+- `pip check` uyumsuzluk bulmadı.
+- `main`'de 191/191 test geçti.
+
+### 8.7 Son durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -401,9 +428,10 @@ Birleştirmeden sonraki her düzeltme, ilgili dosyanın sahibinin branch'inde te
 | `streamlit run app.py` | Hatasız açılıyor; dört sekme çalışıyor, fotoğraf sekmesinde uyarı yok |
 | Sunucu kaydı | `use_container_width` uyarısı kalmadı |
 | `pip check` | Paketler arasında uyumsuzluk yok |
+| Paket listesi | Tek dosya: `requirements.txt`; tek komutla kurulum |
 
 **Kalan işler:**
 - Arayüzden gerçek fotoğraf yükleyerek tespit → onay → kayıt akışının uçtan uca denenmesi.
 - Elle yapılacak T01–T16 kontrolleri.
-- Paket listelerinin tek `requirements.txt` dosyasında toplanması (ekip kararı).
+- 1. kişinin yeni paketleri bundan sonra kök `requirements.txt`'e eklemesi (branch'indeki eski `fridgemind/requirements.txt` dosyası artık kullanılmıyor).
 - Ekip üyelerinin `git pull` yapması; 1. kişinin, branch'ine eklenen iki commit (Pillow sürümü ve `weights/` klasörü) nedeniyle çalışmaya devam etmeden önce `git pull` yapması gerekiyor.
