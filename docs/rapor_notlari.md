@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 366/366 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 373/373 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29).
 
 ---
 
@@ -1518,7 +1518,7 @@ Commit: `1770a891` (birleştirme: `c0a03027`).
 
 - `main`'deki testlerin hepsi geçti: **366/366** (1. kişi 37, 2. kişi 47, 3. kişi 92, 4. kişi 190). Bu aşamada yeni test eklenmedi: düzeltmeler görünümle ilgili ve tarayıcıda doğrulandı (Streamlit'in test aracı seçili sekmeyi ve hizalamayı göstermiyor).
 
-### 28.4 Güncel durum
+### 28.4 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -1526,7 +1526,73 @@ Commit: `1770a891` (birleştirme: `c0a03027`).
 | `main`'deki tüm testler (görüntü tanıma dahil) | **366/366 geçti** |
 | Pişirdiklerim sayfası | Kontrol edildi; bulunan iki sorun düzeltildi |
 
+---
+
+## 29. Analiz sayfasının yeniden kontrolü: pişirme grafikleri, malzeme seçimi, dil değişimi (29 Kasım 2026)
+
+### 29.1 Kontrol
+
+Pişirme özelliği eklendikten sonra Analiz sayfası yeniden kontrol edildi. Kontrol, geliştiricinin veritabanına dokunmadan ayrı bir önizleme kopyasında, tarayıcıda yapıldı. Kopyada farklı birimlerde tüketim ve israf, 3 israf nedeni ve 8 haftaya yayılmış 11 pişirme (7 farklı tarif) vardı.
+
+Hata yoktu; sayılar veritabanıyla tutuyordu ve üç dil de doğruydu. Dört iyileştirme noktası bulundu:
+
+| # | Durum |
+|---|---|
+| 1 | "En çok pişirilen 5 tarif" grafiğinde uzun tarif adları kesiliyordu ("Kremalı soslu köf…") |
+| 2 | Eşit sayıda pişirilen tarifler İngilizce adlarına göre sıralanıyordu; Türkçe ekranda sıra anlamsız görünüyordu ve ilk 5'e hangisinin gireceği İngilizce ada bağlıydı |
+| 3 | Yan yana duran iki pişirme grafiği farklı yükseklikteydi |
+| 4 | Dönemsel grafik aynı birimdeki farklı malzemeleri topluyordu: "Tüketim: 32 adet" yumurta, domates, soğan ve ekmek dilimlerinin toplamıydı. Bu davranış baştan beri vardı; her pişirme birçok malzemeyi birden düştüğü için daha göze batar oldu |
+
+### 29.2 Pişirme grafikleri (1–3)
+
+- Uzun tarif adları kesilmiyor (eksen etiketi sınırı 280 piksel).
+- Eşitlikte en son pişirilen tarif önde (`most_cooked`: adet, sonra son pişirme zamanı, sonra ad). Grafik sırayı `history`'den alıyor.
+- İki grafik aynı yükseklikte (260 piksel).
+
+### 29.3 Dönemsel grafiğe malzeme seçimi (4)
+
+Geliştiricinin onayıyla dönemsel grafiğe "Dönem" seçiminin yanına bir **Malzeme** kutusu eklendi:
+- **Tüm malzemeler** (varsayılan): tüketim ve israf olaylarının **sayısı** gösteriliyor. Altında neden sayı gösterildiği yazıyor (farklı malzemelerin miktarları toplanamaz; miktarı görmek için bir malzeme seçilmeli).
+- **Bir malzeme seçilince:** o malzemenin **miktarı** gösteriliyor, başlık "Haftalık — yumurta (adet)" gibi. Malzeme farklı birimlerde kayıtlıysa (örn. süt litre ve ml) her birim ayrı grafikte.
+- Kutudaki malzemeler seçili dilde ve alfabetik sırada.
+- `analytics.py`: `summarize_by_period`'a isteğe bağlı `ingredient` parametresi, yeni `count_by_period`, `period_chart`'a tam sayı ekseni için `integer_axis`. Eski çağrılar aynı çalışıyor.
+
+### 29.4 Dil değişince seçim kutuları
+
+Malzeme seçimi denenirken bir sorun bulundu: dil değişince kutu eski dildeki adı ("yumurta") göstermeye devam ediyordu. Aynı sorun baştan beri 6 widget'ta daha vardı; örneğin İngilizceye geçince Envanter'deki "Düzenlenecek malzeme" kutusu "#5 tereyağı", ad alanı "tereyağı" gösteriyordu. Kaydetmek veriyi bozmuyordu (Türkçe ad da doğru anahtara çevriliyor), yalnız görüntü yanlıştı.
+
+Geliştiricinin onayıyla hepsi düzeltildi:
+- **`lang_key`:** çeviri gösteren widget'ların anahtarı dile bağlı; dil değişince widget yeni dildeki etiketle yeniden oluşuyor.
+- **`remembered_index` / `remember`:** seçilen değer (birim kodu, israf nedeni kodu, malzeme id'si gibi dilden bağımsız değer) ayrıca saklanıyor; yeni dildeki kutu aynı seçimle açılıyor.
+- **Kapsam:**
+  - Envanter: malzeme seçimi, düzenleme formundaki ad ve birim, israf nedeni.
+  - Fotoğraf: onay formundaki ad ve birim, elle ekleme formundaki birim.
+  - Analiz: dönemsel grafikteki malzeme seçimi.
+- **Sınır:** elle ekleme ve düzenleme formları birer `st.form`; Streamlit formdaki değişiklikleri "Ekle"/"Güncelle"ye basılana kadar sunucuya göndermiyor. Bu yüzden gönderilmemiş bir seçim dil değişince kayboluyor; etiketler yine yeni dilde görünüyor.
+
+### 29.5 Doğrulama
+
+- **7 yeni test:**
+  - eşitlikte en son pişirilen tarifin önde olması (1);
+  - tek malzeme için miktar, farklı birimlerin ayrı kalması, olay sayısı, tam sayı ekseni (3);
+  - arayüzde varsayılan olay sayısı, malzeme seçilince miktar ve dil değişince seçimin korunması (1);
+  - envanterde dil değişince seçim, ad, israf nedeninin korunması (1);
+  - elle ekleme formunda birim etiketinin yeni dilde görünmesi (1).
+- Mevcut testlerde değişen 5 widget anahtarı güncellendi; pişirme grafiği testi yeni sıralamaya göre güncellendi.
+- `main`'deki testlerin hepsi geçti: **373/373** (1. kişi 37, 2. kişi 47, 3. kişi 92, 4. kişi 197).
+- Tarayıcıda: pişirme grafikleri (tam ad, eşit yükseklik, eşitlikte sıra), dönemsel grafikte günlük/haftalık ve malzeme seçimi, Türkçeden İngilizceye geçince Analiz ve Envanter'deki kutular ("#2 domates" → "#2 tomato — 5 piece", seçim korunuyor).
+- Commit'ler: `2ba12017` (pişirme grafikleri), `671b4205` (malzeme seçimi), `877e8e6c` (dil değişimi); birleştirmeler: `5f78b94d`, `fe9220ee`, `7814b9aa`.
+
+### 29.6 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **373/373 geçti** |
+| Analiz sayfası | Yeniden kontrol edildi; dört nokta ve dil değişimi sorunu düzeltildi |
+
 **Kalan işler:**
+- Sunum sayfasındaki test sayılarının güncellenmesi (4. kişi 197, toplam 373) ve dönemsel grafikteki malzeme seçiminin eklenmesi.
 - 100 tarife eklenen miktarların bir ekip üyesi (tercihen 3. kişi) tarafından gözden geçirilmesi.
 - 2. kişinin, branch'ine eklenen yeni tablolardan (`user_preferences`, `preference_ingredients`, `cooking_history`, `cooking_history_items`, `favorites`) ve `InsufficientIngredientsError`'dan haberdar edilmesi ve `git pull` yapması.
 - 3. kişinin, branch'ine eklenen tarif genişletmesi, ayrıntılı adımlar ve miktarlardan haberdar edilmesi ve `git pull` yapması.
