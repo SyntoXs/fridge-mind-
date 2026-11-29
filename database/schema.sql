@@ -38,3 +38,20 @@ CREATE TABLE IF NOT EXISTS photo_uploads (
     item_count  INTEGER NOT NULL CHECK (item_count >= 0),
     saved_at    TEXT    NOT NULL                    -- YYYY-MM-DDTHH:MM:SS
 );
+
+-- Kullanıcı tercihleri (Tercihler sayfası): tek satırlık tablo. Kayıt yoksa uygulama
+-- varsayılanları (hepsi, 2 kişi) kullanır.
+CREATE TABLE IF NOT EXISTS user_preferences (
+    id        INTEGER PRIMARY KEY CHECK (id = 1),
+    diet      TEXT    NOT NULL DEFAULT 'hepsi'
+                      CHECK (diet IN ('hepsi', 'vejetaryen', 'vegan', 'pesketaryen')),
+    servings  INTEGER NOT NULL DEFAULT 2 CHECK (servings BETWEEN 1 AND 12)
+);
+
+-- Alerjiler ve sevilmeyen malzemeler; aynı malzeme aynı türde bir kez tutulur.
+CREATE TABLE IF NOT EXISTS preference_ingredients (
+    id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    name  TEXT    NOT NULL,
+    kind  TEXT    NOT NULL CHECK (kind IN ('alerji', 'sevilmeyen')),
+    UNIQUE (name, kind)
+);
