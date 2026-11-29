@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 218/218 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Ekip onayı bekleniyor.
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 218/218 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14). Ekip onayı bekleniyor.
 
 ---
 
@@ -735,7 +735,7 @@ Commit'ler:
   - tarayıcıda bozuk dosya yüklendiğinde yalnız "Bu dosya geçerli bir resim değil…" uyarısı çıktı; teknik ad, İngilizce metin ve "kullanılamıyor" mesajı görünmedi; ardından manuel ekleme çalıştı (`ekran/T06_bozuk_foto_yeni_mesaj.png`),
   - model dosyası silinmiş bir kopyada yalnız "Görüntü tanıma modeli bulunamadı…" mesajı çıktı.
 
-### 13.4 Güncel durum
+### 13.4 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -743,7 +743,65 @@ Commit'ler:
 | `main`'deki tüm testler (görüntü tanıma dahil) | **218/218 geçti** |
 | T06 bulgusu (bozuk fotoğraf mesajı) | Düzeltildi |
 
+---
+
+## 14. Sanal ortam ve kurulum belgeleri (29 Kasım 2026)
+
+Sunumda sanal ortam (virtual environment) kullanımı sorulacağı için proje buna göre hazırlandı. Proje El Kitapçığı ortam kurulumu, README ve çalıştırma talimatlarını 4. kişiye verdiği için belgeler 4. kişinin branch'inde yazıldı ve `main`'e birleştirildi.
+
+### 14.1 Başlangıç durumu
+
+| Konu | Durum |
+|---|---|
+| Sanal ortam | Kökte `.venv` (Python 3.13.2) vardı; gerekli paketler kuruluydu; Git'e eklenmemişti |
+| `requirements.txt` | 9 paket; 1. kişinin paketleri `==` ile, diğerleri sürüm aralığıyla yazılmıştı |
+| `.gitignore` | `.venv/`, `venv/`, `__pycache__/`, `.idea/` zaten içindeydi |
+| `README.md` (kök) | Yoktu; yalnız `README_CV.md` ve `README_ENVANTER.md` vardı |
+
+Kodda doğrudan import edilen dış kütüphaneler Python'un AST ayrıştırıcısıyla tarandı: `streamlit`, `altair`, `PIL` (pillow), `ultralytics`, `yaml` (PyYAML), `pytest`. `torch` ve `opencv-python` `ultralytics` tarafından, `watchdog` Streamlit tarafından kullanılıyor. `playwright` yalnız kabul testi script'lerinde (`docs/kabul_testleri/scriptler/`) kullanılıyor; uygulamanın çalışması için gerekmediğinden listeye eklenmedi.
+
+### 14.2 Kararlar
+
+- **Sanal ortamın adı:** yeni bir `venv` oluşturmak yerine mevcut `.venv` kullanıldı. İkinci bir ortam yaklaşık 1,5 GB daha yer kaplayacaktı; `.venv` adı da `.gitignore`'da zaten vardı.
+- **`requirements.txt`:** `pip freeze` 71 satır üretiyor; bunların çoğu dolaylı bağımlılık (ör. `numpy`, `torchvision`). Yalnız doğrudan kullanılan 9 paket tutuldu ve sürümleri `pip freeze` çıktısından alınarak `==` ile sabitlendi.
+- **Ekip:** raporda git geçmişi ve el kitapçıklarıyla tutarlı olarak dört kişilik ekip yazıldı.
+
+### 14.3 Değişiklikler
+
+| Dosya | Değişiklik |
+|---|---|
+| `requirements.txt` | `streamlit==1.66.0`, `altair==6.3.0`, `watchdog==7.0.0`, `pillow==12.3.0` olarak sabitlendi (diğer 5 paket zaten sabitti); başlığa sürümlerin kaynağı yazıldı. Ortak dosya olduğu için doğrudan `main`'de değiştirildi (`663bd3c1`), sonra 4. kişinin branch'ine alındı. |
+| `README.md` | Yeni. Proje ve modül sorumluları; macOS ve Windows (PowerShell, cmd) için sanal ortam oluşturma, etkinleştirme, `pip install -r requirements.txt`, çalıştırma ve test komutları; PowerShell betik engeli için çözüm. |
+| `docs/rapor_virtual_environment.md` | Yeni. Proje raporu için: sanal ortamın ne olduğu ve neden kullanıldığı (projede yaşanan Streamlit 1.32/1.66 ve Pillow 13 sürüm sorunları örnek olarak), kurulum adımları, kütüphane tablosu (paket, sürüm, görev), bağımlılık yönetimi (`requirements.txt`, `.venv`'in Git'e eklenmemesi, `.gitignore`), başka bilgisayarda çalıştırma. |
+| `.gitignore` | Değişmedi; istenen satırlar zaten vardı. |
+
+Commit'ler: `663bd3c1` (`main`, requirements), `c796719c` ve `cd416362` (4. kişinin branch'i; birleştirme: `bb50e3bd`).
+
+### 14.4 Doğrulama
+
+- Mevcut `.venv`'de `python -m pip install -r requirements.txt` hiçbir paketi değiştirmedi; `pip check` temiz; 218 test geçti.
+- README'deki macOS adımları, depo sıfırdan kopyalanıp yeni bir sanal ortam (Python 3.12.4) oluşturularak birebir uygulandı:
+
+| Kontrol | Sonuç |
+|---|---|
+| `python -m pip install -r requirements.txt` | Hatasız; 9 paket sabitlenen sürümlerle kuruldu |
+| `python -m pip check` | No broken requirements found. |
+| `python -m pytest` | 218 test geçti |
+| `python -m streamlit run app.py` | Uygulama açıldı |
+| Sanal ortam boyutu | 1,5 GB |
+
+- Windows komutları denenmedi (geliştirme bilgisayarı macOS); bu durum `docs/rapor_virtual_environment.md`'de de belirtildi.
+
+### 14.5 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti**; T16 ekip onayı bekleniyor |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **218/218 geçti** |
+| Kurulum belgeleri | `README.md` ve `docs/rapor_virtual_environment.md` hazır; macOS'ta sıfırdan kurulumla doğrulandı |
+
 **Kalan işler:**
 - Ekip onayı (`docs/kabul_testleri/README.md` sonundaki tablo).
+- Windows'ta README kurulum adımlarının bir ekip üyesi tarafından denenmesi (1. kişi Windows kullanıyor, `README_CV.md`).
 - 1. kişinin yeni paketleri bundan sonra kök `requirements.txt`'e eklemesi (branch'indeki eski `fridgemind/requirements.txt` dosyası artık kullanılmıyor).
 - 1. kişinin branch'ine yeni bir commit eklendi (hata sınıfları, `99d5aafd`); 1. kişi çalışmaya devam etmeden önce yeniden `git pull` yapmalı. Önceki commit'ler için ekip `git pull` yaptığını bildirdi.
