@@ -1,0 +1,32 @@
+-- FridgeMind 2.0 - Envanter şeması (Kişi 2) - Entegrasyon V3 sözleşmesi
+-- Tarih biçimi: YYYY-MM-DD (expiry_date, event_date); created_at: YYYY-MM-DDTHH:MM:SS
+-- Bu dosyayı database.init_db() çalıştırır. Eski "events" tablosunun taşınması da orada yapılır.
+
+CREATE TABLE IF NOT EXISTS ingredients (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    name         TEXT    NOT NULL,                 -- normalize_name() çıktısı: İngilizce, küçük harf
+    quantity     REAL    NOT NULL CHECK (quantity >= 0),
+    unit         TEXT    NOT NULL CHECK (unit IN ('piece', 'g', 'kg', 'ml', 'l')),
+    expiry_date  TEXT,                             -- YYYY-MM-DD veya NULL
+    source       TEXT    NOT NULL DEFAULT 'manual' CHECK (source IN ('manual', 'image')),
+    created_at   TEXT    NOT NULL
+);
+
+-- Aynı isim + birim + son kullanma tarihi = aynı kayıt (yinelenen kayıt engeli)
+CREATE UNIQUE INDEX IF NOT EXISTS ux_ingredient_identity
+    ON ingredients (name, unit, IFNULL(expiry_date, ''));
+
+-- Tüketim ve israf olayları (Kişi 4'ün analiz modülü get_events() ile okur)
+CREATE TABLE IF NOT EXISTS consumption_events (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    ingredient_id    INTEGER REFERENCES ingredients(id) ON DELETE SET NULL,
+    ingredient_name  TEXT    NOT NULL,
+    event_type       TEXT    NOT NULL CHECK (event_type IN ('used', 'wasted')),
+    quantity         REAL    NOT NULL CHECK (quantity > 0),
+    unit             TEXT    NOT NULL,
+    event_date       TEXT    NOT NULL,
+    reason           TEXT
+);
+
+CREATE INDEX IF NOT EXISTS ix_consumption_date
+    ON consumption_events (event_type, event_date);
