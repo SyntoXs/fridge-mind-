@@ -19,9 +19,11 @@ from fridgemind.recipe_engine import (
 
 # Agreed ingredient names (keep in sync with Person 1 and Person 2).
 STANDARD_INGREDIENTS = {
-    "bread", "butter", "carrot", "cheese", "chicken", "egg", "flour", "garlic",
-    "lentil", "milk", "mushroom", "onion", "pasta", "pepper", "potato", "rice",
-    "tomato",
+    "apple", "banana", "bean", "beef", "bread", "broccoli", "bulgur", "butter",
+    "cabbage", "carrot", "cheese", "chicken", "chickpea", "cream", "cucumber",
+    "egg", "eggplant", "fish", "flour", "garlic", "leek", "lemon", "lentil", "milk",
+    "mushroom", "onion", "pasta", "pea", "pepper", "potato", "rice", "sausage",
+    "spinach", "sugar", "tomato", "yogurt", "zucchini",
 }
 
 REQUIRED = ["egg", "tomato", "pepper"]
@@ -284,10 +286,10 @@ def test_shuffled_inventory_gives_same_order():
 
 
 # ----------------------------------------------------------- JSON loading
-def test_recipes_json_is_valid_and_has_28_recipes():
+def test_recipes_json_is_valid_and_has_100_recipes():
     recipes = load_recipes()
-    assert len(recipes) == 28
-    assert len({r["id"] for r in recipes}) == 28
+    assert len(recipes) == 100
+    assert len({r["id"] for r in recipes}) == 100
 
 
 def test_recipes_use_only_standard_ingredient_names():
@@ -305,7 +307,7 @@ def test_load_recipes_works_from_any_folder(tmp_path):
     old = os.getcwd()
     os.chdir(tmp_path)
     try:
-        assert len(load_recipes()) == 28
+        assert len(load_recipes()) == 100
     finally:
         os.chdir(old)
 
