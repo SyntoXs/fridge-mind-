@@ -1103,22 +1103,26 @@ if page == "cooked":
         all_recipes, favorites_list = None, []
 
     if all_recipes is not None:
-        fav_tab, hist_tab = st.tabs([t("favorites_tab"), t("history_tab")])
+        # Seçili sekme oturumda tutulur: "Tekrar pişir"den sonra Geçmiş sekmesinde kalınır.
+        fav_tab, hist_tab = st.tabs([t("favorites_tab"), t("history_tab")], key="cooked_tab", on_change="rerun")
         with fav_tab:
             if not favorites_list:
                 st.caption(t("no_favorites"))
             for fav in favorites_list:
                 recipe = all_recipes.get(fav["recipe_id"])
-                with st.container(border=True, horizontal=True, vertical_alignment="center"):
-                    st.markdown(f"**{translate_recipe(fav['recipe_name'])}**")
+                # Sabit sütunlar: butonlar her satırda aynı hizada durur.
+                with st.container(border=True):
+                    name_col, cook_col, del_col = st.columns([3, 1.2, 1.4], vertical_alignment="center")
+                    name_col.markdown(f"**{translate_recipe(fav['recipe_name'])}**")
                     if recipe is None:
-                        st.caption(t("recipe_not_found"))
+                        cook_col.caption(t("recipe_not_found"))
                     else:
-                        st.button(t("cook_now"), key=f"fav_cook_{fav['recipe_id']}", icon=":material/skillet:",
-                                  type="primary", on_click=request_cook, args=(fav["recipe_id"],))
-                    st.button(t("remove_favorite"), key=f"fav_del_{fav['recipe_id']}", icon=":material/star:",
-                              type="tertiary", on_click=toggle_favorite_cb,
-                              args=(fav["recipe_id"], fav["recipe_name"]))
+                        cook_col.button(t("cook_now"), key=f"fav_cook_{fav['recipe_id']}", icon=":material/skillet:",
+                                        type="primary", width="stretch", on_click=request_cook,
+                                        args=(fav["recipe_id"],))
+                    del_col.button(t("remove_favorite"), key=f"fav_del_{fav['recipe_id']}", icon=":material/star:",
+                                   type="tertiary", on_click=toggle_favorite_cb,
+                                   args=(fav["recipe_id"], fav["recipe_name"]))
         with hist_tab:
             choice = st.segmented_control(t("history_filter"), options=["7", "30", "all"], default="all",
                                           required=True, key="history_days",
@@ -1129,13 +1133,16 @@ if page == "cooked":
                 st.caption(t("no_history"))
             for entry in entries:
                 recipe = all_recipes.get(entry["recipe_id"])
-                with st.container(border=True, horizontal=True, vertical_alignment="center"):
-                    st.markdown(f"{format_date(entry['cooked_at'][:10])} {entry['cooked_at'][11:16]}")
-                    st.markdown(f"**{translate_recipe(entry['recipe_name'])}**")
-                    st.markdown(t("servings_n").format(n=entry["servings"]))
+                with st.container(border=True):
+                    date_col, name_col, serv_col, cook_col = st.columns([1.4, 2.6, 1, 1.4],
+                                                                        vertical_alignment="center")
+                    date_col.markdown(f"{format_date(entry['cooked_at'][:10])} {entry['cooked_at'][11:16]}")
+                    name_col.markdown(f"**{translate_recipe(entry['recipe_name'])}**")
+                    serv_col.markdown(t("servings_n").format(n=entry["servings"]))
                     if recipe is None:
-                        st.caption(t("recipe_not_found"))
+                        cook_col.caption(t("recipe_not_found"))
                     else:
-                        st.button(t("cook_again"), key=f"hist_cook_{entry['id']}", icon=":material/replay:",
-                                  on_click=request_cook, args=(entry["recipe_id"], entry["servings"]))
+                        cook_col.button(t("cook_again"), key=f"hist_cook_{entry['id']}", icon=":material/replay:",
+                                        width="stretch", on_click=request_cook,
+                                        args=(entry["recipe_id"], entry["servings"]))
         render_cook_dialog(all_recipes)
