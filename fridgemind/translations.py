@@ -40,9 +40,9 @@ UI_STRINGS = {
     "diet_vegan": {"tr": "Vegan", "en": "Vegan", "de": "Vegan"},
     "diet_pesketaryen": {"tr": "Pesketaryen", "en": "Pescatarian", "de": "Pescetarisch"},
     "servings_help": {
-        "tr": "Kaydedilir; tariflere porsiyon ve miktar bilgisi eklendiğinde miktarlar buna göre ölçeklenecek.",
-        "en": "Saved; quantities will be scaled once recipes include serving and quantity data.",
-        "de": "Wird gespeichert; Mengen werden skaliert, sobald Rezepte Portions- und Mengenangaben enthalten.",
+        "tr": "\"Bunu pişirdim\" penceresi bu kişi sayısıyla açılır; envanterden düşülecek miktarlar buna göre ölçeklenir (tarifler 2 kişiliktir).",
+        "en": "The \"I cooked this\" dialog opens with this number of servings; the amounts deducted from the inventory are scaled to it (recipes are for 2).",
+        "de": "Der Dialog \"Habe ich gekocht\" öffnet sich mit dieser Personenzahl; die vom Inventar abgezogenen Mengen werden entsprechend skaliert (Rezepte sind für 2 Personen).",
     },
     "save_preferences": {"tr": "Kaydet", "en": "Save", "de": "Speichern"},
     "preferences_saved": {"tr": "Tercihler kaydedildi.", "en": "Preferences saved.",

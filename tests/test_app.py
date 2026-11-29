@@ -629,6 +629,17 @@ def test_manual_unit_label_follows_language():
     assert box.options[box.index] == "Stück" and not at.exception
 
 
+def test_saved_servings_are_default_in_cook_dialog(cook_setup):
+    from fridgemind import preferences
+    preferences.save_preferences("hepsi", 4)
+    at = run_app("tr", page="preferences")
+    assert "Bunu pişirdim" in at.number_input[0].help
+    at = go_to(at, "recipes")
+    at = click(at, "rec_cook_25")
+    assert next(n for n in at.number_input if n.key == "cook_servings").value == 4
+    assert "4 adet" in " ".join(str(v) for v in at.dataframe[-1].value.iloc[:, 1])   # 2 kişilik 2 yumurta → 4
+
+
 # --- Dönemsel grafik: malzeme seçimi ---
 def test_period_section_counts_events_by_default_and_quantity_for_one_ingredient():
     egg = fake_inv.add_ingredient("egg", 10, "piece")
