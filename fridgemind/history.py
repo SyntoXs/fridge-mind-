@@ -266,11 +266,14 @@ def get_favorites() -> list[dict]:
 
 # --------------------------------------------------------------- analiz
 def most_cooked(limit: int = 5) -> list[tuple[str, int]]:
-    """En çok pişirilen tarifler: [(recipe_name, adet)], çoktan aza; eşitlikte ada göre."""
+    """
+    En çok pişirilen tarifler: [(recipe_name, adet)], çoktan aza. Eşitlikte en son
+    pişirilen önde (ada göre sıralamak İngilizce ada bağlı kalırdı); sonra ada göre.
+    """
     with _connection() as conn:
         rows = conn.execute(
-            "SELECT recipe_name, COUNT(*) AS n FROM cooking_history "
-            "GROUP BY recipe_id ORDER BY n DESC, recipe_name LIMIT ?", (int(limit),)).fetchall()
+            "SELECT recipe_name, COUNT(*) AS n, MAX(cooked_at) AS last FROM cooking_history "
+            "GROUP BY recipe_id ORDER BY n DESC, last DESC, recipe_name LIMIT ?", (int(limit),)).fetchall()
     return [(r["recipe_name"], r["n"]) for r in rows]
 
 

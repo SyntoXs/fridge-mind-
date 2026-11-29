@@ -220,6 +220,20 @@ def test_most_cooked_counts_and_orders():
     assert history.most_cooked(limit=1) == [("Eggs with Tomato", 3)]
 
 
+def test_most_cooked_ties_put_most_recently_cooked_first():
+    inventory.add_ingredient("egg", 50, "piece")
+    inventory.add_ingredient("tomato", 50, "piece")
+    inventory.add_ingredient("milk", 10, "l")
+    inventory.add_ingredient("rice", 5, "kg")
+    egg = history.cook_recipe(EGG_DISH, 2)
+    milk = history.cook_recipe(MILK_DISH, 2)
+    set_cooked_at(egg, "2026-11-28T10:00:00")
+    set_cooked_at(milk, "2026-11-20T10:00:00")
+    assert history.most_cooked() == [("Eggs with Tomato", 1), ("Rice Pudding", 1)]
+    set_cooked_at(milk, "2026-11-29T10:00:00")
+    assert history.most_cooked() == [("Rice Pudding", 1), ("Eggs with Tomato", 1)]
+
+
 def test_cooks_per_week_fills_empty_weeks_with_zero():
     inventory.add_ingredient("egg", 50, "piece")
     inventory.add_ingredient("tomato", 50, "piece")

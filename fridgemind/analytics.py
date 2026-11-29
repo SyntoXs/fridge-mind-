@@ -239,6 +239,9 @@ _QTY_FORMAT = ",.2~f"
 # Az tarih varken (ör. tek gün) çubuk sayfanın yarısını kaplamasın.
 FEW_DATES = 4
 MAX_BAR_PX = 48
+# Pişirme grafikleri yan yana durur: aynı yükseklik; tarif adları kesilmesin.
+COOKING_CHART_HEIGHT = 260
+LONG_LABEL_PX = 280
 
 
 def _identity(x: str) -> str:
@@ -377,13 +380,15 @@ def most_cooked_chart(
     """history.most_cooked() çıktısı [(tarif adı, adet)] için yatay çubuk grafik."""
     if not rows:
         return None
-    data = [{"label": label_fn(name), "count": n} for name, n in rows]
+    data = [{"label": label_fn(name), "count": n, "rank": i} for i, (name, n) in enumerate(rows)]
     bar = _bar(color=color, size=MAX_BAR_PX) if len(data) <= FEW_DATES else _bar(color=color)
     return (
-        alt.Chart(alt.Data(values=data), title=title)
+        alt.Chart(alt.Data(values=data), title=title, height=COOKING_CHART_HEIGHT)
         .mark_bar(**bar)
         .encode(
-            y=alt.Y("label:N", sort="-x", title=None),
+            # Sıra history.most_cooked'tan gelir (eşitlikte en son pişirilen önde); uzun adlar kesilmez.
+            y=alt.Y("label:N", sort=alt.EncodingSortField(field="rank", order="ascending"), title=None,
+                    axis=alt.Axis(labelLimit=LONG_LABEL_PX)),
             x=alt.X("count:Q", title=count_label, axis=alt.Axis(tickMinStep=1, format="d")),
             tooltip=[alt.Tooltip("label:N", title=name_label), alt.Tooltip("count:Q", title=count_label)],
         )
@@ -407,7 +412,7 @@ def cooks_per_week_chart(
     labels = [date_label_fn(week) for week, _ in rows]
     data = [{"week": label, "count": n} for label, (_, n) in zip(labels, rows)]
     return (
-        alt.Chart(alt.Data(values=data), title=title)
+        alt.Chart(alt.Data(values=data), title=title, height=COOKING_CHART_HEIGHT)
         .mark_line(color=color, strokeWidth=2, point=alt.OverlayMarkDef(color=color, size=64, filled=True))
         .encode(
             x=alt.X("week:N", sort=labels, title=None, axis=alt.Axis(labelAngle=0 if len(rows) <= 6 else -45)),
