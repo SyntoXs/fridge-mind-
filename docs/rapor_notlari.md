@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 366/366 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 366/366 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28).
 
 ---
 
@@ -1476,7 +1476,7 @@ Ayrıntılar:
 - **Not:** geliştiricinin veritabanında domates kilogram olarak kayıtlı, tarifler adet istiyor; bu yüzden pişirme penceresinde domates "yetersiz" görünüyor (birimler bilerek çevrilmiyor).
 - Commit'ler: `255dec61` (tablolar ve hata sınıfı, `feature/inventory`), `e3e97bee` (tarif miktarları, `feature/recipe-engine`), `f5ae04b6` (modül, arayüz, testler, README); birleştirmeler: `dd96af5e`, `f3bb3919`, `76896bcf`.
 
-### 27.7 Güncel durum
+### 27.7 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -1484,8 +1484,49 @@ Ayrıntılar:
 | `main`'deki tüm testler (görüntü tanıma dahil) | **366/366 geçti** |
 | "Bunu pişirdim" ve Pişirdiklerim | Kabul kriterinin dördü de sağlanıyor |
 
+---
+
+## 28. Pişirdiklerim sayfasının kontrolü ve düzeltmeler (29 Kasım 2026)
+
+### 28.1 Kontrol
+
+Pişirdiklerim sayfası, geliştiricinin veritabanına dokunmadan ayrı bir önizleme kopyasında (geçici veritabanı) tarayıcıda kontrol edildi. Kopyaya 3 favori ve farklı tarihlerde 4 pişirme kaydı eklendi (bugün, 3, 12 ve 40 gün önce). Denenen akışlar:
+- favoriden "Pişir": onay penceresi, kişi sayısını değiştirme, pencereyi kapatma;
+- Geçmiş filtresi (Son 7 gün / Son 30 gün / Tümü);
+- "Tekrar pişir" → "Onayla" → "Geri al";
+- eksik malzemeli bir favoriyi pişirme;
+- favoriden çıkarma;
+- Türkçe, İngilizce ve Almanca görünüm.
+
+### 28.2 Bulunan sorunlar ve çözümler
+
+| # | Sorun | Çözüm |
+|---|---|---|
+| 1 | Geçmiş sekmesinde "Tekrar pişir" ya da "Geri al"a basınca sayfa Favoriler sekmesine dönüyordu; kullanıcı az önce pişirdiği kaydı göremiyordu | Seçili sekme oturumda tutuluyor (`st.tabs` için `key` ve `on_change="rerun"`); işlemden sonra Geçmiş sekmesinde kalınıyor |
+| 2 | Satırlardaki butonlar tarif adının uzunluğuna göre her satırda farklı yerde duruyordu; liste dağınık görünüyordu | Favoriler ve Geçmiş satırları sabit sütunlara alındı (tarih, tarif, kişi sayısı, buton); butonlar her satırda aynı hizada |
+
+**Sorunsuz çalışanlar:**
+- Favoriden "Pişir" onay penceresini açıyor; kişi sayısı değişince miktarlar güncelleniyor. Pencere kapatılınca (Esc ya da ×) başka bir işlemden sonra kendiliğinden yeniden açılmıyor.
+- Eksik malzemeli tarifte (kremalı köfte) eksik dört malzeme kırmızı ve "Yetersiz" görünüyor; "Onayla" kapalı, "Eksiklere rağmen pişirdim" açık.
+- Filtre: Tümü 4, Son 30 gün 3, Son 7 gün 2 satır.
+- "Tekrar pişir" önceki kişi sayısıyla açılıyor; onaylayınca geçmişin en üstüne yeni kayıt geliyor, "Geri al" ile siliniyor.
+- Favoriden çıkarma çalışıyor; üç dilde etiketler, tarif adları ve tarih biçimi doğru.
+
+Commit: `1770a891` (birleştirme: `c0a03027`).
+
+### 28.3 Doğrulama
+
+- `main`'deki testlerin hepsi geçti: **366/366** (1. kişi 37, 2. kişi 47, 3. kişi 92, 4. kişi 190). Bu aşamada yeni test eklenmedi: düzeltmeler görünümle ilgili ve tarayıcıda doğrulandı (Streamlit'in test aracı seçili sekmeyi ve hizalamayı göstermiyor).
+
+### 28.4 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **366/366 geçti** |
+| Pişirdiklerim sayfası | Kontrol edildi; bulunan iki sorun düzeltildi |
+
 **Kalan işler:**
-- Sunum sayfasının güncellenmesi (yeni özellik; test sayıları: 3. kişi 92, 4. kişi 190, toplam 366).
 - 100 tarife eklenen miktarların bir ekip üyesi (tercihen 3. kişi) tarafından gözden geçirilmesi.
 - 2. kişinin, branch'ine eklenen yeni tablolardan (`user_preferences`, `preference_ingredients`, `cooking_history`, `cooking_history_items`, `favorites`) ve `InsufficientIngredientsError`'dan haberdar edilmesi ve `git pull` yapması.
 - 3. kişinin, branch'ine eklenen tarif genişletmesi, ayrıntılı adımlar ve miktarlardan haberdar edilmesi ve `git pull` yapması.
