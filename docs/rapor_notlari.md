@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 245/245 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 251/251 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20).
 
 ---
 
@@ -995,7 +995,7 @@ Commit: `26cbc0f2` (birleştirme: `b665e936`).
 - 4. kişi bölümüne çok dilli içerik eklendi: malzeme adları, 28 tarifin adı ve 56 tarif adımı seçilen dilde; kullanıcı malzeme adını kendi dilinde yazıyor, veritabanına İngilizce anahtar gidiyor.
 - "Hocaya vurgulanacaklar" bölümüne "Çok dilli veri, tek anahtar" maddesi eklendi.
 
-### 19.3 Güncel durum
+### 19.3 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -1004,7 +1004,70 @@ Commit: `26cbc0f2` (birleştirme: `b665e936`).
 | Çok dilli içerik | Arayüz metinleri, malzeme adları, tarif adları ve tarif adımları Türkçe, İngilizce ve Almanca |
 | Sunum sayfası | Güncel sayılarla güncellendi |
 
+---
+
+## 20. Tarif veri kümesinin 100 tarife genişletilmesi (29 Kasım 2026)
+
+### 20.1 Neden
+
+Uygulama Türkçe, İngilizce ve Almanca kullanılabildiği hâlde tarif listesi 28 genel tariften (omlet, makarna, pilav gibi) oluşuyordu. Üç dilin konuşulduğu mutfakları temsil etmek ve daha çeşitli öneriler sunmak için veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle genişletildi. Ayrıca görüntü tanıma modelinin tanıdığı elma, muz ve brokoli hiçbir tarifte geçmediği için fotoğraftan tanınsalar bile öneri getirmiyorlardı.
+
+### 20.2 Yapılan
+
+**3. kişi (`feature/recipe-engine`), commit `9f1828d8`:**
+- `data/recipes.json`: 72 yeni tarif (id 29–100); mevcut 28 tarifin hiçbir satırı değişmedi.
+
+| Mutfak | id | Örnekler |
+|---|---|---|
+| Türk | 29–52 | Ezogelin çorbası, Mercimek köftesi, Köfte, İmam bayıldı, Karnıyarık, Kuru fasulye, Çılbır, Cacık, Sütlaç, Lahana sarması, Mücver, Tas kebabı |
+| İngiliz | 53–76 | Cottage Pie, Bangers and Mash, Full English Breakfast, Fish and Chips, Yorkshire Pudding, Scones, Apple Crumble, Banana Bread, Kedgeree |
+| Alman | 77–100 | Kartoffelsalat, Kartoffelpuffer, Käsespätzle, Bratwurst mit Sauerkraut, Gulaschsuppe, Flammkuchen, Apfelkuchen, Kaiserschmarrn, Frikadellen, Semmelknödel |
+
+- **Malzeme adları 17'den 37'ye çıktı.** Yeni 20 ad: apple, banana, bean, beef, broccoli, bulgur, cabbage, chickpea, cream, cucumber, eggplant, fish, leek, lemon, pea, sausage, spinach, sugar, yogurt, zucchini. Görüntü tanıma modelinin tanıdığı 9 sınıfın hepsi artık en az bir tarifte geçiyor.
+- `tests/test_recipe_engine.py`: tarif sayısı kontrolü 28 → 100; standart malzeme listesi 37 ada güncellendi.
+- `RECIPE_ENGINE.md`: malzeme listesi ve açıklama güncellendi.
+- Öneri algoritması ve puanlama kuralları (`SCORING.md`) değişmedi.
+
+**4. kişi (`feature/ui-analytics`), commit `d74fec20`:**
+- `translations.py`: 72 yeni tarifin Türkçe ve Almanca adları ve 144 yeni adımı (toplam 100 tarif, 200 adım); sözlüğe 8 yeni malzeme üç dilde (bulgur, nohut, fasulye, sosis, lahana, krema, bezelye, pırasa; diğer 12 yeni ad sözlükte zaten vardı).
+- **Eş anlamlılar (`INGREDIENT_SYNONYMS`):** kullanıcının doğal olarak yazabileceği adlar da tanınıyor: Türkçe "kıyma", "dana eti", "kuru fasulye"; İngilizce "mince", "minced beef", "ground beef"; Almanca "Hackfleisch" ve tekil "Bohne", "Erbse", "Kichererbse", "Linse". Bu adlar ekranda gösterilmiyor, yalnız tanınıyor.
+- `tests/test_app.py`: eş anlamlılar ve yeni malzemeler için 6 durum eklendi.
+
+Birleştirme: `main`'e önce 3. kişinin, sonra 4. kişinin değişikliği birleştirildi.
+
+### 20.3 Doğrulama
+
+- Veri tutarlılığı script'le kontrol edildi: id'ler 29–100 arasında tekrarsız ve eksiksiz, adlar mevcut tariflerle çakışmıyor, her mutfaktan 24 tarif, üç dildeki adım sayıları eşit, her malzemenin üç dilde karşılığı var, bir tarifte aynı malzeme iki kez geçmiyor.
+- `main`'deki testlerin hepsi geçti: **251/251** (1. kişi 37, 2. kişi 47, 3. kişi 76, 4. kişi 91). Bunlar arasında 100 tarifin her birinin Türkçe ve Almanca adı ve adımları olduğunu kontrol eden testler de var.
+- Gerçek modüllerle, ayrı bir geçici veritabanında denendi:
+
+| Dil | Girilen malzemeler | Kaydedilen | Tam eşleşen tarif |
+|---|---|---|---|
+| Türkçe | yoğurt, salatalık, sarımsak | `yogurt`, `cucumber`, `garlic` | Cacık |
+| Türkçe | muz, un, yumurta, tereyağı, şeker | `banana`, `flour`, `egg`, `butter`, `sugar` | Muzlu kek |
+| Almanca | Hackfleisch, Zwiebel, Ei, Brot | `beef`, `onion`, `egg`, `bread` | Eier mit Zwiebeln, Türkische Hackfleischbällchen, Frikadellen |
+
+- Tarif adımları ve çeviriler kısa ve genel tutuldu; bir yemek kitabı kadar ayrıntılı değildir. Türkçe ve Almanca çevirilerin bir ekip üyesi tarafından gözden geçirilmesi önerilir.
+
+### 20.4 Sunum sayfası
+
+Sunum sayfası (§17) güncellendi:
+- **3. kişi bölümü:** 100 tarif ve 37 malzeme; "Üç mutfak, üç dil" maddesi.
+- **4. kişi bölümü:** 100 tarifin adları, 200 adım, eş anlamlılar; 91 test.
+- **Test sayıları:** toplam 251.
+- **Diyagram:** 3. kişinin kutusunda "100 tarif".
+
+### 20.5 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **251/251 geçti** |
+| Tarif veri kümesi | 100 tarif (28 genel, 24 Türk, 24 İngiliz, 24 Alman), 37 malzeme adı, üç dilde |
+
 **Kalan işler:**
+- Yeni tarif çevirilerinin (Türkçe ve Almanca) bir ekip üyesi tarafından gözden geçirilmesi.
+- 3. kişinin, branch'ine eklenen genişletmeden haberdar edilmesi ve `git pull` yapması.
 - Sunum sayfasının ve güncelleme sayfasının, paylaşılmadıysa, Paylaş menüsünden ekiple paylaşılması (§16, §17).
 - Windows'ta README kurulum adımlarının bir ekip üyesi tarafından denenmesi (1. kişi Windows kullanıyor, `README_CV.md`).
 - 1., 2. ve 3. kişinin güncelleme sayfasındaki adımları uygulaması (`git pull`, `python -m pip install -r requirements.txt`), henüz yapmadılarsa.
