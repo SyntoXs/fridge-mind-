@@ -15,49 +15,49 @@ import streamlit as st
 UI_STRINGS = {
     # --- Genel ---
     "app_title": {
-        "tr": "🧊 FridgeMind 2.0",
-        "en": "🧊 FridgeMind 2.0",
-        "de": "🧊 FridgeMind 2.0",
+        "tr": "FridgeMind 2.0",
+        "en": "FridgeMind 2.0",
+        "de": "FridgeMind 2.0",
     },
     "app_subtitle": {
-        "tr": "Akıllı Mutfak Asistanı",
-        "en": "Smart Kitchen Assistant",
+        "tr": "Akıllı mutfak asistanı",
+        "en": "Smart kitchen assistant",
         "de": "Intelligenter Küchenassistent",
     },
 
     # --- Sekmeler ---
     "tab_photo": {
-        "tr": "📷 Fotoğraf",
-        "en": "📷 Photo",
-        "de": "📷 Foto",
+        "tr": "Fotoğraf",
+        "en": "Photo",
+        "de": "Foto",
     },
     "tab_inventory": {
-        "tr": "🗂️ Envanter",
-        "en": "🗂️ Inventory",
-        "de": "🗂️ Inventar",
+        "tr": "Envanter",
+        "en": "Inventory",
+        "de": "Inventar",
     },
     "tab_recipes": {
-        "tr": "🍳 Tarif Önerileri",
-        "en": "🍳 Recipe Suggestions",
-        "de": "🍳 Rezeptvorschläge",
+        "tr": "Tarif önerileri",
+        "en": "Recipe suggestions",
+        "de": "Rezeptvorschläge",
     },
     "tab_analytics": {
-        "tr": "📊 Analiz",
-        "en": "📊 Analytics",
-        "de": "📊 Analyse",
+        "tr": "Analiz",
+        "en": "Analytics",
+        "de": "Analyse",
     },
 
     # --- Dil seçici ---
     "language_label": {
-        "tr": "🌍 Dil / Language / Sprache",
-        "en": "🌍 Dil / Language / Sprache",
-        "de": "🌍 Dil / Language / Sprache",
+        "tr": "Dil / Language / Sprache",
+        "en": "Dil / Language / Sprache",
+        "de": "Dil / Language / Sprache",
     },
 
     # --- Fotoğraf sekmesi ---
     "photo_header": {
-        "tr": "Buzdolabı Fotoğrafı Yükle",
-        "en": "Upload Fridge Photo",
+        "tr": "Buzdolabı fotoğrafı yükle",
+        "en": "Upload fridge photo",
         "de": "Kühlschrankfoto hochladen",
     },
     "photo_uploader_label": {
@@ -66,12 +66,12 @@ UI_STRINGS = {
         "de": "Ein Foto auswählen (jpg, png, webp)",
     },
     "detected_header": {
-        "tr": "Tespit Edilen Malzemeler",
-        "en": "Detected Ingredients",
+        "tr": "Tespit edilen malzemeler",
+        "en": "Detected ingredients",
         "de": "Erkannte Zutaten",
     },
     "btn_add_confirmed": {
-        "tr": "Onaylananları Envantere Ekle",
+        "tr": "Onaylananları envantere ekle",
         "en": "Add Confirmed to Inventory",
         "de": "Bestätigte zum Inventar hinzufügen",
     },
@@ -86,8 +86,8 @@ UI_STRINGS = {
         "de": "Keine Zutaten im Foto erkannt. Sie können sie manuell hinzufügen.",
     },
     "manual_add_header": {
-        "tr": "Manuel Malzeme Ekle",
-        "en": "Add Ingredient Manually",
+        "tr": "Manuel malzeme ekle",
+        "en": "Add ingredient manually",
         "de": "Zutat manuell hinzufügen",
     },
     "field_name": {
@@ -143,8 +143,8 @@ UI_STRINGS = {
         "de": "Inventar ist leer. Foto hochladen oder manuell hinzufügen.",
     },
     "edit_header": {
-        "tr": "Malzeme Düzenle / Sil",
-        "en": "Edit / Delete Ingredient",
+        "tr": "Malzeme düzenle / sil",
+        "en": "Edit / delete ingredient",
         "de": "Zutat bearbeiten / löschen",
     },
     "select_ingredient": {
@@ -191,14 +191,14 @@ UI_STRINGS = {
     "col_name": {"tr": "Malzeme", "en": "Ingredient", "de": "Zutat"},
     "col_qty": {"tr": "Miktar", "en": "Quantity", "de": "Menge"},
     "col_unit": {"tr": "Birim", "en": "Unit", "de": "Einheit"},
-    "col_expiry": {"tr": "Son Kullanma Tarihi", "en": "Expiry Date", "de": "Ablaufdatum"},
+    "col_expiry": {"tr": "Son kullanma tarihi", "en": "Expiry date", "de": "Ablaufdatum"},
     "col_source": {"tr": "Kaynak", "en": "Source", "de": "Quelle"},
     "not_specified": {"tr": "Belirtilmedi", "en": "Not specified", "de": "Nicht angegeben"},
 
     # --- Tarif sekmesi ---
     "recipes_header": {
-        "tr": "Tarif Önerileri",
-        "en": "Recipe Suggestions",
+        "tr": "Tarif önerileri",
+        "en": "Recipe suggestions",
         "de": "Rezeptvorschläge",
     },
     "add_ingredients_first": {
@@ -245,13 +245,13 @@ UI_STRINGS = {
         "de": "Noch keine Verbrauchs-/Abfalldatensätze. Zutaten im Inventar-Tab verbrauchen oder verschwenden.",
     },
     "consumption_summary": {
-        "tr": "Tüketim Özeti",
-        "en": "Consumption Summary",
+        "tr": "Tüketim özeti",
+        "en": "Consumption summary",
         "de": "Verbrauchsübersicht",
     },
     "waste_summary": {
-        "tr": "İsraf Özeti",
-        "en": "Waste Summary",
+        "tr": "İsraf özeti",
+        "en": "Waste summary",
         "de": "Abfallübersicht",
     },
     "total_consumption_events": {
@@ -270,8 +270,8 @@ UI_STRINGS = {
         "de": "Nach Zutat",
     },
     "top_wasted_header": {
-        "tr": "En Çok İsraf Edilen Malzemeler",
-        "en": "Top Wasted Ingredients",
+        "tr": "En çok israf edilen malzemeler",
+        "en": "Top wasted ingredients",
         "de": "Meist verschwendete Zutaten",
     },
     "no_waste_record": {
@@ -280,8 +280,8 @@ UI_STRINGS = {
         "de": "Keine Abfalldatensätze.",
     },
     "expiring_soon_header": {
-        "tr": "Yakında Sona Erecek Malzemeler",
-        "en": "Expiring Soon Ingredients",
+        "tr": "Yakında sona erecek malzemeler",
+        "en": "Expiring soon ingredients",
         "de": "Bald ablaufende Zutaten",
     },
     "no_expiring": {
@@ -295,17 +295,17 @@ UI_STRINGS = {
         "de": "Diagramme",
     },
     "consumption_chart_caption": {
-        "tr": "Tüketim Grafiği",
-        "en": "Consumption Chart",
+        "tr": "Tüketim grafiği",
+        "en": "Consumption chart",
         "de": "Verbrauchsdiagramm",
     },
     "waste_chart_caption": {
-        "tr": "İsraf Nedenleri",
-        "en": "Waste Reasons",
+        "tr": "İsraf nedenleri",
+        "en": "Waste reasons",
         "de": "Abfallgründe",
     },
-    "col_days_left": {"tr": "Kalan Gün", "en": "Days Left", "de": "Tage übrig"},
-    "col_total_wasted": {"tr": "Toplam İsraf", "en": "Total Wasted", "de": "Gesamt verschwendet"},
+    "col_days_left": {"tr": "Kalan gün", "en": "Days left", "de": "Tage übrig"},
+    "col_total_wasted": {"tr": "Toplam israf", "en": "Total wasted", "de": "Gesamt verschwendet"},
 
     # --- Hatalar ---
     "image_error": {
@@ -346,8 +346,8 @@ UI_STRINGS = {
     "error_item_row": {"tr": "Satır", "en": "Row", "de": "Zeile"},
 
     # --- V3: Tüketim / israf ---
-    "use_header": {"tr": "Tüketim Kaydet", "en": "Record Use", "de": "Verbrauch erfassen"},
-    "waste_header": {"tr": "İsraf Kaydet", "en": "Record Waste", "de": "Abfall erfassen"},
+    "use_header": {"tr": "Tüketim kaydet", "en": "Record use", "de": "Verbrauch erfassen"},
+    "waste_header": {"tr": "İsraf kaydet", "en": "Record waste", "de": "Abfall erfassen"},
     "current_stock": {"tr": "Mevcut stok", "en": "Current stock", "de": "Aktueller Bestand"},
     "field_use_amount": {"tr": "Tüketilen miktar", "en": "Amount used", "de": "Verbrauchte Menge"},
     "field_waste_amount": {"tr": "İsraf edilen miktar", "en": "Amount wasted", "de": "Verschwendete Menge"},
@@ -366,8 +366,8 @@ UI_STRINGS = {
 
     # --- V3: Tarih uyarıları / dönem ---
     "expired_header": {
-        "tr": "Tarihi Geçmiş Malzemeler",
-        "en": "Expired Ingredients",
+        "tr": "Tarihi geçmiş malzemeler",
+        "en": "Expired ingredients",
         "de": "Abgelaufene Zutaten",
     },
     "no_expired": {
@@ -375,8 +375,8 @@ UI_STRINGS = {
         "en": "No expired ingredients.",
         "de": "Keine abgelaufenen Zutaten.",
     },
-    "col_days_expired": {"tr": "Geçen Gün", "en": "Days Expired", "de": "Tage abgelaufen"},
-    "period_header": {"tr": "Dönemsel Grafik", "en": "Period Chart", "de": "Zeitraumdiagramm"},
+    "col_days_expired": {"tr": "Geçen gün", "en": "Days expired", "de": "Tage abgelaufen"},
+    "period_header": {"tr": "Dönemsel grafik", "en": "Period chart", "de": "Zeitraumdiagramm"},
     "period": {"tr": "Dönem", "en": "Period", "de": "Zeitraum"},
     "period_day": {"tr": "Günlük", "en": "Daily", "de": "Täglich"},
     "period_week": {"tr": "Haftalık", "en": "Weekly", "de": "Wöchentlich"},
@@ -384,7 +384,7 @@ UI_STRINGS = {
     "col_type": {"tr": "Tür", "en": "Type", "de": "Typ"},
     "unit_section": {"tr": "Birim", "en": "Unit", "de": "Einheit"},
     "consumption_chart_title": {
-        "tr": "Malzemeye Göre Tüketim",
+        "tr": "Malzemeye göre tüketim",
         "en": "Consumption by Ingredient",
         "de": "Verbrauch nach Zutat",
     },
