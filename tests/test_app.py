@@ -157,6 +157,8 @@ def test_manual_add_empty_name_shows_error():
     ("tr", "Soğan", "onion"), ("tr", "ISPANAK", "spinach"), ("tr", "İncir", "incir"),
     ("en", "Tomato", "tomato"), ("de", "Tomate", "tomato"), ("de", "ei", "egg"),
     ("de", "Milch", "milk"), ("tr", "kinoa", "kinoa"),
+    ("tr", "Kıyma", "beef"), ("tr", "nohut", "chickpea"), ("tr", "Pırasa", "leek"),
+    ("de", "Hackfleisch", "beef"), ("de", "Sahne", "cream"), ("en", "ground beef", "beef"),
 ])
 def test_manual_add_accepts_name_in_selected_language(lang, typed, key):
     at = submit_manual(run_app(lang), typed)
