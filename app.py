@@ -1164,8 +1164,14 @@ if page == "cooked":
         all_recipes, favorites_list = None, []
 
     if all_recipes is not None:
-        # Seçili sekme oturumda tutulur: "Tekrar pişir"den sonra Geçmiş sekmesinde kalınır.
-        fav_tab, hist_tab = st.tabs([t("favorites_tab"), t("history_tab")], key="cooked_tab", on_change="rerun")
+        # Seçili sekme oturumda dilden bağımsız tutulur: "Tekrar pişir"den sonra ve dil
+        # değişince de aynı sekmede kalınır (sekme durumu etiketle saklandığı için ayrıca hatırlanır).
+        tab_labels = {"favorites": t("favorites_tab"), "history": t("history_tab")}
+        open_tab = st.session_state.get("cooked_tab__value", "favorites")
+        fav_tab, hist_tab = st.tabs(list(tab_labels.values()), default=tab_labels.get(open_tab),
+                                    key=lang_key("cooked_tab"), on_change="rerun")
+        remember("cooked_tab", "history" if st.session_state.get(lang_key("cooked_tab")) == tab_labels["history"]
+                 else "favorites")
         with fav_tab:
             if not favorites_list:
                 st.caption(t("no_favorites"))

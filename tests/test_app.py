@@ -640,6 +640,18 @@ def test_saved_servings_are_default_in_cook_dialog(cook_setup):
     assert "4 adet" in " ".join(str(v) for v in at.dataframe[-1].value.iloc[:, 1])   # 2 kişilik 2 yumurta → 4
 
 
+def test_cooked_page_keeps_history_tab_when_language_changes(cook_setup):
+    history = cook_setup
+    history.cook_recipe(COOK_RECIPE, 2)
+    at = run_app("tr", page="cooked")
+    at.session_state["cooked_tab__value"] = "history"           # kullanıcı Geçmiş sekmesini açtı
+    at.run()
+    assert at.session_state["cooked_tab_tr"] == "Geçmiş"
+    at.sidebar.radio[0].set_value("en").run()
+    assert at.session_state["cooked_tab_en"] == "History"        # dil değişince de Geçmiş (History)
+    assert at.session_state["cooked_tab__value"] == "history" and not at.exception
+
+
 # --- Dönemsel grafik: malzeme seçimi ---
 def test_period_section_counts_events_by_default_and_quantity_for_one_ingredient():
     egg = fake_inv.add_ingredient("egg", 10, "piece")
