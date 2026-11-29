@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 315/315 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 329/329 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26).
 
 ---
 
@@ -1337,7 +1337,7 @@ Tarif önerileri yalnız eldeki malzemelere göre yapılıyordu. Kullanıcının
 - **Not:** gerçek tarif verisinde fıstık geçmiyor; fıstık alerjisi testlerde örnek tariflerle denendi. Tariflerde porsiyon ve miktar bilgisi olmadığı için kişi sayısı şimdilik kaydediliyor ama önerileri değiştirmiyor; `scale_servings` bu bilgi eklendiğinde çalışacak.
 - Commit'ler: `13519ab8` (tablolar, `feature/inventory`), `64a8304a` (modül, sayfa, testler, README); birleştirmeler: `6906cc37`, `4068dac8`.
 
-### 25.6 Güncel durum
+### 25.6 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -1345,8 +1345,57 @@ Tarif önerileri yalnız eldeki malzemelere göre yapılıyordu. Kullanıcının
 | `main`'deki tüm testler (görüntü tanıma dahil) | **315/315 geçti** |
 | Tercihler sayfası | Kabul kriterinin üçü de sağlanıyor |
 
+---
+
+## 26. Tercihler sayfasının kontrolü ve düzeltmeler (29 Kasım 2026)
+
+### 26.1 Kontrol
+
+Tercihler sayfası iki yoldan kontrol edildi:
+- **Eşleşme:** gerçek 100 tarifle, alerji ve sevilmeyen malzeme olarak 30'a yakın farklı yazım denendi (tekil/çoğul, üç dil, eş anlamlılar, genel adlar).
+- **Arayüz:** ayrı bir önizleme kopyasında (geçici veritabanı) sayfa tarayıcıda Almanca ve Türkçe kullanıldı: boş ad ekleme, malzeme ekleme ve silme, kaydetme, dil değiştirme, tarif sayfasındaki bilgi ve kutu.
+
+Geliştiricinin veritabanındaki tercihlere dokunulmadı.
+
+### 26.2 Bulunan sorunlar ve çözümler
+
+| # | Sorun | Çözüm |
+|---|---|---|
+| 1 | **Güvenlik açığı:** alerji çoğul ya da ekli yazılınca ("Eggs", "Eier", "Tomaten", "mantarlar") alerjen tarifler gizlenmiyordu; yalnız tekil yazım ("egg", "Ei", "yumurta") çalışıyordu | Yazılan ad malzeme anahtarına çevriliyor (`term_keys`): üç dildeki adlar, eş anlamlılar, `models.py`'deki çoğul sözlüğü ve birkaç ek ("lar", "ler", "es", "en", "er", "s", "n", "e"). Ek yalnız geriye kalan kök bilinen bir malzeme adıysa atılıyor; "nuts" gibi tanınmayan kelimeler kırpılmıyor. Artık "Eier" 37 yumurtalı tarifin hepsini gizliyor |
+| 2 | Genel adlar ("et", "meat", "Fleisch") hiçbir tarifi gizlemiyordu | Bu adlar bütün et ürünlerini kapsıyor (dana, tavuk, sucuk); "balık", "fish", "Fisch" da aynı şekilde |
+| 3 | Almanca "Eier" diye eklenen alerji Türkçe ekranda "eier" görünüyordu; aynı malzeme farklı dillerde iki kez eklenebiliyordu | Tanınan ad veri anahtarıyla kaydediliyor (`canonical_term`: "Eier", "yumurta" → `egg`); ekranda seçili dilde görünüyor ve tek kayıt kalıyor. Tanınmayan ad ("fıstık") ve genel adlar ("et") yazıldığı gibi kalıyor. Silme de aynı çeviriyi kullanıyor |
+| 4 | "Sevmediklerimi de göster" kutusu sevilmeyen malzeme yokken de görünüyordu | Kutu yalnız sevilmeyen malzeme varken çıkıyor |
+| 5 | Tek tarif gizlenince İngilizce ve Almancada çoğul yazıyordu ("1 recipes", "1 Rezepte") | Tekil mesaj eklendi ("1 recipe hidden…", "1 Rezept wurde…") |
+| 6 | Kişi sayısının şu an önerileri değiştirmediği sayfada yazmıyordu | Alanın yardım metninde, tariflere porsiyon ve miktar bilgisi eklendiğinde miktarların ölçekleneceği yazıyor |
+
+**Bilinen yan etki:** Almanca "Eis" (dondurma) yazılırsa sondaki "s" atılıp "Ei" (yumurta) sayılıyor. Alerjide fazladan gizlemek eksik gizlemekten daha güvenli olduğu için böyle bırakıldı.
+
+Sorunsuz çalışanlar: boş ad eklemede hata mesajı, kaydetme mesajı, silme, diyet seçimi ve gizlenen tarif sayısı. Örnek: "Eier" alerjisi ve "Pilze" sevilmeyen olarak 39 tarif gizlendi; kutu işaretlenince 37'ye düştü ve yumurtalı tarifler gizli kaldı.
+
+Commit: `e406f788` (birleştirme: `4b558656`).
+
+### 26.3 Doğrulama
+
+- **14 yeni test:**
+  - çoğul ve ekli yazımla alerjinin tarifi gizlemesi (9 yazım: Eggs, Eier, Yumurtalar, Tomaten, domatesler, mushrooms, Pilze, Champignons, Äpfel),
+  - genel "et" adının bütün et ürünlerini gizleyip domatesi gizlememesi,
+  - ekin yalnız kök bilinen bir malzemeyse atılması,
+  - adın anahtara çevrilmesi ve farklı dilde ikinci kez eklenmemesi,
+  - başka dilde yazılan adla silme,
+  - kutunun yalnız sevilmeyen malzeme varken görünmesi,
+  - Almanca eklenen alerjinin Türkçe ekranda "yumurta" görünmesi.
+- `main`'deki testlerin hepsi geçti: **329/329** (1. kişi 37, 2. kişi 47, 3. kişi 84, 4. kişi 161).
+
+### 26.4 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **329/329 geçti** |
+| Tercihler sayfası | Kabul kriterinin üçü de sağlanıyor; kontrolde bulunan sorunlar düzeltildi |
+
 **Kalan işler:**
-- Sunum sayfasındaki test sayılarının ve 4. kişinin bölümünün güncellenmesi (4. kişi 147, toplam 315; Tercihler sayfası).
+- Sunum sayfasındaki test sayılarının güncellenmesi (4. kişi 161, toplam 329).
 - 2. kişinin, branch'ine eklenen iki yeni tablodan (`user_preferences`, `preference_ingredients`) haberdar edilmesi ve `git pull` yapması.
 - Yeni tarif adımlarının, sürelerinin ve çevirilerinin (Türkçe ve Almanca) bir ekip üyesi tarafından gözden geçirilmesi.
 - 3. kişinin, branch'ine eklenen tarif genişletmesi ve ayrıntılı adımlardan haberdar edilmesi ve `git pull` yapması.
