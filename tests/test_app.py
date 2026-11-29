@@ -213,6 +213,18 @@ def test_manual_add_accepts_name_in_selected_language(lang, typed, key):
     assert [i["name"] for i in fake_inv.get_ingredients()] == [key]
 
 
+@pytest.mark.parametrize("lang, shown", [("en", "tomato"), ("de", "Tomate"), ("tr", "domates")])
+def test_legacy_name_saved_in_another_language_is_shown_in_selected_language(lang, shown):
+    """Dil özelliğinden önce Türkçe kaydedilmiş bir ad da seçili dilde görünür."""
+    from fridgemind import translations
+    fake_inv._ingredients[99] = {"id": 99, "name": "domates", "quantity": 1.0, "unit": "kg",
+                                 "expiry_date": None, "source": "manual"}
+    at = run_app(lang, page="inventory")
+    table = next(df.value for df in at.dataframe if len(df.value) == 1)
+    assert shown in set(table.iloc[:, 1])
+    assert translations.translate_ingredient("ege") == "ege"     # tanınmayan ad olduğu gibi
+
+
 @pytest.mark.parametrize("lang, example", [("tr", "domates"), ("en", "tomato"), ("de", "tomate")])
 def test_name_hint_and_placeholder_in_selected_language(lang, example):
     at = run_app(lang)
