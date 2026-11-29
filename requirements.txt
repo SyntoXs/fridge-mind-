@@ -1,7 +1,7 @@
 # Envanter modülü yalnızca standart kütüphaneyi kullanır (sqlite3, dataclasses, unittest).
 
 # Arayüz ve analitik (Kişi 4)
-streamlit
+streamlit>=1.66,<2  # testler (AppTest) ve width="stretch" 1.66 gerektirir
 pillow
 matplotlib
 pytest
