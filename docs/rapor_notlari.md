@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 218/218 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 218/218 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17).
 
 ---
 
@@ -880,7 +880,7 @@ Dört ekip üyesi final kabul testlerinin sonuçlarını (`docs/kabul_testleri/R
 | 3. kişi | Tarif motoru | ☑ |
 | 4. kişi | Arayüz ve analiz | ☑ |
 
-### 16.2 Güncel durum
+### 16.2 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -888,7 +888,42 @@ Dört ekip üyesi final kabul testlerinin sonuçlarını (`docs/kabul_testleri/R
 | `main`'deki tüm testler (görüntü tanıma dahil) | **218/218 geçti** |
 | Feature branch'leri | Bu notların eklendiği gönderimde `main`'in son hâline ileri sarıldı |
 
+---
+
+## 17. Sunum sayfası: ekip görevleri ve yapılanlar (29 Kasım 2026)
+
+Hocaya yapılacak sunum için, dört kişinin el kitapçığındaki görevlerini, yaptıklarını ve sunumda özellikle anlatılması gereken noktaları bir arada gösteren bir sayfa hazırlandı: **"FridgeMind 2.0 — Sunum: ekip görevleri ve yapılanlar"** (Claude Docs sayfası: https://claude.ai/artifact/9pToTst6ANDSmNUpddnfVn). Sayfa başlangıçta yalnız 4. kişiye açıktır; ekibin açabilmesi için Paylaş menüsünden erişim verilmesi gerekir. Sayfa yalnız yapılan işleri anlatır; kalan işler ayrıca takip edilmektedir.
+
+### 17.1 İçerik
+
+| Bölüm | İçerik |
+|---|---|
+| Sistem nasıl çalışıyor | Modülleri, sorumlu kişileri ve veri akışını gösteren diyagram (fotoğraf → görüntü tanıma → kullanıcı onayı → envanter → tarif motoru / analiz; manuel ekleme → envanter). Ana mesaj: kullanıcı onaylamadan hiçbir şey envantere yazılmaz. |
+| 1. kişi — Görüntü tanıma | Kendi veri setiyle iki aşamada eğitilen YOLO11n (9 sınıf, 8.963 görüntü, CPU'da yaklaşık 31,2 saat); V2'nin seçilme gerekçesi (mAP@50 %26,0 → %41,6, recall %24,7 → %46,3, precision %67,1 → %36,1); `detect_ingredients` adımları; hata sınıfları; 37 test |
+| 2. kişi — Envanter | `Ingredient` / `Inventory` sınıfları; SQLite şeması ve CHECK kısıtları; doğrulama kuralları; atomik işlemler ve rollback; ortak API; migration; `normalize_name`; fotoğraf parmak izi; 47 test |
+| 3. kişi — Tarif motoru | 28 tariflik veri kümesi; `match_ratio` ve `priority_score` formülleri; dört adımlı sıralama kuralı; döngü ve küme (set) karşılaştırması (20.000 tarifte 63,75 ms → 20,82 ms); 76 test |
+| 4. kişi — Arayüz ve analiz | Dört sekmeli, üç dilli Streamlit arayüzü; fotoğraf onay formu; analiz ve Altair grafikleri; hata yönetimi; 58 test; entegrasyon ve ortam işleri |
+| Ekip olarak | Git iş akışı, ortak sözleşme (V3), sanal ortam, T01–T16 kabul testleri, 218 testin kişilere dağılımı, sürüm sabitlemenin gerekçesi olan iki gerçek olay (§7.2, §8.3) |
+| Sunumda öne çıkarılacaklar | Her kişi için tek cümlelik ana mesaj ve hocaya gösterilebilecek kanıt/demo tablosu |
+
+Her kişi bölümü üç kısımdan oluşur: el kitapçığındaki görevler (Proje El Kitapçığı, "Dört kişilik görev dağılımı"), yapılanlar ve "Hocaya vurgulanacaklar".
+
+### 17.2 Kaynaklar ve doğruluk
+
+- Sayılar ve açıklamalar ekip üyelerinin kendi belgelerinden alındı: `README_CV.md`, `README_ENVANTER.md`, `RECIPE_ENGINE.md`, `SCORING.md`, `BENCHMARK.md`.
+- Test sayıları `python -m pytest --collect-only` ile dosya bazında sayıldı (toplam 218: 1. kişi 37, 2. kişi 47, 3. kişi 76, 4. kişi 58).
+- Model metriklerinin olumsuz yönleri (V2'de precision düşüşü; domates %0,98 ve yumurta %2,83 mAP@50) gizlenmeden yazıldı ve kullanıcı onayının neden zorunlu olduğunun gerekçesi olarak sunuldu.
+- El kitapçığında 4. kişiye verilen ama projede yapılmayan maddeler (CSV dışa aktarma; threading, socket gibi ileri konuların uygulanması) sayfada yer almaz.
+
+### 17.3 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **218/218 geçti** |
+| Sunum sayfası | Hazır; bu notların eklendiği gönderimde feature branch'leri `main`'in son hâline ileri sarıldı |
+
 **Kalan işler:**
-- Güncelleme sayfası ekiple henüz paylaşılmadıysa Paylaş menüsünden paylaşılması (§16).
+- Sunum sayfasının ve güncelleme sayfasının, paylaşılmadıysa, Paylaş menüsünden ekiple paylaşılması (§16, §17).
 - Windows'ta README kurulum adımlarının bir ekip üyesi tarafından denenmesi (1. kişi Windows kullanıyor, `README_CV.md`).
 - 1., 2. ve 3. kişinin güncelleme sayfasındaki adımları uygulaması (`git pull`, `python -m pip install -r requirements.txt`), henüz yapmadılarsa.
