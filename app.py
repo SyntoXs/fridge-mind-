@@ -470,7 +470,7 @@ with tab_inventory:
                 }
                 for ing in ingredients
             ],
-            use_container_width=True,
+            width="stretch",
         )
 
         by_id = {ing["id"]: ing for ing in ingredients}
@@ -558,7 +558,7 @@ def render_date_warnings() -> None:
                 }
                 for item in expiring
             ],
-            use_container_width=True,
+            width="stretch",
         )
     else:
         st.success(t("no_expiring"))
@@ -577,7 +577,7 @@ def render_date_warnings() -> None:
                 }
                 for item in expired
             ],
-            use_container_width=True,
+            width="stretch",
         )
     else:
         st.success(t("no_expired"))
@@ -593,13 +593,13 @@ def render_event_analytics(events: list[dict]) -> None:
         st.metric(t("total_consumption_events"), cons_summary["total_events"])
         if cons_summary["total_by_ingredient"]:
             st.write(f"**{t('by_ingredient')}:**")
-            st.dataframe(summary_table(cons_summary), use_container_width=True)
+            st.dataframe(summary_table(cons_summary), width="stretch")
     with col2:
         st.subheader(t("waste_summary"))
         st.metric(t("total_waste_events"), waste_summary["total_events"])
         if waste_summary["total_by_ingredient"]:
             st.write(f"**{t('by_ingredient')}:**")
-            st.dataframe(summary_table(waste_summary), use_container_width=True)
+            st.dataframe(summary_table(waste_summary), width="stretch")
 
     # 4.12 — Top 5, birim bazında
     st.subheader(t("top_wasted_header"))
@@ -616,7 +616,7 @@ def render_event_analytics(events: list[dict]) -> None:
                 }
                 for item in top_wasted if item["unit"] == unit
             ],
-            use_container_width=True,
+            width="stretch",
         )
 
     # 4.16 — Grafikler bellekte; tüketim grafikleri birim bazında ayrı
@@ -663,7 +663,7 @@ def render_event_analytics(events: list[dict]) -> None:
                 }
                 for r in period_rows if r["unit"] == unit
             ],
-            use_container_width=True,
+            width="stretch",
         )
 
 
