@@ -14,7 +14,8 @@ Dosyalar: `database/schema.sql`, `fridgemind/models.py`, `fridgemind/database.py
 | `use_ingredient(id, amount)` | `bool` | Olmayan id → `False`; yetersiz stok / geçersiz miktar → `ValidationError` |
 | `record_waste(id, amount, reason)` | `None` | Olmayan id → `KeyError`; geçersiz veri → `ValidationError` |
 | `get_events()` | `list[dict]` | Boş → `[]` |
-| `add_confirmed_ingredients(confirmed)` | `list[int]` | Tek transaction: biri hatalıysa hiçbiri eklenmez |
+| `add_confirmed_ingredients(confirmed, photo_hash=None)` | `list[int]` | Tek transaction: biri hatalıysa hiçbiri eklenmez. `photo_hash` verilirse aynı fotoğraf ikinci kez kaydedilemez → `DuplicatePhotoError` |
+| `is_photo_saved(photo_hash)` | `bool` | Bu fotoğrafın malzemeleri daha önce kaydedildi mi? Geçersiz özet → `ValidationError` |
 
 `ValidationError`, `ValueError` alt sınıfıdır; UI `except ValueError` ile yakalayabilir.
 `update_ingredient` yalnızca `name`, `quantity`, `unit`, `expiry_date` alanlarını kabul eder.
@@ -26,6 +27,7 @@ Dosyalar: `database/schema.sql`, `fridgemind/models.py`, `fridgemind/database.py
 - **Miktar:** sonlu sayı; stokta `>= 0`, tüketim/israfta `> 0`. NaN, inf, metin ve `True/False` reddedilir.
 - **İsraf nedenleri:** `expired`, `spoiled`, `over_purchase`, `leftover`, `other`. Tüketimde (`used`) neden `None`.
 - **Yinelenen kayıt:** aynı isim + birim + son kullanma tarihi tek kayıttır; yeni ekleme miktarı artırır.
+- **Aynı fotoğraf:** `photo_hash` fotoğraf içeriğinin SHA-256 özetidir (64 karakter, küçük harf hex). Başarılı kayıtta `photo_uploads` tablosuna malzemelerle aynı transaction içinde yazılır; kayıt başarısız olursa özet de yazılmaz. Engel oturumdan bağımsızdır. `DuplicatePhotoError`, `ValidationError` alt sınıfıdır.
 - **Tarih durumu:** bugün dolan ürün "yaklaşan" sayılır; geçmiş ürün `expired()` listesindedir.
 
 ### Örnek çıktılar

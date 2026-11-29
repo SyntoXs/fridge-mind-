@@ -37,6 +37,10 @@ class ValidationError(ValueError):
     """Geçersiz envanter verisi için kontrollü hata. ValueError alt sınıfıdır."""
 
 
+class DuplicatePhotoError(ValidationError):
+    """Bu fotoğrafın malzemeleri daha önce kaydedildi (photo_uploads tablosu)."""
+
+
 def normalize_name(name) -> str:
     """'  Tomatoes ' -> 'tomato'. Idempotent: iki kez çağırmak aynı sonucu verir."""
     if not isinstance(name, str) or not name.strip():

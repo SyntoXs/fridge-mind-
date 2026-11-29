@@ -9,13 +9,17 @@ Ortak API (V3 §01) — Kişi 4 yalnızca bunları import eder, SQL çalıştır
     use_ingredient(ingredient_id, amount) -> bool
     record_waste(ingredient_id, amount, reason) -> None
     get_events() -> list[dict]
-    add_confirmed_ingredients(confirmed: list[dict]) -> list[int]
+    add_confirmed_ingredients(confirmed: list[dict], photo_hash=None) -> list[int]
+    is_photo_saved(photo_hash) -> bool
 
 Hata davranışı: olmayan ID -> bool fonksiyonlarda False; geçersiz veri -> ValidationError
 (ValueError alt sınıfı). record_waste başarısızsa istisna (KeyError / ValidationError).
+Aynı fotoğraf (photo_hash) ikinci kez kaydedilirse DuplicatePhotoError (ValidationError alt
+sınıfı) ve hiçbir malzeme eklenmez.
 """
 from __future__ import annotations
 
+import re
 import sqlite3
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta
@@ -23,14 +27,22 @@ from typing import Iterable, Optional
 
 from . import database
 from .database import get_connection
-from .models import (Ingredient, ValidationError, EVENT_TYPES, validate_quantity,
-                     validate_reason)
+from .models import (DuplicatePhotoError, Ingredient, ValidationError, EVENT_TYPES,
+                     validate_quantity, validate_reason)
 
 # Adaptörlerin kullandığı veritabanı yolu. Testler bunu geçici bir dosyaya çevirebilir.
 DB_PATH = database.DEFAULT_DB_PATH
 
 UPDATABLE_FIELDS = {"name", "quantity", "unit", "expiry_date"}
 _EPS = 1e-9
+_PHOTO_HASH_RE = re.compile(r"[0-9a-f]{64}")
+
+
+def validate_photo_hash(photo_hash) -> str:
+    """Fotoğraf özeti: küçük harfli 64 karakterlik SHA-256 hex."""
+    if not isinstance(photo_hash, str) or not _PHOTO_HASH_RE.fullmatch(photo_hash):
+        raise ValidationError("Fotoğraf özeti 64 karakterlik SHA-256 hex olmalı.")
+    return photo_hash
 
 
 class Inventory:
@@ -57,10 +69,15 @@ class Inventory:
         with self._transaction():
             return self._add_no_commit(ingredient)
 
-    def add_from_detections(self, confirmed: Iterable[dict]) -> list[Ingredient]:
+    def add_from_detections(self, confirmed: Iterable[dict],
+                            photo_hash: Optional[str] = None) -> list[Ingredient]:
         """Kullanıcının onayladığı fotoğraf sonuçlarını TEK transaction'da kaydeder.
         Her öğede name, quantity, unit zorunlu; expiry_date isteğe bağlı.
-        Biri hatalıysa hiçbiri eklenmez."""
+        Biri hatalıysa hiçbiri eklenmez.
+        photo_hash verilirse fotoğraf daha önce kaydedilmişse DuplicatePhotoError verir;
+        başarılı kayıtta özet aynı transaction içinde photo_uploads tablosuna yazılır."""
+        if photo_hash is not None:
+            photo_hash = validate_photo_hash(photo_hash)
         if isinstance(confirmed, (str, bytes, dict)):
             raise ValidationError("Onaylı malzemeler liste olmalı.")
         items = []
@@ -73,7 +90,23 @@ class Inventory:
             items.append(Ingredient(name=d["name"], quantity=d["quantity"], unit=d["unit"],
                                     expiry_date=d.get("expiry_date"), source="image"))
         with self._transaction():
-            return [self._add_no_commit(item) for item in items]
+            if photo_hash is not None and self._photo_saved(photo_hash):
+                raise DuplicatePhotoError("Bu fotoğrafın malzemeleri daha önce kaydedildi.")
+            added = [self._add_no_commit(item) for item in items]
+            if photo_hash is not None:
+                try:
+                    self.conn.execute(
+                        "INSERT INTO photo_uploads (photo_hash, item_count, saved_at) VALUES (?, ?, ?)",
+                        (photo_hash, len(added), datetime.now().isoformat(timespec="seconds")),
+                    )
+                except sqlite3.IntegrityError as exc:   # aynı anda iki kayıt
+                    raise DuplicatePhotoError(
+                        "Bu fotoğrafın malzemeleri daha önce kaydedildi.") from exc
+            return added
+
+    def is_photo_saved(self, photo_hash: str) -> bool:
+        """Bu fotoğrafın malzemeleri daha önce kaydedildi mi?"""
+        return self._photo_saved(validate_photo_hash(photo_hash))
 
     # ---------- READ ----------
     def get(self, ingredient_id: int) -> Ingredient:
@@ -189,6 +222,11 @@ class Inventory:
             )
         return self.get(ingredient_id)
 
+    def _photo_saved(self, photo_hash: str) -> bool:
+        row = self.conn.execute(
+            "SELECT 1 FROM photo_uploads WHERE photo_hash = ?", (photo_hash,)).fetchone()
+        return row is not None
+
     def _find_same(self, ing: Ingredient) -> Optional[Ingredient]:
         row = self.conn.execute(
             "SELECT * FROM ingredients WHERE name=? AND unit=? AND IFNULL(expiry_date,'')=?",
@@ -261,6 +299,11 @@ def get_events() -> list[dict]:
         return inv.events()
 
 
-def add_confirmed_ingredients(confirmed: list[dict]) -> list[int]:
+def add_confirmed_ingredients(confirmed: list[dict], photo_hash: Optional[str] = None) -> list[int]:
     with open_inventory() as inv:
-        return [item.id for item in inv.add_from_detections(confirmed)]
+        return [item.id for item in inv.add_from_detections(confirmed, photo_hash=photo_hash)]
+
+
+def is_photo_saved(photo_hash: str) -> bool:
+    with open_inventory() as inv:
+        return inv.is_photo_saved(photo_hash)

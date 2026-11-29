@@ -9,8 +9,8 @@ from pathlib import Path
 from fridgemind import database, inventory
 from fridgemind.database import get_connection, init_db
 from fridgemind.inventory import Inventory
-from fridgemind.models import (Ingredient, ValidationError, normalize_name, parse_date,
-                               validate_quantity)
+from fridgemind.models import (DuplicatePhotoError, Ingredient, ValidationError,
+                               normalize_name, parse_date, validate_quantity)
 
 TODAY = date.today()
 
@@ -276,6 +276,70 @@ class TestBatchAdd(unittest.TestCase):
         self.assertEqual(self.inv.list_all(include_empty=True), [])
 
 
+# ---------------------------------------------------------------- fotoğraf özeti
+PHOTO_A = "a" * 64
+PHOTO_B = "b" * 64
+ITEMS = [{"name": "egg", "quantity": 4, "unit": "piece"},
+         {"name": "milk", "quantity": 1.5, "unit": "l"}]
+
+
+class TestPhotoUploads(unittest.TestCase):
+    def setUp(self):
+        self.inv = memory_inventory()
+        self.addCleanup(self.inv.conn.close)
+
+    def test_hash_saved_with_items(self):
+        self.assertFalse(self.inv.is_photo_saved(PHOTO_A))
+        self.inv.add_from_detections(ITEMS, photo_hash=PHOTO_A)
+        self.assertTrue(self.inv.is_photo_saved(PHOTO_A))
+        self.assertFalse(self.inv.is_photo_saved(PHOTO_B))
+        row = self.inv.conn.execute("SELECT item_count FROM photo_uploads").fetchone()
+        self.assertEqual(row[0], 2)
+
+    def test_same_photo_twice_adds_nothing(self):
+        self.inv.add_from_detections(ITEMS, photo_hash=PHOTO_A)
+        with self.assertRaises(DuplicatePhotoError):
+            self.inv.add_from_detections(ITEMS, photo_hash=PHOTO_A)
+        stock = {(i.name, i.quantity) for i in self.inv.list_all()}
+        self.assertEqual(stock, {("egg", 4.0), ("milk", 1.5)})   # miktarlar iki katına çıkmadı
+
+    def test_duplicate_error_is_validation_error(self):
+        self.assertTrue(issubclass(DuplicatePhotoError, ValidationError))
+        self.assertTrue(issubclass(DuplicatePhotoError, ValueError))
+
+    def test_failed_batch_does_not_record_hash(self):
+        with self.assertRaises(ValidationError):
+            self.inv.add_from_detections(
+                [{"name": "egg", "quantity": 4, "unit": "piece"},
+                 {"name": "milk", "quantity": float("nan"), "unit": "l"}], photo_hash=PHOTO_A)
+        self.assertFalse(self.inv.is_photo_saved(PHOTO_A))
+        self.inv.add_from_detections(ITEMS, photo_hash=PHOTO_A)  # düzeltilip tekrar kaydedilebilir
+        self.assertTrue(self.inv.is_photo_saved(PHOTO_A))
+
+    def test_db_error_mid_batch_does_not_record_hash(self):
+        self.inv.conn.execute(
+            "CREATE TRIGGER fail_milk BEFORE INSERT ON ingredients WHEN NEW.name = 'milk' "
+            "BEGIN SELECT RAISE(ABORT, 'test hatasi'); END")
+        with self.assertRaises(sqlite3.Error):
+            self.inv.add_from_detections(ITEMS, photo_hash=PHOTO_A)
+        self.assertFalse(self.inv.is_photo_saved(PHOTO_A))
+        self.assertEqual(self.inv.list_all(include_empty=True), [])
+
+    def test_without_hash_behaves_as_before(self):
+        self.inv.add_from_detections(ITEMS)
+        self.inv.add_from_detections(ITEMS)
+        self.assertEqual({i.name: i.quantity for i in self.inv.list_all()}, {"egg": 8.0, "milk": 3.0})
+        self.assertEqual(self.inv.conn.execute("SELECT COUNT(*) FROM photo_uploads").fetchone()[0], 0)
+
+    def test_invalid_hash_rejected(self):
+        for bad in ("", "abc", "A" * 64, "g" * 64, 123, None):
+            with self.subTest(bad=bad), self.assertRaises(ValidationError):
+                self.inv.is_photo_saved(bad)
+        with self.assertRaises(ValidationError):
+            self.inv.add_from_detections(ITEMS, photo_hash="kısa")
+        self.assertEqual(self.inv.list_all(), [])
+
+
 # ---------------------------------------------------------------- migration
 class TestMigration(unittest.TestCase):
     LEGACY_SCHEMA = """
@@ -366,6 +430,24 @@ class TestAdapters(unittest.TestCase):
         self.assertEqual(len(ids), 2)
         self.assertTrue(all(isinstance(i, int) for i in ids))
         self.assertEqual({i["source"] for i in inventory.get_ingredients()}, {"image"})
+
+    def test_photo_hash_across_connections(self):
+        """Her adaptör çağrısı yeni bağlantı açar: farklı oturumları temsil eder."""
+        self.assertIs(inventory.is_photo_saved(PHOTO_A), False)
+        inventory.add_confirmed_ingredients(ITEMS, photo_hash=PHOTO_A)
+        self.assertIs(inventory.is_photo_saved(PHOTO_A), True)
+        with self.assertRaises(DuplicatePhotoError):
+            inventory.add_confirmed_ingredients(ITEMS, photo_hash=PHOTO_A)
+        self.assertEqual(len(inventory.get_ingredients()), 2)
+
+    def test_existing_db_gets_photo_table(self):
+        """photo_uploads tablosu olmayan eski veritabanı init_db ile tabloyu alır, veri kalır."""
+        with inventory.open_inventory() as inv:
+            inv.conn.execute("DROP TABLE photo_uploads")
+        iid = inventory.add_ingredient("egg", 2, "piece")
+        inventory.init_db()
+        self.assertIs(inventory.is_photo_saved(PHOTO_A), False)
+        self.assertEqual([i["id"] for i in inventory.get_ingredients()], [iid])
 
     def test_init_twice_keeps_data_and_calls_share_db(self):
         inventory.add_ingredient("egg", 6, "piece")
