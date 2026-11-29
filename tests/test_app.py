@@ -340,7 +340,7 @@ def test_missing_model_shows_error_and_manual_still_available(uploaded):
 
 
 def test_failed_batch_save_keeps_photo_unsaved(uploaded, monkeypatch):
-    def boom(confirmed):
+    def boom(confirmed, photo_hash=None):
         raise fakes.models.ValidationError("bad row")
 
     at = detect(run_app())
@@ -348,4 +348,51 @@ def test_failed_batch_save_keeps_photo_unsaved(uploaded, monkeypatch):
     button(at, "save_confirmed").click()
     at.run()
     assert "bad row" in texts(at.error)
+    assert not button(at, "save_confirmed").disabled
+    assert not fake_inv.is_photo_saved(photo_hash(b"photo-1"))
+
+
+# --- Oturumlar arası tekrar kayıt engeli (photo_uploads, V3 §16) ---
+def photo_hash(content: bytes) -> str:
+    import hashlib
+    return hashlib.sha256(content).hexdigest()
+
+
+def test_saved_photo_hash_is_sent_to_inventory(uploaded):
+    at = detect(run_app())
+    button(at, "save_confirmed").click()
+    at.run()
+    assert fake_inv.is_photo_saved(photo_hash(b"photo-1"))
+    assert not fake_inv.is_photo_saved(photo_hash(b"photo-2"))
+
+
+def test_photo_saved_in_previous_session_is_blocked(uploaded):
+    fake_inv.add_confirmed_ingredients([{"name": "egg", "quantity": 4, "unit": "piece"}],
+                                       photo_hash=photo_hash(b"photo-1"))
+    at = detect(run_app())          # yeni oturum: session_state boş
+    assert button(at, "save_confirmed").disabled
+    assert "already saved" in texts(at.success)
+    assert [(i["name"], i["quantity"]) for i in fake_inv.get_ingredients()] == [("egg", 4.0)]
+
+
+def test_duplicate_at_save_time_marks_photo_saved(uploaded, monkeypatch):
+    """Form açıkken başka bir oturum aynı fotoğrafı kaydederse hiçbir şey eklenmez."""
+    at = detect(run_app())
+    fake_inv._photos.add(photo_hash(b"photo-1"))          # arada başka oturum kaydetti
+    monkeypatch.setattr(fake_inv, "is_photo_saved", lambda h: False)  # ekran bunu henüz görmedi
+    button(at, "save_confirmed").click()
+    at.run()
+    assert not at.exception
+    assert fake_inv.get_ingredients() == []
+    assert button(at, "save_confirmed").disabled
+    assert "already saved" in texts(at.success)
+    assert not texts(at.error)
+
+
+def test_photo_hash_read_error_does_not_crash(uploaded, monkeypatch):
+    def broken(_):
+        raise RuntimeError("db locked")
+    monkeypatch.setattr(fake_inv, "is_photo_saved", broken)
+    at = detect(run_app())
+    assert not at.exception
     assert not button(at, "save_confirmed").disabled

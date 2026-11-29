@@ -14,6 +14,10 @@ class ValidationError(ValueError):
     """Geçersiz veri."""
 
 
+class DuplicatePhotoError(ValidationError):
+    """Bu fotoğrafın malzemeleri daha önce kaydedildi."""
+
+
 def normalize_name(name):
     if not isinstance(name, str) or not name.strip():
         raise ValidationError("Malzeme adi bos olamaz")
