@@ -97,13 +97,24 @@ def _stock_rows(conn, name: str, today: str):
     ).fetchall()
 
 
-def _plan(conn, recipe: dict, servings: int):
-    """Her malzeme için ne kadar gerektiği, ne kadar olduğu ve hangi satırdan ne düşüleceği."""
+def _usable(rows, name: str, today: str) -> list:
+    """Bellekteki envanter satırlarından _stock_rows ile aynı süzme ve sıralama."""
+    picked = [r for r in rows if r["name"] == name and float(r["quantity"]) > 0
+              and (not r.get("expiry_date") or r["expiry_date"] >= today)]
+    return sorted(picked, key=lambda r: (r.get("expiry_date") is None, r.get("expiry_date") or "", r.get("id") or 0))
+
+
+def _plan(conn, recipe: dict, servings: int, stock=None):
+    """
+    Her malzeme için ne kadar gerektiği, ne kadar olduğu ve hangi satırdan ne düşüleceği.
+    stock verilirse (get_ingredients biçiminde satırlar) veritabanı yerine o kullanılır.
+    """
     today = date.today().isoformat()
     plan = []
     for name, required, unit in _requirements(recipe, servings):
         available, steps, remaining = 0.0, [], required
-        for row in _stock_rows(conn, name, today):
+        rows = _usable(stock, name, today) if stock is not None else _stock_rows(conn, name, today)
+        for row in rows:
             in_recipe_unit = _convert(row["quantity"], row["unit"], unit)
             if in_recipe_unit is None:
                 continue                                  # birim uyuşmuyor (ör. kg domates, tarif adet)
@@ -137,6 +148,15 @@ def preview_cooking(recipe: dict, servings: int) -> list[dict]:
     """
     with _connection() as conn:
         return _public(_plan(conn, recipe, servings))
+
+
+def preview_with_stock(recipe: dict, servings: int, stock: list) -> list[dict]:
+    """
+    preview_cooking ile aynı hesap, ama veritabanı yerine verilen envanter satırlarıyla
+    (get_ingredients çıktısı). Tarif kartları ekranda zaten okunmuş envanteri kullanır;
+    her kart için ayrıca veritabanına gidilmez.
+    """
+    return _public(_plan(None, recipe, servings, stock=list(stock)))
 
 
 def cook_recipe(recipe: dict, servings: int, allow_partial: bool = False) -> int:
