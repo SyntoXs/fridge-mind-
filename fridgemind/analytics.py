@@ -336,6 +336,16 @@ def waste_reason_chart(
     )
 
 
+def _date_range(first: str, last: str, step_days: int) -> list[str]:
+    """first..last arası ISO tarihler (step_days adımla); tarih geçersizse boş liste."""
+    try:
+        start, end = date.fromisoformat(first), date.fromisoformat(last)
+    except (TypeError, ValueError):
+        return []
+    days = (end - start).days
+    return [(start + timedelta(days=i)).isoformat() for i in range(0, days + 1, step_days)]
+
+
 def period_chart(
     rows: list[dict],
     unit: str,
@@ -347,9 +357,13 @@ def period_chart(
     colors: Optional[dict] = None,
     date_label_fn: Callable[[str], str] = _identity,
     integer_axis: bool = False,
+    fill_period: Optional[str] = None,
 ) -> Optional[alt.Chart]:
     """
     integer_axis=True: değer olay sayısıdır, eksen yalnız tam sayı gösterir.
+    fill_period="day" ya da "week": ilk ve son kayıt arasındaki kayıtsız günler/haftalar da
+    eksende (boş) gösterilir; yoksa "16 Kas haftası"nın yanında "30 Kas haftası" durur ve
+    aradaki boş hafta görünmez, zaman ekseni yanıltıcı olur.
     summarize_by_period çıktısından tek bir birim için kronolojik,
     used/wasted yan yana çubuk grafik (miktar). date_label_fn ISO tarihi
     ekrandaki etikete çevirir (ör. "23 Kas haftası"); sıra kronolojik kalır.
@@ -364,6 +378,8 @@ def period_chart(
     types = [t for t in ("used", "wasted") if any(r["type"] == t for r in rows)]
     domain = [type_labels.get(t, t) for t in types]
     dates = sorted({r["date"] for r in rows})
+    if fill_period in ("day", "week"):
+        dates = _date_range(dates[0], dates[-1], 7 if fill_period == "week" else 1) or dates
     labels = [date_label_fn(d) for d in dates]
     data = [
         {"date": date_label_fn(r["date"]), "type": type_labels.get(r["type"], r["type"]),
@@ -376,7 +392,7 @@ def period_chart(
         alt.Chart(alt.Data(values=data), title=title)
         .mark_bar(**bar)
         .encode(
-            x=alt.X("date:N", sort=labels, title=None,
+            x=alt.X("date:N", sort=labels, title=None, scale=alt.Scale(domain=labels),
                     axis=alt.Axis(labelAngle=0 if len(dates) <= 6 else -45)),
             xOffset=alt.XOffset("type:N", sort=domain, scale=alt.Scale(paddingInner=0.08)),
             y=alt.Y("quantity:Q", title=value_label,
