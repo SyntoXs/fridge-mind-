@@ -10,6 +10,7 @@ küçük harfe çevrilip kelime bazında karşılaştırılır; böylece "tavuk 
 """
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 
@@ -331,6 +332,10 @@ def scale_servings(recipe: dict, servings: int) -> dict:
 
     def scaled(q):
         value = round(amount_of(q) * factor, 2)
+        if isinstance(q, dict) and q.get("unit") == "piece":
+            # Adetle sayılan malzeme yarım olamaz: 2 kişilik 3 yumurta 3 kişide 4,5 değil 5 olur
+            # (yarım yukarı yuvarlanır, en az 1); envanterde "1,5 adet yumurta" kalmasın.
+            value = max(1, math.floor(value + 0.5))
         return {**q, "amount": value} if isinstance(q, dict) else value
 
     return {**recipe, "servings": servings, "quantities": {n: scaled(q) for n, q in quantities.items()}}

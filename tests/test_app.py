@@ -589,6 +589,19 @@ def test_cook_dialog_shows_shortage_and_cook_anyway(cook_setup):
     assert db_eggs(history) == 0 and len(history.get_history()) == 1
 
 
+def test_cook_dialog_amounts_use_comma_in_turkish(cook_setup):
+    """Pişirme penceresindeki miktarlar uygulamanın geri kalanı gibi virgüllü ("1,5 adet")."""
+    import sqlite3
+    history = cook_setup
+    conn = sqlite3.connect(history.DB_PATH)
+    conn.execute("UPDATE ingredients SET quantity = 1.5 WHERE name = 'egg'")
+    conn.commit()
+    conn.close()
+    at = click(run_app("tr", page="recipes"), "rec_cook_25")
+    in_stock = [str(v) for v in at.dataframe[-1].value.iloc[:, 2]]
+    assert "1,5 adet" in in_stock and not any("1.5" in v for v in in_stock)
+
+
 def test_favorite_button_and_cooked_page(cook_setup):
     history = cook_setup
     at = run_app("en", page="recipes")

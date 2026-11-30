@@ -294,6 +294,18 @@ def test_scale_servings_keeps_units_of_structured_quantities():
     assert base["quantities"]["egg"]["amount"] == 2
 
 
+@pytest.mark.parametrize("servings, eggs, milk", [(1, 2, 50.0), (3, 5, 150.0), (4, 6, 200.0), (5, 8, 250.0), (12, 18, 600.0)])
+def test_scale_servings_rounds_pieces_to_whole_numbers(servings, eggs, milk):
+    """Yarım yumurta olmaz: adet yarım yukarı yuvarlanır (en az 1); diğer birimler orantılı kalır."""
+    base = recipe(1, "egg", "milk", servings=2,
+                  quantities={"egg": {"amount": 3, "unit": "piece"}, "milk": {"amount": 100, "unit": "ml"}})
+    scaled = scale_servings(base, servings)["quantities"]
+    assert scaled["egg"]["amount"] == eggs and isinstance(scaled["egg"]["amount"], int)
+    assert scaled["milk"]["amount"] == milk
+    one = recipe(2, "egg", servings=2, quantities={"egg": {"amount": 1, "unit": "piece"}})
+    assert scale_servings(one, 1)["quantities"]["egg"]["amount"] == 1       # 0,5 → en az 1
+
+
 def test_allergens_in_lists_matching_ingredients_like_filter_recipes():
     dish = recipe(1, "egg", "tomato", "pepper")
     assert preferences.allergens_in(dish, Preferences(allergies={"Eier"})) == ["egg"]       # başka dil, çoğul
