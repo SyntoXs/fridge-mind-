@@ -345,6 +345,8 @@ with st.sidebar:
         st.rerun()
 
 flash = st.session_state.pop("flash", None)
+# Az önce kaydedilen fotoğraf/fiş: başarı mesajı zaten görünüyor, "daha önce kaydedildi" yazılmaz.
+just_saved_photo = st.session_state.pop("just_saved_photo", None)
 if flash:
     st.success(flash, icon=":material/check_circle:")
 
@@ -379,12 +381,12 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
     """
     if from_receipt:
         st.subheader(t("receipt_found_header"), icon=":material/receipt_long:")
-        if already_saved:
+        if already_saved and photo_id != just_saved_photo:
             st.success(t("receipt_already_saved"), icon=":material/task_alt:")
         st.caption(t("receipt_hint"))
     else:
         st.subheader(t("detected_header"), icon=":material/center_focus_strong:")
-        if already_saved:
+        if already_saved and photo_id != just_saved_photo:
             st.success(t("photo_already_saved"), icon=":material/task_alt:")
         st.caption(t("detected_count_hint"))
 
@@ -463,6 +465,7 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
             st.error(f"{t('error_save')}: {explain_error(exc)}")
         else:
             mark_photo_saved(photo_id)
+            st.session_state["just_saved_photo"] = photo_id
             flash_and_rerun(f"{len(ids)} {t('success_added')}")
 
 
