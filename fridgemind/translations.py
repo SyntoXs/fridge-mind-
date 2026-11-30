@@ -160,6 +160,8 @@ UI_STRINGS = {
     "error_duplicate_item": {"tr": "Aynı ad, birim ve son kullanma tarihine sahip başka bir kayıt var. Miktarı o kayıtta güncelleyebilirsin.", "en": "Another item with the same name, unit and expiry date already exists. You can update the quantity on that item.", "de": "Es gibt bereits einen Eintrag mit gleichem Namen, gleicher Einheit und gleichem Ablaufdatum. Du kannst die Menge dort ändern."},
     "error_invalid_date": {"tr": "Geçersiz tarih.", "en": "Invalid date.", "de": "Ungültiges Datum."},
     "error_invalid_unit": {"tr": "Geçersiz birim.", "en": "Invalid unit.", "de": "Ungültige Einheit."},
+    "card_all_available": {"tr": "hepsi var", "en": "all in stock", "de": "alles vorrätig"},
+    "card_short": {"tr": "{n} eksik/yetersiz", "en": "{n} missing/short", "de": "{n} fehlt/zu wenig"},
     "recipes_summary": {"tr": "{total} tarif bulundu · {complete} tanesi için bütün malzemeler var", "en": "{total} recipes found · {complete} with all ingredients", "de": "{total} Rezepte gefunden · {complete} mit allen Zutaten"},
     "recipe_filter": {"tr": "Göster", "en": "Show", "de": "Anzeigen"},
     "recipe_filter_all": {"tr": "Hepsi", "en": "All", "de": "Alle"},

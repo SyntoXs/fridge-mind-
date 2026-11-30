@@ -1127,6 +1127,10 @@ if page == "recipes":
             # 1) Özet, filtre ve sayfalama: 100 tarifte uzun liste olmasın.
             shortages = {m["recipe_id"]: recipe_shortages(recipes_by_id.get(m["recipe_id"]), m, ingredients, servings)
                          for m in matches}
+            # Tarif motoru yalnız adlara bakar: 2 yumurta varken 3 yumurtalı tarif "eksiksiz" sayılır ve üstte
+            # kalır. Kartlar miktara göre eksik sayısıyla yeniden sıralanır; eşitlikte motorun sırası
+            # (öncelik puanı, süre, id) korunur (sorted kararlıdır).
+            matches = sorted(matches, key=lambda m: len(shortages[m["recipe_id"]]))
             complete = sum(1 for m in matches if not shortages[m["recipe_id"]])
             st.caption(t("recipes_summary").format(total=len(matches), complete=complete))
             choice = st.segmented_control(
@@ -1140,7 +1144,9 @@ if page == "recipes":
             if not matches:
                 st.info(t("recipe_filter_empty"), icon=":material/filter_alt_off:")
             for m in matches[:limit]:
-                with st.expander(f"{translate_recipe(m['recipe_name'])} — {t('match')}: {m['match_ratio']:.0%}",
+                n_short = len(shortages[m["recipe_id"]])
+                status = t("card_all_available") if not n_short else t("card_short").format(n=n_short)
+                with st.expander(f"{translate_recipe(m['recipe_name'])} — {t('match')}: {m['match_ratio']:.0%} · {status}",
                                  icon=":material/restaurant_menu:"):
                     # 3) Öncelik puanının nedeni: yakında dolacak eşleşen malzemeler.
                     expiring = expiring_matches(m, ingredients)
