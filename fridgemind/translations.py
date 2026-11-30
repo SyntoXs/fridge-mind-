@@ -51,9 +51,9 @@ UI_STRINGS = {
     "dislikes_section": {"tr": "Sevmediğim malzemeler", "en": "Disliked ingredients",
                          "de": "Unbeliebte Zutaten"},
     "allergies_help": {
-        "tr": "Alerjen içeren tarifler her zaman gizlenir.",
-        "en": "Recipes containing an allergen are always hidden.",
-        "de": "Rezepte mit Allergenen werden immer ausgeblendet.",
+        "tr": "Alerjen içeren tarifler her zaman gizlenir. Gruplar da yazılabilir: \"süt ürünleri\", \"gluten\", \"et\", \"balık\".",
+        "en": "Recipes containing an allergen are always hidden. Groups also work: \"dairy\", \"gluten\", \"meat\", \"fish\".",
+        "de": "Rezepte mit Allergenen werden immer ausgeblendet. Auch Gruppen sind möglich: \"Milchprodukte\", \"Gluten\", \"Fleisch\", \"Fisch\".",
     },
     "dislikes_help": {
         "tr": "Bu malzemeleri içeren tarifler gizlenir; tarif sayfasından yine gösterebilirsin.",
@@ -165,6 +165,10 @@ UI_STRINGS = {
     "cooked_partial": {"tr": "Eksiklere rağmen pişirildi; tam düşülemeyen: {items}",
                        "en": "Cooked despite missing items; not fully deducted: {items}",
                        "de": "Trotz fehlender Zutaten gekocht; nicht vollständig abgezogen: {items}"},
+    "pref_no_match": {"tr": "\"{name}\" hiçbir tarifte geçmiyor; bu adla gizlenecek tarif yok. Yazımı kontrol et (ör. \"yumurta\", \"süt ürünleri\", \"gluten\").",
+                      "en": "\"{name}\" does not appear in any recipe, so no recipe is hidden for it. Check the spelling (e.g. \"egg\", \"dairy\", \"gluten\").",
+                      "de": "\"{name}\" kommt in keinem Rezept vor, daher wird kein Rezept ausgeblendet. Schreibweise prüfen (z. B. \"Ei\", \"Milchprodukte\", \"Gluten\")."},
+    "pref_not_in_recipes": {"tr": "tariflerde geçmiyor", "en": "not in any recipe", "de": "in keinem Rezept"},
     "recipes_summary": {"tr": "{total} tarif bulundu · {complete} tanesi için bütün malzemeler var", "en": "{total} recipes found · {complete} with all ingredients", "de": "{total} Rezepte gefunden · {complete} mit allen Zutaten"},
     "recipe_filter": {"tr": "Göster", "en": "Show", "de": "Anzeigen"},
     "recipe_filter_all": {"tr": "Hepsi", "en": "All", "de": "Alle"},

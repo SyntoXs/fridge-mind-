@@ -462,6 +462,20 @@ def test_preferences_page_adds_and_removes_allergy():
     assert at.error and preferences.get_preferences().allergies == set()
 
 
+def test_preference_warns_when_term_matches_no_recipe(pref_recipes):
+    from fridgemind import preferences
+    at = run_app("tr", page="preferences")
+    at.text_input(key="pref_new_alerji").set_value("yumurtta")              # yazım hatası
+    at.button(key="pref_add_alerji").click().run()
+    assert preferences.get_preferences().allergies == {"yumurtta"}         # kaydedildi ama uyarı var
+    assert "\"yumurtta\" hiçbir tarifte geçmiyor" in texts(at.warning)
+    assert "yumurtta :orange[:material/help: tariflerde geçmiyor]" in texts(at.markdown)
+    at.text_input(key="pref_new_alerji").set_value("Eier")                 # tariflerde var: uyarı yok
+    at.button(key="pref_add_alerji").click().run()
+    assert not at.warning
+    assert "yumurta :orange" not in texts(at.markdown) and "yumurta" in texts(at.markdown)
+
+
 def test_peanut_allergy_hides_peanut_recipes_even_with_show_disliked(pref_recipes):
     from fridgemind import preferences
     preferences.add_ingredient("fıstık", "alerji")

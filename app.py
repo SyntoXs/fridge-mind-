@@ -1211,6 +1211,20 @@ def add_preference_item(kind: str) -> None:
         st.session_state[key] = ""
     except prefs_store.PreferenceError:
         st.session_state["pref_error"] = t("error_empty_name")
+        return
+    term = prefs_store.canonical_term(text)
+    if not term_in_recipes(term):
+        # Yazım hatası ya da tariflerde olmayan malzeme: süzme bu adla hiçbir tarifi gizlemez.
+        st.session_state["pref_warning"] = t("pref_no_match").format(name=translate_ingredient(term))
+
+
+def term_in_recipes(term: str) -> bool:
+    """Tarifler okunamazsa uyarı gösterilmez (True): yanlış "eşleşmiyor" uyarısı verilmesin."""
+    try:
+        return prefs_store.matches_any_recipe(term, load_recipes())
+    except Exception:
+        logger.exception("Tarifler okunamadı")
+        return True
 
 
 def remove_preference_item(name: str, kind: str) -> None:
@@ -1229,7 +1243,10 @@ def render_preference_list(kind: str, items: set, title_key: str, help_key: str,
             st.caption(t("list_empty"))
         for name in sorted(items):
             with st.container(horizontal=True, vertical_alignment="center"):
-                st.markdown(translate_ingredient(name))
+                label = translate_ingredient(name)
+                if not term_in_recipes(name):
+                    label += f" :orange[:material/help: {t('pref_not_in_recipes')}]"
+                st.markdown(label)
                 st.button(t("remove_button"), key=f"pref_del_{kind}_{name}", icon=":material/delete:",
                           type="tertiary", on_click=remove_preference_item, args=(name, kind))
 
@@ -1248,6 +1265,9 @@ if page == "preferences":
         error = st.session_state.pop("pref_error", None)
         if error:
             st.error(error, icon=":material/error:")
+        warning = st.session_state.pop("pref_warning", None)
+        if warning:
+            st.warning(warning, icon=":material/help:")
         with st.form("preferences_form", border=True):
             diet = st.selectbox(t("field_diet"), options=list(prefs_store.DIETS),
                                 index=list(prefs_store.DIETS).index(current.diet),

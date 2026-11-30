@@ -103,9 +103,17 @@ def _names_of(ingredient: str) -> list[str]:
 _SUFFIXES = ("lar", "ler", "es", "en", "er", "s", "n", "e")
 EXTRA_SYNONYMS = {"champignon": "mushroom", "champignons": "mushroom", "möhre": "carrot", "möhren": "carrot",
                   "äpfel": "apple"}
+# Sık görülen alerji grupları: "süt ürünleri" ya da "gluten" yazan kullanıcı tek bir malzemeyi değil,
+# gruptaki hepsini kastediyor (veri anahtarları; tariflerde geçenler).
+SUT_URUNLERI = frozenset({"milk", "cheese", "butter", "cream", "yogurt"})
+GLUTENLI = frozenset({"flour", "bread", "pasta", "bulgur"})
 # Genel adlar: "et" yazan kullanıcı bütün et ürünlerini kastediyor.
 CATEGORY_TERMS = {"et": ET_URUNLERI, "meat": ET_URUNLERI, "fleisch": ET_URUNLERI,
-                  "balık": BALIK_URUNLERI, "fish": BALIK_URUNLERI, "fisch": BALIK_URUNLERI}
+                  "balık": BALIK_URUNLERI, "fish": BALIK_URUNLERI, "fisch": BALIK_URUNLERI,
+                  "süt ürünleri": SUT_URUNLERI, "süt ürünü": SUT_URUNLERI, "dairy": SUT_URUNLERI,
+                  "milchprodukte": SUT_URUNLERI, "laktoz": SUT_URUNLERI, "lactose": SUT_URUNLERI,
+                  "laktose": SUT_URUNLERI,
+                  "gluten": GLUTENLI}
 
 
 def _known_names() -> dict:
@@ -211,6 +219,16 @@ def canonical_term(name) -> str:
     if len(keys) == 1 and term not in CATEGORY_TERMS:
         return next(iter(keys))
     return term
+
+
+def matches_any_recipe(term, recipes) -> bool:
+    """
+    Kayıtlı ad en az bir tarifin bir malzemesiyle eşleşiyor mu? Eşleşmiyorsa ya yazım hatası
+    ("yumurtta") ya da tariflerde hiç geçmeyen bir malzeme ("fıstık"): süzme bu adla hiçbir
+    tarifi gizlemez; arayüz kullanıcıyı uyarır.
+    """
+    ingredients = {i for r in recipes for i in (r.get("ingredients") or [])}
+    return any(_ingredient_mentions(i, term) for i in ingredients)
 
 
 def add_ingredient(name, kind) -> None:
