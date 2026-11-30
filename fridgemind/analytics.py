@@ -407,13 +407,17 @@ def most_cooked_chart(
     if not rows:
         return None
     data = [{"label": label_fn(name), "count": n, "rank": i} for i, (name, n) in enumerate(rows)]
-    bar = _bar(color=color, size=MAX_BAR_PX) if len(data) <= FEW_DATES else _bar(color=color)
+    # Grafik yüksekliği sabit (yanındaki çizgi grafikle aynı). Çubuk kalınlığı piksel olarak sabitlenirse
+    # 4-5 tarifte çubuklar üst üste biner; bu yüzden çubuklar arasında boşluk bırakılır ve az tarifte
+    # kenar boşluğu büyütülerek tek bir çubuğun bütün alanı kaplaması önlenir.
+    outer = min(1.0, max(0.15, (FEW_DATES - len(data)) * 0.4))   # Vega-Lite en fazla 1 kabul ediyor
     return (
         alt.Chart(alt.Data(values=data), title=title, height=COOKING_CHART_HEIGHT)
-        .mark_bar(**bar)
+        .mark_bar(**_bar(color=color))
         .encode(
             # Sıra history.most_cooked'tan gelir (eşitlikte en son pişirilen önde); uzun adlar kesilmez.
             y=alt.Y("label:N", sort=alt.EncodingSortField(field="rank", order="ascending"), title=None,
+                    scale=alt.Scale(paddingInner=0.25, paddingOuter=outer),
                     axis=alt.Axis(labelLimit=LONG_LABEL_PX)),
             x=alt.X("count:Q", title=count_label, axis=alt.Axis(tickMinStep=1, format="d")),
             tooltip=[alt.Tooltip("label:N", title=name_label), alt.Tooltip("count:Q", title=count_label)],

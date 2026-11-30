@@ -287,8 +287,21 @@ def test_most_cooked_chart_and_empty():
     assert {v["label"] for v in spec["data"]["values"]} == {"OMELETTE", "MENEMEN"}
     assert spec["encoding"]["y"]["sort"] == {"field": "rank", "order": "ascending"}
     assert [v["label"] for v in sorted(spec["data"]["values"], key=lambda v: v["rank"])] == ["OMELETTE", "MENEMEN"]
-    assert spec["mark"]["size"] == 48 and spec["height"] == 260
+    assert spec["height"] == 260 and "size" not in spec["mark"]
     assert spec["encoding"]["y"]["axis"]["labelLimit"] == 280
+
+
+def test_most_cooked_chart_bars_never_overlap():
+    """Sabit piksel kalınlık 4-5 tarifte çubukları üst üste bindiriyordu; artık aralarında boşluk var."""
+    from fridgemind.analytics import most_cooked_chart
+    for n in range(1, 6):
+        spec = most_cooked_chart([(f"Tarif {i}", 5 - i) for i in range(n)]).to_dict()
+        scale = spec["encoding"]["y"]["scale"]
+        assert "size" not in spec["mark"] and scale["paddingInner"] > 0
+        assert scale["paddingOuter"] >= 0.15
+    one = most_cooked_chart([("Menemen", 2)]).to_dict()["encoding"]["y"]["scale"]["paddingOuter"]
+    five = most_cooked_chart([(f"T{i}", 1) for i in range(5)]).to_dict()["encoding"]["y"]["scale"]["paddingOuter"]
+    assert one > five                       # tek tarifte çubuk bütün alanı kaplamıyor
 
 
 def test_cooks_per_week_chart_keeps_chronological_labels_and_zero_weeks():
