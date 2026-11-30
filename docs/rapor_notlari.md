@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 433/433 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29). Tercihler sayfası yeni özelliklerle birlikte yeniden kontrol edildi (bkz. §30). `requirements.txt`'teki watchdog sürümünün Windows ve Linux'ta Streamlit ile çakışması düzeltildi (bkz. §31). Pişirdiklerim sayfası yeniden kontrol edildi; dil değişince seçili sekmenin kaybolması düzeltildi (bkz. §32). Fotoğraf sayfasına market fişi okuma (OCR) eklendi (bkz. §33). Fotoğraf sayfası kontrol edildi: kaynak seçimi sekmeye çevrildi ve sekme tıklamalarının sıfırlanması (Pişirdiklerim'de de) düzeltildi (bkz. §34). Envanter sayfası kontrol edildi; stok mesajı, yerel ondalık ve tarih biçimi, Durum sütunu ve hata mesajlarının çevirisi eklendi (bkz. §35). 1. kişinin Windows testinde bulduğu Türkçe karakterli dosya yolu sorunu fiş okumada düzeltildi (bkz. §36). Tarif önerileri sayfasına özet, filtre, sayfalama, miktarlı malzeme listesi ve öncelik açıklaması eklendi (bkz. §37). Pişirdiklerim sayfasına favori durumu, geçmişte düşülenler ve sayfalama eklendi (bkz. §38). Analiz sayfası yeniden kontrol edildi; grafiklerde yerel ondalık düzeltildi (bkz. §39).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 433/433 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29). Tercihler sayfası yeni özelliklerle birlikte yeniden kontrol edildi (bkz. §30). `requirements.txt`'teki watchdog sürümünün Windows ve Linux'ta Streamlit ile çakışması düzeltildi (bkz. §31). Pişirdiklerim sayfası yeniden kontrol edildi; dil değişince seçili sekmenin kaybolması düzeltildi (bkz. §32). Fotoğraf sayfasına market fişi okuma (OCR) eklendi (bkz. §33). Fotoğraf sayfası kontrol edildi: kaynak seçimi sekmeye çevrildi ve sekme tıklamalarının sıfırlanması (Pişirdiklerim'de de) düzeltildi (bkz. §34). Envanter sayfası kontrol edildi; stok mesajı, yerel ondalık ve tarih biçimi, Durum sütunu ve hata mesajlarının çevirisi eklendi (bkz. §35). 1. kişinin Windows testinde bulduğu Türkçe karakterli dosya yolu sorunu fiş okumada düzeltildi (bkz. §36). Tarif önerileri sayfasına özet, filtre, sayfalama, miktarlı malzeme listesi ve öncelik açıklaması eklendi (bkz. §37). Pişirdiklerim sayfasına favori durumu, geçmişte düşülenler ve sayfalama eklendi (bkz. §38). Analiz sayfası yeniden kontrol edildi; grafiklerde yerel ondalık düzeltildi (bkz. §39). Envanter sayfası ikinci kez kontrol edildi; yeni sorun bulunmadı (bkz. §40).
 
 ---
 
@@ -2031,7 +2031,7 @@ Commit: `d37e035b` (birleştirme: `68b28d6c`).
 - `main`'deki testlerin hepsi geçti: **433/433** (1. kişi 37, 2. kişi 47, 3. kişi 92, 4. kişi 257).
 - Tarayıcıda: Türkçede eksen "0,00 … 0,45", İngilizcede "0.00 … 0.45".
 
-### 39.4 Güncel durum
+### 39.4 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -2039,9 +2039,39 @@ Commit: `d37e035b` (birleştirme: `68b28d6c`).
 | `main`'deki tüm testler (görüntü tanıma dahil) | **433/433 geçti** |
 | Analiz sayfası | Üçüncü kez kontrol edildi; grafiklerde yerel ondalık düzeltildi |
 
+---
+
+## 40. Envanter sayfasının ikinci kontrolü (30 Kasım 2026)
+
+### 40.1 Kontrol
+
+Envanter sayfası, §35'teki değişikliklerden sonra (Durum sütunu, yerel ondalık, çevrilen hata mesajları) ikinci kez kontrol edildi. Kontrol, geliştiricinin veritabanına dokunmadan ayrı bir önizleme kopyasında, tarayıcıda yapıldı. Kopyada 21 ürün vardı: tarihi geçmiş, yakında dolacak, tarihsiz, aynı malzemenin iki birimde kaydı (domates adet ve kg).
+
+§35'te denenmeyen durumlara bakıldı:
+
+| Durum | Sonuç |
+|---|---|
+| Çok ürünlü tablo (21 ürün) | Son kullanma tarihine göre sıralı, tablo kendi içinde kayıyor; Durum sütunu doğru ("Tarihi geçti (2 gün önce)" kırmızı, "1 gün kaldı" turuncu, "4 gün kaldı" normal) |
+| Stoğun tamamını tüketmek (1 l süt) | Tüketim olayı kaydedildi; ürün listeden kalktı, seçim listedeki ilk ürüne geçti. Envanterin kuralı gereği satır veritabanında 0 miktarla duruyor |
+| Almanca ekranda çakışan güncelleme (domates adet → kg, aynı tarihli kg kaydı var) | Hata Almanca çıktı ("Es gibt bereits einen Eintrag mit gleichem Namen, gleicher Einheit und gleichem Ablaufdatum …"), kayıt değişmedi (§35'teki `explain_error`) |
+| Bütün ürünleri silmek (20 ürün tek tek) | Sonunda "Envanter boş. Fotoğraf yükleyin veya manuel ekleyin."; hata yok |
+
+§35'teki düzeltmeler de hâlâ çalışıyor: stoktan fazla miktarda doğru mesaj, Türkçede virgüllü ondalık, "GG.AA.YYYY" tarih alanları.
+
+### 40.2 Sonuç
+
+Yeni sorun bulunmadı; kodda değişiklik yapılmadı. Testler değişmedi: `main`'de **433/433** (1. kişi 37, 2. kişi 47, 3. kişi 92, 4. kişi 257).
+
+### 40.3 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **433/433 geçti** |
+| Envanter sayfası | İkinci kez kontrol edildi; sorun yok |
+
 **Kalan işler:**
 - 1. kişinin Windows'ta `git pull` sonrası `python -m pytest tests/test_receipt_reader.py -v -rs` ve `python -m pytest` çalıştırması; bir fiş okutup gerçek OCR'ı denemesi (modeller iner); sonuca göre Windows onayı (§36).
-- Sunum sayfasındaki test sayılarının güncellenmesi (4. kişi 257, toplam 433).
 - Gerçek bir market fişiyle deneme.
 - Ekibin fiş okuma özelliğinden haberdar edilmesi (kitapçıkta olmayan ek özellik; OCR görüntü işleme olduğu için 1. kişinin alanına yakın).
 - Sunum öncesi her bilgisayarda bir kez fiş okutulması (okuma modelleri ~100 MB iner).
