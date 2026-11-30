@@ -939,6 +939,95 @@ def render_recipe_actions(recipe: dict, favorites: set, key_prefix: str) -> None
                   on_click=toggle_favorite_cb, args=(rid, recipe["name"]))
 
 
+RECIPES_PAGE_SIZE = 10   # tarif sayfası ilk 10 kartı gösterir; "Daha fazla göster" 10'ar ekler
+
+
+def reset_recipe_limit() -> None:
+    st.session_state["recipes_limit"] = RECIPES_PAGE_SIZE
+
+
+def show_more_recipes() -> None:
+    st.session_state["recipes_limit"] = st.session_state.get("recipes_limit", RECIPES_PAGE_SIZE) + RECIPES_PAGE_SIZE
+
+
+def day_text(days: int) -> str:
+    if days == 0:
+        return t("day_today")
+    return t("day_tomorrow") if days == 1 else t("day_in_n").format(n=days)
+
+
+def expiring_matches(match: dict, stock: list, within: int = 3) -> list[str]:
+    """Tarifin eşleşen malzemelerinden 3 gün içinde dolacak olanlar: ["domates (yarın)", ...]."""
+    today = date.today()
+    soonest = {}
+    for ing in stock:
+        expiry = safe_date(ing.get("expiry_date"))
+        if expiry is None or float(ing.get("quantity") or 0) <= 0:
+            continue
+        days = (expiry - today).days
+        if ing["name"] in match["matched_ingredients"] and 0 <= days <= within:
+            soonest[ing["name"]] = min(days, soonest.get(ing["name"], days))
+    return [f"{translate_ingredient(n)} ({day_text(d)})" for n, d in sorted(soonest.items(), key=lambda x: x[1])]
+
+
+def recipe_shortages(recipe, match: dict, stock: list, servings: int) -> list[str]:
+    """
+    Eksik ya da yetersiz malzemeler (anahtarlar). Karttaki listeyle aynı miktar hesabı;
+    tarifte miktar yoksa tarif motorunun yalnız adlara bakan sonucu kullanılır.
+    Özet ve filtre bunu kullanır: "eksiksiz" denen tarifin kartı "yetersiz" demesin.
+    """
+    if recipe is not None:
+        try:
+            return [p["ad"] for p in cook_store.preview_with_stock(recipe, servings, stock) if p["yetersiz_mi"]]
+        except cook_store.ValidationError:
+            pass
+    return list(match["missing_ingredients"])
+
+
+def render_recipe_ingredients(recipe: dict, match: dict, stock: list, servings: int) -> None:
+    """
+    Kişi sayısına göre ölçeklenmiş malzeme listesi; her satırda var mı, yetersiz mi.
+    Hesap "Bunu pişirdim" penceresiyle aynı (history.preview_with_stock): kart "hepsi var"
+    deyip pencere "yetersiz" demesin. Tarifte miktar yoksa yalnız adlar gösterilir.
+    """
+    try:
+        preview = cook_store.preview_with_stock(recipe, servings, stock)
+    except cook_store.ValidationError:
+        preview = None
+    if preview is None:
+        matched_tr = translate_ingredients(match["matched_ingredients"])
+        missing_tr = translate_ingredients(match["missing_ingredients"])
+        st.write(f"**{t('matched_ingredients')}:** {', '.join(matched_tr) if matched_tr else t('none')}")
+        if missing_tr:
+            st.warning(f"**{t('missing_ingredients')}:** {', '.join(missing_tr)}", icon=":material/shopping_cart:")
+        else:
+            st.success(t("all_available"), icon=":material/check_circle:")
+        return
+    units_in_stock = {}
+    for ing in stock:
+        if float(ing.get("quantity") or 0) > 0:
+            units_in_stock.setdefault(ing["name"], set()).add(ing["unit"])
+    st.markdown(f"**{t('ingredients_for').format(n=servings)}**")
+    short = []
+    for p in preview:
+        line = f"{fmt_qty(p['gereken'])} {translate_unit(p['birim'])} {translate_ingredient(p['ad'])}"
+        if not p["yetersiz_mi"]:
+            st.markdown(f":green[:material/check:] {line}")
+            continue
+        short.append(translate_ingredient(p["ad"]))
+        if p["envanterde_olan"] > 0:
+            reason = t("have_only").format(amount=f"{fmt_qty(p['envanterde_olan'])} {translate_unit(p['birim'])}")
+        elif units_in_stock.get(p["ad"]):
+            reason = t("unit_mismatch").format(units=", ".join(translate_unit(u) for u in sorted(units_in_stock[p["ad"]])))
+        else:
+            reason = t("not_in_stock")
+        st.markdown(f":red[:material/close: {line} — {reason}]")
+    if short:
+        st.warning(t("some_insufficient").format(items=", ".join(short)), icon=":material/shopping_cart:")
+    else:
+        st.success(t("all_available"), icon=":material/check_circle:")
+
+
 # ===========================================================================
 # SEKME 3: Tarif Önerileri (4.14)
 # ===========================================================================
@@ -986,27 +1075,38 @@ if page == "recipes":
                 st.info(t("no_matches"), icon=":material/search_off:")
         elif matches:
             render_cook_dialog({str(r["id"]): r for r in recipes})
-            for m in matches:
-                matched_tr = translate_ingredients(m["matched_ingredients"])
-                missing_tr = translate_ingredients(m["missing_ingredients"])
-
+            servings = default_servings()
+            # 1) Özet, filtre ve sayfalama: 100 tarifte uzun liste olmasın.
+            shortages = {m["recipe_id"]: recipe_shortages(recipes_by_id.get(m["recipe_id"]), m, ingredients, servings)
+                         for m in matches}
+            complete = sum(1 for m in matches if not shortages[m["recipe_id"]])
+            st.caption(t("recipes_summary").format(total=len(matches), complete=complete))
+            choice = st.segmented_control(
+                t("recipe_filter"), options=["all", "complete", "max1"], default="all", required=True,
+                format_func=lambda o: t(f"recipe_filter_{o}"), key="recipe_filter", on_change=reset_recipe_limit)
+            if choice == "complete":
+                matches = [m for m in matches if not shortages[m["recipe_id"]]]
+            elif choice == "max1":
+                matches = [m for m in matches if len(shortages[m["recipe_id"]]) <= 1]
+            limit = st.session_state.get("recipes_limit", RECIPES_PAGE_SIZE)
+            if not matches:
+                st.info(t("recipe_filter_empty"), icon=":material/filter_alt_off:")
+            for m in matches[:limit]:
                 with st.expander(f"{translate_recipe(m['recipe_name'])} — {t('match')}: {m['match_ratio']:.0%}",
                                  icon=":material/restaurant_menu:"):
-                    st.write(f"**{t('priority_score')}:** {m['priority_score']:.2f}")
-                    st.write(
-                        f"**{t('matched_ingredients')}:** "
-                        f"{', '.join(matched_tr) if matched_tr else t('none')}"
-                    )
-                    if missing_tr:
-                        st.warning(f"**{t('missing_ingredients')}:** {', '.join(missing_tr)}",
-                                   icon=":material/shopping_cart:")
-                    else:
-                        st.success(t("all_available"), icon=":material/check_circle:")
+                    # 3) Öncelik puanının nedeni: yakında dolacak eşleşen malzemeler.
+                    expiring = expiring_matches(m, ingredients)
+                    if expiring:
+                        st.markdown(f":orange[:material/schedule: **{t('uses_expiring')}**] {', '.join(expiring)}")
+                    st.caption(f"{t('priority_score')}: {fmt_qty(round(m['priority_score'], 2))}",
+                               help=t("priority_help"))
 
                     recipe = recipes_by_id.get(m["recipe_id"])
                     if recipe is None:
                         st.caption(t("recipe_details_missing"))
                         continue
+                    # 2) Kişi sayısına göre miktarlar ve envanterde var mı.
+                    render_recipe_ingredients(recipe, m, ingredients, servings)
                     render_recipe_actions(recipe, favorites, "rec")
                     st.write(
                         f"**{t('preparation_time')}:** "
@@ -1021,6 +1121,9 @@ if page == "recipes":
                             st.markdown(f"{n}. {step} :gray[({step_minutes[n - 1]} {t('minutes_short')})]")
                         else:
                             st.markdown(f"{n}. {step}")
+            if len(matches) > limit:
+                st.button(t("show_more").format(n=min(RECIPES_PAGE_SIZE, len(matches) - limit)),
+                          key="show_more_recipes", icon=":material/expand_more:", on_click=show_more_recipes)
 
 
 # ===========================================================================

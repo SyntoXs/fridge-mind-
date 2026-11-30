@@ -246,3 +246,13 @@ def test_cooks_per_week_fills_empty_weeks_with_zero():
     assert weeks == [("2026-11-02", 1), ("2026-11-09", 0), ("2026-11-16", 0), ("2026-11-23", 2)]
     assert len(history.cooks_per_week(today=today)) == 8
     assert history.cooks_per_week(1, today=date(2026, 12, 7)) == [("2026-12-07", 0)]
+
+
+def test_preview_with_stock_matches_database_preview():
+    today = date.today()
+    inventory.add_ingredient("egg", 1, "piece", expiry_date=(today + timedelta(days=1)).isoformat())
+    inventory.add_ingredient("egg", 5, "piece", expiry_date=(today - timedelta(days=1)).isoformat())   # geçmiş
+    inventory.add_ingredient("tomato", 2, "kg")                                                     # birim uyuşmuyor
+    stock = inventory.get_ingredients()
+    assert history.preview_with_stock(EGG_DISH, 2, stock) == history.preview_cooking(EGG_DISH, 2)
+    assert history.preview_with_stock(EGG_DISH, 2, stock)[0]["envanterde_olan"] == 1

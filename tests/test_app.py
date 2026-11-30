@@ -831,6 +831,61 @@ def test_inventory_duplicate_error_is_shown_in_selected_language(lang, expected,
     assert expected in texts(at.error) and "Aynı isim" not in texts(at.error)
 
 
+# --- Tarif önerileri: özet, filtre, sayfalama, miktarlar, öncelik açıklaması ---
+def many_recipes(n):
+    """n tarif: hepsinde yumurta var; çift numaralılarda eksik bir malzeme de var."""
+    return [{"id": i, "name": f"Recipe {i:02d}", "ingredients": ["egg"] + (["fish"] if i % 2 == 0 else []),
+             "instructions": ["Cook"], "preparation_minutes": 10 + i} for i in range(1, n + 1)]
+
+
+def test_recipe_list_summary_filter_and_show_more(monkeypatch):
+    monkeypatch.setattr(fakes.recipe_engine, "load_recipes", lambda *a, **k: many_recipes(25))
+    fake_inv.add_ingredient("egg", 6, "piece")
+    at = run_app("tr", page="recipes")
+    assert "25 tarif bulundu · 13 tanesi için bütün malzemeler var" in texts(at.caption)
+    assert len(recipe_titles(at)) == 10                                    # ilk 10 kart
+    more = next(b for b in at.button if b.key == "show_more_recipes")
+    assert "10 tarif daha" in more.label                                   # bir sonraki grup
+    more.click().run()
+    assert len(recipe_titles(at)) == 20
+    more = next(b for b in at.button if b.key == "show_more_recipes")
+    assert "5 tarif daha" in more.label
+    more.click().run()
+    assert len(recipe_titles(at)) == 25 and not any(b.key == "show_more_recipes" for b in at.button)
+    at.get("button_group")[0].set_value("complete").run()                 # yalnız eksiksizler, sayfa başa döner
+    assert len(recipe_titles(at)) == 10 and "3 tarif daha" in next(b for b in at.button if b.key == "show_more_recipes").label
+
+
+def test_recipe_card_lists_scaled_amounts_and_unit_mismatch(cook_setup):
+    from fridgemind import preferences
+    preferences.save_preferences("hepsi", 4)                               # 2 kişilik tarif → 4 kişi
+    fake_inv.reset()
+    fake_inv.add_ingredient("egg", 6, "piece")
+    fake_inv.add_ingredient("tomato", 2, "kg")                             # tarif adet istiyor
+    at = run_app("tr", page="recipes")
+    body = texts(at.markdown)
+    assert "Malzemeler (4 kişilik)" in body
+    assert ":green[:material/check:] 4 adet yumurta" in body
+    assert "2 adet domates — birim uyuşmuyor (envanterde kilogram)" in body
+    assert any("Eksik ya da yetersiz: domates" in str(w.value) for w in at.warning)
+    assert "Tüm malzemeler mevcut!" not in texts(at.success)
+    assert "1 tarif bulundu · 0 tanesi için bütün malzemeler var" in texts(at.caption)   # özet de miktara bakıyor
+    at.get("button_group")[0].set_value("complete").run()
+    assert recipe_titles(at) == [] and "Bu filtreye uyan tarif yok." in texts(at.info)
+
+
+def test_recipe_card_explains_priority_with_expiring_ingredient(cook_setup):
+    fake_inv.reset()
+    fake_inv.add_ingredient("egg", 6, "piece")
+    fake_inv.add_ingredient("tomato", 3, "piece", expiry_date=(date.today() + timedelta(days=1)).isoformat())
+    at = run_app("tr", page="recipes")
+    body = texts(at.markdown)
+    assert "Yakında dolacak malzemeyi kullanıyor:" in body and "domates (yarın)" in body
+    priority = next(c for c in at.caption if "Öncelik puanı" in str(c.value))
+    assert "3 gün içinde dolacak" in priority.help
+    assert "Tüm malzemeler mevcut!" in texts(at.success)                   # miktarlar da yetiyor
+
+
 # --- Dönemsel grafik: malzeme seçimi ---
 def test_period_section_counts_events_by_default_and_quantity_for_one_ingredient():
     egg = fake_inv.add_ingredient("egg", 10, "piece")
