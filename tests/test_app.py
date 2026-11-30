@@ -923,6 +923,19 @@ def test_history_shows_ten_entries_then_show_more(cook_setup):
     assert not any(b.key == "show_more_history" for b in at.button)
 
 
+@pytest.mark.parametrize("lang, decimal", [("tr", ","), ("de", ","), ("en", None)])
+def test_chart_numbers_use_local_decimal_separator(lang, decimal):
+    import json
+    item = fake_inv.add_ingredient("flour", 1, "kg")
+    fake_inv.use_ingredient(item, 0.45)
+    at = run_app(lang, page="analytics")
+    specs = [json.loads(c.proto.spec) for c in at.get("vega_lite_chart")]
+    assert specs
+    for spec in specs:
+        locale = spec.get("config", {}).get("locale")
+        assert (locale["number"]["decimal"] if locale else None) == decimal
+
+
 # --- Dönemsel grafik: malzeme seçimi ---
 def test_period_section_counts_events_by_default_and_quantity_for_one_ingredient():
     egg = fake_inv.add_ingredient("egg", 10, "piece")

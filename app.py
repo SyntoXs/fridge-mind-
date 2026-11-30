@@ -133,10 +133,23 @@ def chart_colors() -> dict:
     return CHART_COLORS.get(theme_type, CHART_COLORS["light"])
 
 
+def chart_locale() -> dict:
+    """
+    Grafik eksenleri ve ipuçlarındaki sayı biçimi tablolarla aynı olsun: Türkçe ve
+    Almancada ondalık virgül, binlik nokta ("0,45", "1.234"); İngilizcede varsayılan.
+    """
+    if get_language() == "en":
+        return {}
+    return {"number": {"decimal": ",", "thousands": ".", "grouping": [3], "currency": ["", ""]}}
+
+
 def show_chart(chart, alt_text: str) -> None:
     """4.16 — Altair grafiğini temaya uygun gösterir; veri yoksa bir şey çizmez."""
     if chart is None:
         return
+    locale = chart_locale()
+    if locale:
+        chart = chart.configure(locale=locale)
     st.altair_chart(chart, width="stretch", alt=alt_text)
 
 
