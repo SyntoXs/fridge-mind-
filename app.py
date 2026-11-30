@@ -373,6 +373,23 @@ def inventory_failed() -> bool:
 # ===========================================================================
 # SEKME 1: Fotoğraf yükleme, tespit ve onay (4.4, 4.5)
 # ===========================================================================
+# 1. kişinin model raporu (README_CV.md, ortak test seti): V2'de bu sınıfların mAP@50 değeri çok düşük
+# (domates %0,98, yumurta %2,83, havuç %18,2, muz %29,6); manuel testte domates havuç olarak algılandı.
+WEAK_DETECTION_CLASSES = {"tomato", "egg", "carrot", "banana"}
+LOW_CONFIDENCE = 0.5   # model eşiği 0,25; 0,5'in altındaki tespitler kullanıcıya ayrıca işaretlenir
+
+
+def detection_warnings(det: dict) -> list[str]:
+    """Tespit satırı için kontrol uyarıları: zayıf sınıf ve düşük güven."""
+    warnings = []
+    if det.get("name") in WEAK_DETECTION_CLASSES:
+        warnings.append(t("weak_class_warning"))
+    confidence = det.get("confidence")
+    if isinstance(confidence, (int, float)) and confidence < LOW_CONFIDENCE:
+        warnings.append(t("low_confidence_warning"))
+    return warnings
+
+
 def render_confirmation(detections: list[dict], photo_id: str, already_saved: bool,
                         from_receipt: bool = False) -> None:
     """
@@ -389,6 +406,7 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
         if already_saved and photo_id != just_saved_photo:
             st.success(t("photo_already_saved"), icon=":material/task_alt:")
         st.caption(t("detected_count_hint"))
+        st.caption(t("model_limits_hint"))
 
     confirmed: list[dict] = []
     errors: list[str] = []
@@ -431,6 +449,8 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
                     f"{t('confidence')}: {conf_text} · "
                     f"{t('detected_count')}: {det.get('detected_count', '—')}"
                 )
+                for warning in detection_warnings(det):
+                    st.markdown(f":orange[:material/warning: {warning}]")
 
         if not keep:
             continue

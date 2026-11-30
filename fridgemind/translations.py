@@ -493,6 +493,21 @@ UI_STRINGS = {
         "en": "Count in photo",
         "de": "Anzahl im Foto",
     },
+    "model_limits_hint": {
+        "tr": "Görüntü tanıma modeli bir prototip: bazı ürünleri hiç bulamayabilir ya da başka bir ürünle karıştırabilir. Her satırı fotoğrafla karşılaştır; listede olmayanları aşağıdan elle ya da \"Market fişi\" sekmesinden ekle.",
+        "en": "The image recognition model is a prototype: it may miss some items or confuse them with others. Check each row against the photo; add missing items manually below or via the \"Grocery receipt\" tab.",
+        "de": "Das Bilderkennungsmodell ist ein Prototyp: Es kann manche Lebensmittel übersehen oder verwechseln. Prüfe jede Zeile anhand des Fotos; fehlende Zutaten unten manuell oder über den Tab \"Kassenbon\" hinzufügen.",
+    },
+    "weak_class_warning": {
+        "tr": "Model bu malzemede sık yanılıyor; fotoğrafla karşılaştırıp adını kontrol et.",
+        "en": "The model often gets this ingredient wrong; compare with the photo and check the name.",
+        "de": "Das Modell irrt sich bei dieser Zutat oft; mit dem Foto vergleichen und den Namen prüfen.",
+    },
+    "low_confidence_warning": {
+        "tr": "Düşük güven: model bu tespitten emin değil.",
+        "en": "Low confidence: the model is unsure about this detection.",
+        "de": "Geringe Sicherheit: Das Modell ist bei dieser Erkennung unsicher.",
+    },
     "detected_count_hint": {
         "tr": "Fotoğraftaki adet yalnızca 'adet' birimi için öneridir; diğer birimlerde miktarı kendiniz girin.",
         "en": "The photo count is only a suggestion for 'piece'; enter the quantity yourself for other units.",

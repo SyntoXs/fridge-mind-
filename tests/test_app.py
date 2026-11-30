@@ -1095,6 +1095,22 @@ def photo_key(content: bytes, i: int) -> str:
     return f"{hashlib.sha256(content).hexdigest()[:16]}_{i}"
 
 
+def test_photo_rows_warn_about_weak_classes_and_low_confidence(uploaded, monkeypatch):
+    """1. kişinin model raporu: domates/yumurta/havuç/muz zayıf; 0,5 altı güven ayrıca işaretlenir."""
+    monkeypatch.setattr(fake_cv, "DETECTIONS", [
+        {"name": "tomato", "confidence": 0.85, "source": "image", "detected_count": 1},   # zayıf sınıf
+        {"name": "milk", "confidence": 0.34, "source": "image", "detected_count": 1},     # düşük güven
+        {"name": "broccoli", "confidence": 0.93, "source": "image", "detected_count": 2}, # uyarı yok
+    ])
+    at = detect(run_app("tr"))
+    body = texts(at.markdown)
+    assert body.count("Model bu malzemede sık yanılıyor") == 1
+    assert body.count("Düşük güven: model bu tespitten emin değil.") == 1
+    assert "Görüntü tanıma modeli bir prototip" in texts(at.caption)
+    en = detect(run_app("en"))
+    assert "The model often gets this ingredient wrong" in texts(en.markdown)
+
+
 def test_photo_confirmation_saves_only_confirmed_rows(uploaded):
     at = detect(run_app())
     assert len(fake_cv.CALLS) == 1
