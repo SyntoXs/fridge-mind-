@@ -255,6 +255,32 @@ def test_general_meat_word_hides_all_meat_but_not_tomato():
         assert [r["id"] for r in visible] == [4] and hidden == 3
 
 
+@pytest.mark.parametrize("word", ["süt ürünleri", "Süt Ürünleri", "laktoz", "dairy", "Milchprodukte", "Laktose"])
+def test_dairy_group_allergy_hides_all_dairy_recipes(word):
+    recipes = [recipe(1, "milk"), recipe(2, "cheese"), recipe(3, "butter"), recipe(4, "cream"),
+               recipe(5, "yogurt"), recipe(6, "egg", "tomato")]
+    visible, hidden = filter_recipes(recipes, Preferences(allergies={word}))
+    assert [r["id"] for r in visible] == [6] and hidden == 5
+    assert preferences.canonical_term(word) == preferences.normalize_term(word)   # grup adı olarak kalır
+
+
+def test_gluten_group_allergy_hides_flour_bread_pasta_bulgur():
+    recipes = [recipe(1, "flour"), recipe(2, "bread"), recipe(3, "pasta"), recipe(4, "bulgur"), recipe(5, "rice")]
+    visible, hidden = filter_recipes(recipes, Preferences(allergies={"Gluten"}))
+    assert [r["id"] for r in visible] == [5] and hidden == 4
+    assert preferences.allergens_in(recipe(9, "flour", "milk"), Preferences(allergies={"gluten"})) == ["flour"]
+
+
+def test_matches_any_recipe_flags_typos_and_absent_ingredients():
+    recipes = [recipe(1, "egg", "milk"), recipe(2, "flour")]
+    assert preferences.matches_any_recipe("egg", recipes)
+    assert preferences.matches_any_recipe(preferences.canonical_term("Eier"), recipes)
+    assert preferences.matches_any_recipe("süt ürünleri", recipes) and preferences.matches_any_recipe("gluten", recipes)
+    assert not preferences.matches_any_recipe("yumurtta", recipes)              # yazım hatası
+    assert not preferences.matches_any_recipe("fıstık", recipes)                # tariflerde yok
+    assert not preferences.matches_any_recipe("egg", [])
+
+
 def test_suffix_is_only_stripped_when_stem_is_a_known_ingredient():
     assert preferences.term_keys("nuts") == set()
     assert preferences.term_keys("balkabağı") == set()
