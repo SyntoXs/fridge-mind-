@@ -282,6 +282,24 @@ def get_history_items(history_ids) -> dict:
     return result
 
 
+def not_deducted(recipe: dict, servings: int, items: list) -> list[str]:
+    """
+    Bir pişirmede tam düşülemeyen malzemeler ("Eksiklere rağmen pişirdim"): tarifin o kişi
+    sayısındaki ihtiyacı ile get_history_items'ın döndürdüğü düşülenler karşılaştırılır.
+    Tarifte miktar bilgisi yoksa boş liste.
+    """
+    try:
+        requirements = _requirements(recipe, servings)
+    except HistoryError:
+        return []
+    short = []
+    for name, required, unit in requirements:
+        deducted = sum(_convert(i["amount"], i["unit"], unit) or 0.0 for i in items if i["name"] == name)
+        if deducted + _EPS < required:
+            short.append(name)
+    return short
+
+
 # --------------------------------------------------------------- favoriler
 def is_favorite(recipe_id) -> bool:
     with _connection() as conn:

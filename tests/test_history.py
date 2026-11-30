@@ -258,6 +258,20 @@ def test_preview_with_stock_matches_database_preview():
     assert history.preview_with_stock(EGG_DISH, 2, stock)[0]["envanterde_olan"] == 1
 
 
+def test_not_deducted_lists_ingredients_of_partial_cooks():
+    inventory.add_ingredient("egg", 1, "piece")                    # 2 gerekiyor
+    inventory.add_ingredient("tomato", 5, "piece")
+    inventory.add_ingredient("milk", 1, "l")                       # tarif ml istiyor: birim çevrilir
+    inventory.add_ingredient("rice", 1, "kg")
+    partial = history.cook_recipe(EGG_DISH, 2, allow_partial=True)
+    full = history.cook_recipe(MILK_DISH, 2)
+    items = history.get_history_items([partial, full])
+    assert history.not_deducted(EGG_DISH, 2, items[partial]) == ["egg"]
+    assert history.not_deducted(MILK_DISH, 2, items[full]) == []    # 0,5 l düşüldü = 500 ml
+    assert history.not_deducted(EGG_DISH, 2, []) == ["egg", "tomato"]
+    assert history.not_deducted({"id": 1, "name": "Toast", "ingredients": ["bread"]}, 2, []) == []   # miktar yok
+
+
 def test_get_history_items_sums_rows_per_ingredient():
     today = date.today()
     inventory.add_ingredient("egg", 1, "piece", expiry_date=(today + timedelta(days=1)).isoformat())

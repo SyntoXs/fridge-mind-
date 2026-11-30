@@ -896,6 +896,26 @@ def test_recipe_cards_sorted_by_quantity_shortages_and_title_shows_status(monkey
     assert "2 tarif bulundu · 1 tanesi için bütün malzemeler var" in texts(at.caption)
 
 
+def test_history_marks_partial_cook_with_not_deducted_ingredients(cook_setup):
+    history = cook_setup
+    import sqlite3
+    conn = sqlite3.connect(history.DB_PATH)
+    conn.execute("UPDATE ingredients SET quantity = 1 WHERE name = 'egg'")    # 2 yumurta gerekiyor
+    conn.commit()
+    conn.close()
+    partial = history.cook_recipe(COOK_RECIPE, 2, allow_partial=True)
+    conn = sqlite3.connect(history.DB_PATH)
+    conn.execute("UPDATE ingredients SET quantity = 6 WHERE name = 'egg'")
+    conn.commit()
+    conn.close()
+    history.cook_recipe(COOK_RECIPE, 2)                                       # tam pişirme
+    at = run_app("tr", page="cooked")                                         # iki sekme de çalışır
+    body = texts(at.markdown)
+    assert body.count("Eksiklere rağmen pişirildi; tam düşülemeyen: yumurta") == 1   # yalnız eksik pişirme
+    assert history.get_history_items([partial])[partial] == [{"name": "egg", "amount": 1, "unit": "piece"},
+                                                             {"name": "tomato", "amount": 1, "unit": "piece"}]
+
+
 def test_recipe_card_explains_priority_with_expiring_ingredient(cook_setup):
     fake_inv.reset()
     fake_inv.add_ingredient("egg", 6, "piece")

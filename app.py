@@ -1595,6 +1595,11 @@ if page == "cooked":
                                     + t("allergen_contains").format(items=", ".join(translate_ingredients(allergens)))
                                     + "]")
                     items = deducted.get(entry["id"], [])
+                    partial = cook_store.not_deducted(recipe, entry["servings"], items) if recipe is not None else []
+                    if partial:
+                        st.markdown(":orange[:material/shopping_cart: "
+                                    + t("cooked_partial").format(items=", ".join(translate_ingredients(partial)))
+                                    + "]")
                     st.caption(t("deducted").format(items=", ".join(
                         f"{fmt_qty(i['amount'])} {translate_unit(i['unit'])} {translate_ingredient(i['name'])}"
                         for i in items)) if items else t("nothing_deducted"))
