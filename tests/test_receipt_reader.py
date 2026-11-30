@@ -52,6 +52,9 @@ def test_parse_sample_receipt_finds_all_food_items_with_quantities():
     ]
     assert result["unknown"] == ["DET  SIVI 1,5L 89 , 90"]          # gıda dışı ürün
     assert all(i["line"] for i in result["items"])                     # kaynak satır gösterilebilir
+    # tartılı üründe miktarın okunduğu alt satır da gösteriliyor
+    assert result["items"][0]["line"] == "DOMATES KG / 1,234 KG X 24 , 90 30,73"
+    assert result["items"][1]["line"] == "YUMURTA 10LU 54 , 90"
 
 
 @pytest.mark.parametrize("line, next_line, expected", [

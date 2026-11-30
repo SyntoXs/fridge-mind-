@@ -710,6 +710,12 @@ def test_receipt_items_prefill_units_and_quantities_and_save(receipt):
     at.run()
     saved = {(i["name"], i["quantity"], i["unit"]) for i in fake_inv.get_ingredients()}
     assert saved == {("tomato", 1.234, "kg"), ("egg", 10, "piece")}
+    # Kaydın hemen ardından yalnız başarı mesajı; "daha önce kaydedildi" ile çelişmiyor.
+    assert "malzeme envantere eklendi" in texts(at.success)
+    assert "daha önce kaydedildi" not in texts(at.success)
+    assert button(at, "r_save_confirmed").disabled
+    at.run()                                                            # sonraki etkileşimde kaydedildiği yazar
+    assert "daha önce kaydedildi" in texts(at.success)
 
 
 def test_same_receipt_is_not_saved_twice(receipt):
@@ -1096,7 +1102,11 @@ def test_photo_confirmation_saves_only_confirmed_rows(uploaded):
     saved = {(i["name"], i["quantity"], i["unit"], i["source"]) for i in fake_inv.get_ingredients()}
     assert saved == {("tomato", 2.0, "piece", "image"), ("milk", 1.5, "l", "image")}
 
-    # Aynı fotoğraf tekrar kaydedilemez
+    # Aynı fotoğraf tekrar kaydedilemez. Kaydın hemen ardından yalnız başarı mesajı görünür;
+    # sonraki etkileşimde "already saved" yazar.
+    assert button(at, "save_confirmed").disabled
+    assert "2 ingredients added" in texts(at.success) and "already saved" not in texts(at.success)
+    at.run()
     assert button(at, "save_confirmed").disabled
     assert "already saved" in texts(at.success)
 

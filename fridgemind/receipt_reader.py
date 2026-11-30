@@ -162,9 +162,12 @@ def parse_receipt(lines: list[str]) -> dict:
             continue
         key, score = match_ingredient(line)
         nxt = lines[i + 1] if i + 1 < len(lines) else ""
-        quantity, unit = parse_quantity(line, nxt if _WEIGHT_LINE.match(fold(nxt)) else "")
+        weight_line = nxt.strip() if _WEIGHT_LINE.match(fold(nxt)) else ""
+        quantity, unit = parse_quantity(line, weight_line)
         if key:
-            items.append({"name": key, "quantity": quantity, "unit": unit, "line": line.strip(),
+            # Tartılı üründe miktar alt satırdan okunur; kullanıcı kontrol edebilsin diye o satır da gösterilir.
+            source = f"{line.strip()} / {weight_line}" if weight_line else line.strip()
+            items.append({"name": key, "quantity": quantity, "unit": unit, "line": source,
                           "confidence": score})
         else:
             unknown.append(line.strip())
