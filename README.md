@@ -54,7 +54,7 @@ Veriler `cooking_history`, `cooking_history_items` ve `favorites` tablolarında 
 
 ## Kurulum
 
-Gereken: Python 3 (proje Python 3.12 ve 3.13 ile test edildi) ve Git. Komutlar proje kök klasöründe (`app.py` dosyasının olduğu yerde) çalıştırılır.
+Gereken: Python 3 (proje Python 3.12 ve 3.13 ile, Windows'ta 3.14 ile test edildi) ve Git. Komutlar proje kök klasöründe (`app.py` dosyasının olduğu yerde) çalıştırılır.
 
 Paketler, projeye özel bir **sanal ortama (virtual environment)** kurulur. Sanal ortamın klasör adı `.venv`'dir ve Git'e eklenmez (`.gitignore`).
 
@@ -94,6 +94,19 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
+**Depoyu Windows'ta ilk kez indirirken:** `datasets/` klasöründe 200 karakterden uzun dosya yolları var; Windows'un 260 karakterlik yol sınırı yüzünden `git clone` "Filename too long" hatası verebilir. Uzun yol desteğiyle indirin:
+
+```powershell
+git clone -c core.longpaths=true <depo adresi>
+```
+
+Depo zaten indirilmiş ve hata verdiyse, proje klasöründe:
+
+```powershell
+git config --local core.longpaths true
+git restore --source=HEAD --staged --worktree -- :/
+```
+
 Komut İstemi (cmd) kullanılıyorsa 2. adım `.venv\Scripts\activate.bat` olur.
 
 PowerShell betik çalıştırmayı engellerse ("running scripts is disabled on this system") bir kez şu komut çalıştırılır, sonra 2. adım tekrarlanır:
@@ -110,5 +123,6 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 - Sanal ortamdan çıkmak için: `deactivate`
 - İlk kurulum, `torch` paketi büyük olduğu için birkaç dakika sürebilir ve birkaç GB disk alanı gerektirebilir.
 - Görüntü tanıma modeli (`fridgemind/weights/fridgemind_best.pt`) repoda bulunur; ayrıca indirilmesi gerekmez.
+- Fiş okuma testlerinde 6 uyarı (PyTorch/EasyOCR quantization ve `pin_memory` uyarıları) görünür; testleri etkilemez.
 
 Sanal ortam ve bağımlılık yönetiminin ayrıntıları: `docs/rapor_virtual_environment.md`.
