@@ -936,6 +936,22 @@ def test_chart_numbers_use_local_decimal_separator(lang, decimal):
         assert (locale["number"]["decimal"] if locale else None) == decimal
 
 
+def test_allergen_recipe_is_flagged_in_favorites_history_and_cook_dialog(cook_setup):
+    from fridgemind import preferences
+    history = cook_setup
+    history.toggle_favorite(COOK_RECIPE)                                   # favoriye alerjiden önce eklendi
+    history.cook_recipe(COOK_RECIPE, 2)
+    preferences.add_ingredient("Eier", "alerji")                           # sonra yumurta alerjisi
+    at = run_app("tr", page="cooked")
+    body = texts(at.markdown)
+    assert "Alerjen içeriyor: yumurta" in body and "Bütün malzemeler var" not in body
+    assert body.count("Alerjen içeriyor: yumurta") == 2                    # favori ve geçmiş satırı
+    at = click(at, "fav_cook_25")
+    assert any("alerjilerinde olan malzeme içeriyor: yumurta" in str(e.value) for e in at.error)
+    at = run_app("tr", page="recipes")                                     # tarif sayfasında gizli
+    assert recipe_titles(at) == []
+
+
 # --- Dönemsel grafik: malzeme seçimi ---
 def test_period_section_counts_events_by_default_and_quantity_for_one_ingredient():
     egg = fake_inv.add_ingredient("egg", 10, "piece")
