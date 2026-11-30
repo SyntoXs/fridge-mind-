@@ -177,6 +177,11 @@ UI_STRINGS = {
     "day_tomorrow": {"tr": "yarın", "en": "tomorrow", "de": "morgen"},
     "day_in_n": {"tr": "{n} gün içinde", "en": "in {n} days", "de": "in {n} Tagen"},
     "priority_help": {"tr": "Sıralama: önce eksiği en az olan tarif; eşitlikte öncelik puanı (eşleşme oranı + 0,1 × 3 gün içinde dolacak eşleşen malzeme sayısı); sonra kısa hazırlama süresi.", "en": "Ranking: fewest missing ingredients first; ties by priority score (match ratio + 0.1 × matched ingredients expiring within 3 days); then shorter preparation time.", "de": "Reihenfolge: zuerst die wenigsten fehlenden Zutaten; bei Gleichstand Prioritätswert (Übereinstimmung + 0,1 × passende Zutaten, die in 3 Tagen ablaufen); dann kürzere Zubereitungszeit."},
+    "fav_ready": {"tr": "Bütün malzemeler var", "en": "All ingredients available", "de": "Alle Zutaten vorrätig"},
+    "fav_missing": {"tr": "Eksik: {items}", "en": "Missing: {items}", "de": "Fehlt: {items}"},
+    "deducted": {"tr": "Düşülenler: {items}", "en": "Deducted: {items}", "de": "Abgezogen: {items}"},
+    "nothing_deducted": {"tr": "Envanterden bir şey düşülmedi", "en": "Nothing was deducted from the inventory", "de": "Nichts wurde vom Inventar abgezogen"},
+    "show_more_history": {"tr": "Daha fazla göster ({n} kayıt daha)", "en": "Show more ({n} more entries)", "de": "Mehr anzeigen ({n} weitere Einträge)"},
     "week_of": {
         "tr": "{date} haftası",
         "en": "Week of {date}",

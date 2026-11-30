@@ -256,3 +256,17 @@ def test_preview_with_stock_matches_database_preview():
     stock = inventory.get_ingredients()
     assert history.preview_with_stock(EGG_DISH, 2, stock) == history.preview_cooking(EGG_DISH, 2)
     assert history.preview_with_stock(EGG_DISH, 2, stock)[0]["envanterde_olan"] == 1
+
+
+def test_get_history_items_sums_rows_per_ingredient():
+    today = date.today()
+    inventory.add_ingredient("egg", 1, "piece", expiry_date=(today + timedelta(days=1)).isoformat())
+    inventory.add_ingredient("egg", 5, "piece", expiry_date=(today + timedelta(days=9)).isoformat())
+    inventory.add_ingredient("tomato", 3, "piece")
+    cooked = history.cook_recipe(EGG_DISH, 2)                      # yumurta iki satırdan düşülür
+    empty = history.cook_recipe(MILK_DISH, 2, allow_partial=True)  # süt ve pirinç yok: hiçbir şey düşülmez
+    items = history.get_history_items([cooked, empty])
+    assert items[cooked] == [{"name": "egg", "amount": 2, "unit": "piece"},
+                             {"name": "tomato", "amount": 1, "unit": "piece"}]
+    assert items[empty] == []
+    assert history.get_history_items([]) == {}
