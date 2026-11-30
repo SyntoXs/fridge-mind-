@@ -958,6 +958,19 @@ def test_history_marks_partial_cook_with_not_deducted_ingredients(cook_setup):
                                                              {"name": "tomato", "amount": 1, "unit": "piece"}]
 
 
+def test_recipe_card_says_expired_instead_of_unit_mismatch(cook_setup):
+    """Tarihi geçmiş domates (adet) için neden "birim uyuşmuyor (envanterde adet)" olmamalı."""
+    fake_inv.reset()
+    fake_inv.add_ingredient("egg", 6, "piece")
+    fake_inv.add_ingredient("tomato", 3, "piece", expiry_date=(date.today() - timedelta(days=2)).isoformat())
+    at = run_app("tr", page="recipes")
+    body = texts(at.markdown)
+    assert "1 adet domates — envanterdekinin tarihi geçmiş" in body
+    assert "birim uyuşmuyor" not in body
+    en = run_app("en", page="recipes")
+    assert "the stock is past its expiry date" in texts(en.markdown)
+
+
 def test_recipe_card_explains_priority_with_expiring_ingredient(cook_setup):
     fake_inv.reset()
     fake_inv.add_ingredient("egg", 6, "piece")
