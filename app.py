@@ -1466,6 +1466,7 @@ def render_event_analytics(events: list[dict]) -> None:
             colors={"used": colors["used"], "wasted": colors["wasted"]},
             date_label_fn=date_text,
             integer_axis=True,
+            fill_period=period,
         ), alt_text=title)
         st.dataframe(
             [{t("col_date"): period_date(r["date"]), t("col_type"): translate_event_type(r["type"]),
@@ -1488,6 +1489,7 @@ def render_event_analytics(events: list[dict]) -> None:
                 value_label=translate_unit(unit),
                 colors={"used": colors["used"], "wasted": colors["wasted"]},
                 date_label_fn=date_text,
+                fill_period=period,
             ), alt_text=title)
             st.dataframe(
                 [{t("col_date"): period_date(r["date"]), t("col_type"): translate_event_type(r["type"]),

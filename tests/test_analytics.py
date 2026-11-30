@@ -356,3 +356,18 @@ def test_period_chart_integer_axis_for_counts():
     rows = [{"date": "2026-11-29", "type": "used", "unit": "events", "quantity": 3}]
     axis = period_chart(rows, "events", integer_axis=True).to_dict()["encoding"]["y"]["axis"]
     assert axis["tickMinStep"] == 1 and axis["format"] == "d"
+
+
+def test_period_chart_fills_empty_days_and_weeks_on_axis():
+    """Kayıtsız dönem eksende görünmeli: 16 Kas haftasının yanında 30 Kas haftası durmasın."""
+    from fridgemind.analytics import period_chart
+    rows = [{"date": "2026-11-16", "type": "used", "unit": "l", "quantity": 0.5},
+            {"date": "2026-11-30", "type": "used", "unit": "l", "quantity": 1.0}]
+    weekly = period_chart(rows, "l", fill_period="week").to_dict()
+    assert weekly["encoding"]["x"]["scale"]["domain"] == ["2026-11-16", "2026-11-23", "2026-11-30"]
+    assert len(weekly["data"]["values"]) == 2                       # boş hafta veri değil, yalnız eksende
+    daily = period_chart([dict(r, date=d) for r, d in zip(rows, ("2026-11-06", "2026-11-09"))], "l",
+                         fill_period="day", date_label_fn=lambda d: d[-2:]).to_dict()
+    assert daily["encoding"]["x"]["scale"]["domain"] == ["06", "07", "08", "09"]
+    plain = period_chart(rows, "l").to_dict()                       # fill_period yoksa eski davranış
+    assert plain["encoding"]["x"]["scale"]["domain"] == ["2026-11-16", "2026-11-30"]
