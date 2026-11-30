@@ -182,6 +182,8 @@ UI_STRINGS = {
     "deducted": {"tr": "Düşülenler: {items}", "en": "Deducted: {items}", "de": "Abgezogen: {items}"},
     "nothing_deducted": {"tr": "Envanterden bir şey düşülmedi", "en": "Nothing was deducted from the inventory", "de": "Nichts wurde vom Inventar abgezogen"},
     "show_more_history": {"tr": "Daha fazla göster ({n} kayıt daha)", "en": "Show more ({n} more entries)", "de": "Mehr anzeigen ({n} weitere Einträge)"},
+    "allergen_contains": {"tr": "Alerjen içeriyor: {items}", "en": "Contains allergens: {items}", "de": "Enthält Allergene: {items}"},
+    "allergen_dialog_warning": {"tr": "Dikkat: bu tarif alerjilerinde olan malzeme içeriyor: {items}. Bu yüzden tarif önerilerinde gizleniyor.", "en": "Warning: this recipe contains ingredients from your allergies: {items}. That is why it is hidden from recipe suggestions.", "de": "Achtung: Dieses Rezept enthält Zutaten aus deinen Allergien: {items}. Deshalb wird es bei den Rezeptvorschlägen ausgeblendet."},
     "week_of": {
         "tr": "{date} haftası",
         "en": "Week of {date}",

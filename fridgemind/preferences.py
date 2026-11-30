@@ -261,6 +261,17 @@ def fits_diet(recipe: dict, diet: str) -> bool:
     return _DIET_LEVEL[recipe_diet(recipe)] <= _DIET_LEVEL[_validate_diet(diet)]
 
 
+def allergens_in(recipe: dict, prefs: Preferences) -> list[str]:
+    """
+    Tarifin alerjen içeren malzemeleri (tarifteki anahtarlar, sırasıyla). filter_recipes ile
+    aynı eşleşme. Tarif sayfası bu tarifleri gizler; favoriler ve geçmiş gibi tarifi
+    önceden kaydedilmiş yerler bununla uyarı gösterir.
+    """
+    allergies = [a for a in prefs.allergies if normalize_term(a)]
+    return [i for i in (recipe.get("ingredients") or [])
+            if any(_ingredient_mentions(i, term) for term in allergies)]
+
+
 def filter_recipes(recipes, prefs: Preferences, include_disliked: bool = False):
     """
     (gösterilecek tarifler, gizlenen tarif sayısı) döndürür.

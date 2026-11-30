@@ -847,6 +847,19 @@ def default_servings() -> int:
         return prefs_store.DEFAULT_SERVINGS
 
 
+def recipe_allergens(recipe: dict) -> list[str]:
+    """
+    Tarifteki alerjen malzemeler (Tercihler'deki alerjilere göre). Tarif sayfası bu
+    tarifleri gizler; favoriler, geçmiş ve pişirme penceresi bununla uyarı gösterir.
+    """
+    try:
+        prefs = prefs_store.get_preferences()
+    except Exception:
+        logger.exception("Tercihler okunamadı")
+        return []
+    return prefs_store.allergens_in(recipe, prefs)
+
+
 def favorite_ids() -> set:
     try:
         return {f["recipe_id"] for f in cook_store.get_favorites()}
@@ -882,6 +895,10 @@ def _amount_text(value, unit) -> str:
 
 def cook_dialog_body(recipe: dict, servings_default: int) -> None:
     st.markdown(f"**{translate_recipe(recipe['name'])}**")
+    allergens = recipe_allergens(recipe)
+    if allergens:
+        st.error(t("allergen_dialog_warning").format(items=", ".join(translate_ingredients(allergens))),
+                 icon=":material/warning:")
     servings = st.number_input(t("field_servings"), min_value=prefs_store.MIN_SERVINGS,
                                max_value=prefs_store.MAX_SERVINGS, value=servings_default, step=1,
                                key="cook_servings")
@@ -1494,7 +1511,13 @@ if page == "cooked":
                 with st.container(border=True):
                     name_col, cook_col, del_col = st.columns([3, 1.2, 1.4], vertical_alignment="center")
                     name_col.markdown(f"**{translate_recipe(fav['recipe_name'])}**")
-                    if recipe is not None:
+                    allergens = recipe_allergens(recipe) if recipe is not None else []
+                    if allergens:
+                        # Alerjen her şeyden önce gelir: tarif sayfasında bu tarif gizli.
+                        name_col.markdown(":red[:material/warning: **"
+                                          + t("allergen_contains").format(items=", ".join(translate_ingredients(allergens)))
+                                          + "**]")
+                    elif recipe is not None:
                         # Şimdi pişirilebilir mi? Tarif kartlarıyla ve pişirme penceresiyle aynı hesap.
                         short = recipe_shortages(recipe, name_shortages(recipe, ingredients), ingredients, servings_now)
                         if short:
@@ -1537,6 +1560,11 @@ if page == "cooked":
                         cook_col.button(t("cook_again"), key=f"hist_cook_{entry['id']}", icon=":material/replay:",
                                         width="stretch", on_click=request_cook,
                                         args=(entry["recipe_id"], entry["servings"]))
+                    allergens = recipe_allergens(recipe) if recipe is not None else []
+                    if allergens:
+                        st.markdown(":red[:material/warning: "
+                                    + t("allergen_contains").format(items=", ".join(translate_ingredients(allergens)))
+                                    + "]")
                     items = deducted.get(entry["id"], [])
                     st.caption(t("deducted").format(items=", ".join(
                         f"{fmt_qty(i['amount'])} {translate_unit(i['unit'])} {translate_ingredient(i['name'])}"

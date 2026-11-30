@@ -266,3 +266,11 @@ def test_scale_servings_keeps_units_of_structured_quantities():
     scaled = scale_servings(base, 3)
     assert scaled["quantities"] == {"egg": {"amount": 3, "unit": "piece"}, "milk": {"amount": 300, "unit": "ml"}}
     assert base["quantities"]["egg"]["amount"] == 2
+
+
+def test_allergens_in_lists_matching_ingredients_like_filter_recipes():
+    dish = recipe(1, "egg", "tomato", "pepper")
+    assert preferences.allergens_in(dish, Preferences(allergies={"Eier"})) == ["egg"]       # başka dil, çoğul
+    assert preferences.allergens_in(dish, Preferences(allergies={"domates", "Biber"})) == ["tomato", "pepper"]
+    assert preferences.allergens_in(dish, Preferences(dislikes={"egg"})) == []             # sevilmeyen alerji değil
+    assert preferences.allergens_in(dish, Preferences()) == []
