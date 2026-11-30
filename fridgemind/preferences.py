@@ -115,6 +115,13 @@ CATEGORY_TERMS = {"et": ET_URUNLERI, "meat": ET_URUNLERI, "fleisch": ET_URUNLERI
                   "milchprodukte": SUT_URUNLERI, "laktoz": SUT_URUNLERI, "lactose": SUT_URUNLERI,
                   "laktose": SUT_URUNLERI,
                   "gluten": GLUTENLI}
+# Aynı grubun farklı dillerdeki adları tek bir anahtarla saklanır ("süt ürünleri" ve "dairy" iki
+# kez eklenmesin) ve ekranda seçili dilde gösterilir (translations.translate_preference).
+GROUP_KEYS = {"et": "meat", "meat": "meat", "fleisch": "meat",
+              "balık": "fish", "fish": "fish", "fisch": "fish",
+              "süt ürünleri": "dairy", "süt ürünü": "dairy", "dairy": "dairy", "milchprodukte": "dairy",
+              "laktoz": "dairy", "lactose": "dairy", "laktose": "dairy",
+              "gluten": "gluten"}
 
 
 def _known_names() -> dict:
@@ -187,7 +194,8 @@ def get_preferences() -> Preferences:
         row = conn.execute("SELECT diet, servings FROM user_preferences WHERE id = 1").fetchone()
         prefs = Preferences(diet=row["diet"], servings=row["servings"]) if row else Preferences()
         for item in conn.execute("SELECT name, kind FROM preference_ingredients"):
-            (prefs.allergies if item["kind"] == "alerji" else prefs.dislikes).add(item["name"])
+            # Eski kayıtlar ("et", "süt ürünleri") de güncel anahtarla döner: listede tek satır.
+            (prefs.allergies if item["kind"] == "alerji" else prefs.dislikes).add(_stored_key(item["name"]))
         return prefs
     finally:
         conn.close()
@@ -216,6 +224,8 @@ def canonical_term(name) -> str:
     term = normalize_term(name)
     if not term:
         raise PreferenceError("Malzeme adı boş olamaz.")
+    if term in GROUP_KEYS:
+        return GROUP_KEYS[term]
     keys = term_keys(term)
     if len(keys) == 1 and term not in CATEGORY_TERMS:
         return next(iter(keys))
@@ -243,14 +253,27 @@ def add_ingredient(name, kind) -> None:
         conn.close()
 
 
+def _stored_key(name: str) -> str:
+    try:
+        return canonical_term(name)
+    except PreferenceError:
+        return name
+
+
 def remove_ingredient(name, kind) -> bool:
-    """Malzemeyi listeden çıkarır; silinecek kayıt yoksa False."""
+    """
+    Malzemeyi listeden çıkarır; silinecek kayıt yoksa False. Aynı anahtara çıkan eski
+    kayıtlar da silinir ("meat" silinince eskiden kaydedilmiş "et" de gider).
+    """
     kind = _validate_kind(kind)
     term = canonical_term(name)
     conn = _connect()
     try:
-        cur = conn.execute("DELETE FROM preference_ingredients WHERE name = ? AND kind = ?", (term, kind))
-        return cur.rowcount > 0
+        names = [r["name"] for r in conn.execute("SELECT name FROM preference_ingredients WHERE kind = ?", (kind,))
+                 if _stored_key(r["name"]) == term]
+        conn.executemany("DELETE FROM preference_ingredients WHERE name = ? AND kind = ?",
+                         [(n, kind) for n in names])
+        return bool(names)
     finally:
         conn.close()
 

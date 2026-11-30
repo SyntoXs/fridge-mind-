@@ -841,6 +841,22 @@ def _lookup_ingredient(folded: str, lang: str):
     return None
 
 
+# Tercihlerdeki grup anahtarlarının ekrandaki adları (preferences.GROUP_KEYS)
+PREFERENCE_GROUP_LABELS = {
+    "meat": {"tr": "et", "en": "meat", "de": "Fleisch"},
+    "dairy": {"tr": "süt ürünleri", "en": "dairy", "de": "Milchprodukte"},
+    "gluten": {"tr": "gluten", "en": "gluten", "de": "Gluten"},
+}
+
+
+def translate_preference(name: str) -> str:
+    """Tercih listesindeki ad: grup anahtarı ("dairy") ya da malzeme; seçili dilde."""
+    labels = PREFERENCE_GROUP_LABELS.get(name)
+    if labels:
+        return labels.get(get_language(), labels["en"])
+    return translate_ingredient(name)
+
+
 def translate_ingredients(names: list[str]) -> list[str]:
     """Malzeme listesini toplu çevirir."""
     return [translate_ingredient(n) for n in names]
