@@ -880,6 +880,22 @@ def test_recipe_card_lists_scaled_amounts_and_unit_mismatch(cook_setup):
     assert recipe_titles(at) == [] and "Bu filtreye uyan tarif yok." in texts(at.info)
 
 
+def test_recipe_cards_sorted_by_quantity_shortages_and_title_shows_status(monkeypatch):
+    """Motor yalnız adlara bakar; 2 yumurtayla 4 yumurtalı tarif üstte kalıp "%100" görünmesin."""
+    def recipe(rid, name, eggs):
+        return {"id": rid, "name": name, "ingredients": ["egg"], "instructions": ["Cook"],
+                "preparation_minutes": 10, "servings": 2, "quantities": {"egg": {"amount": eggs, "unit": "piece"}}}
+    monkeypatch.setattr(fakes.recipe_engine, "load_recipes",
+                        lambda *a, **k: [recipe(1, "Big Omelette", 4), recipe(2, "Small Omelette", 1)])
+    fake_inv.add_ingredient("egg", 2, "piece")
+    at = run_app("tr", page="recipes")
+    labels = [e.label for e in at.expander]
+    assert recipe_titles(at) == ["Small Omelette", "Big Omelette"]           # motorda id 1 öndeydi
+    assert labels[0].endswith("Eşleşme: 100% · hepsi var")
+    assert labels[1].endswith("Eşleşme: 100% · 1 eksik/yetersiz")
+    assert "2 tarif bulundu · 1 tanesi için bütün malzemeler var" in texts(at.caption)
+
+
 def test_recipe_card_explains_priority_with_expiring_ingredient(cook_setup):
     fake_inv.reset()
     fake_inv.add_ingredient("egg", 6, "piece")
