@@ -940,6 +940,21 @@ def render_recipe_actions(recipe: dict, favorites: set, key_prefix: str) -> None
 
 
 RECIPES_PAGE_SIZE = 10   # tarif sayfası ilk 10 kartı gösterir; "Daha fazla göster" 10'ar ekler
+HISTORY_PAGE_SIZE = 10   # Pişirdiklerim > Geçmiş için aynı
+
+
+def reset_history_limit() -> None:
+    st.session_state["history_limit"] = HISTORY_PAGE_SIZE
+
+
+def show_more_history() -> None:
+    st.session_state["history_limit"] = st.session_state.get("history_limit", HISTORY_PAGE_SIZE) + HISTORY_PAGE_SIZE
+
+
+def name_shortages(recipe: dict, stock: list) -> dict:
+    """Tarif motorundaki gibi yalnız adlara bakan eksikler (miktarsız tarifler için yedek)."""
+    available = {i["name"] for i in stock if float(i.get("quantity") or 0) > 0}
+    return {"missing_ingredients": [n for n in recipe.get("ingredients", []) if n not in available]}
 
 
 def reset_recipe_limit() -> None:
@@ -1446,6 +1461,7 @@ if page == "cooked":
     try:
         all_recipes = {str(r["id"]): r for r in load_recipes()}
         favorites_list = cook_store.get_favorites()
+        servings_now = default_servings()
     except Exception as exc:
         logger.exception("Pişirdiklerim okunamadı")
         st.error(f"{t('history_error')}: {exc}", icon=":material/error:")
@@ -1465,6 +1481,15 @@ if page == "cooked":
                 with st.container(border=True):
                     name_col, cook_col, del_col = st.columns([3, 1.2, 1.4], vertical_alignment="center")
                     name_col.markdown(f"**{translate_recipe(fav['recipe_name'])}**")
+                    if recipe is not None:
+                        # Şimdi pişirilebilir mi? Tarif kartlarıyla ve pişirme penceresiyle aynı hesap.
+                        short = recipe_shortages(recipe, name_shortages(recipe, ingredients), ingredients, servings_now)
+                        if short:
+                            name_col.markdown(":orange[:material/shopping_cart: "
+                                              + t("fav_missing").format(items=", ".join(translate_ingredients(short)))
+                                              + "]")
+                        else:
+                            name_col.markdown(f":green[:material/check_circle: {t('fav_ready')}]")
                     if recipe is None:
                         cook_col.caption(t("recipe_not_found"))
                     else:
@@ -1476,13 +1501,16 @@ if page == "cooked":
                                    args=(fav["recipe_id"], fav["recipe_name"]))
         with hist_tab:
             choice = st.segmented_control(t("history_filter"), options=["7", "30", "all"], default="all",
-                                          required=True, key="history_days",
+                                          required=True, key="history_days", on_change=reset_history_limit,
                                           format_func=lambda o: {"7": t("last_7_days"), "30": t("last_30_days"),
                                                                  "all": t("all_time")}[o])
             entries = cook_store.get_history(None if choice == "all" else int(choice))
             if not entries:
                 st.caption(t("no_history"))
-            for entry in entries:
+            history_limit = st.session_state.get("history_limit", HISTORY_PAGE_SIZE)
+            shown_entries = entries[:history_limit]
+            deducted = cook_store.get_history_items([e["id"] for e in shown_entries])
+            for entry in shown_entries:
                 recipe = all_recipes.get(entry["recipe_id"])
                 with st.container(border=True):
                     date_col, name_col, serv_col, cook_col = st.columns([1.4, 2.6, 1, 1.4],
@@ -1496,4 +1524,11 @@ if page == "cooked":
                         cook_col.button(t("cook_again"), key=f"hist_cook_{entry['id']}", icon=":material/replay:",
                                         width="stretch", on_click=request_cook,
                                         args=(entry["recipe_id"], entry["servings"]))
+                    items = deducted.get(entry["id"], [])
+                    st.caption(t("deducted").format(items=", ".join(
+                        f"{fmt_qty(i['amount'])} {translate_unit(i['unit'])} {translate_ingredient(i['name'])}"
+                        for i in items)) if items else t("nothing_deducted"))
+            if len(entries) > history_limit:
+                st.button(t("show_more_history").format(n=min(HISTORY_PAGE_SIZE, len(entries) - history_limit)),
+                          key="show_more_history", icon=":material/expand_more:", on_click=show_more_history)
         render_cook_dialog(all_recipes)

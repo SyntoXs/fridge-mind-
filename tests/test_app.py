@@ -886,6 +886,43 @@ def test_recipe_card_explains_priority_with_expiring_ingredient(cook_setup):
     assert "Tüm malzemeler mevcut!" in texts(at.success)                   # miktarlar da yetiyor
 
 
+# --- Pişirdiklerim: favori durumu, düşülenler, geçmişte sayfalama ---
+def test_favorites_show_whether_recipe_can_be_cooked_now(cook_setup):
+    history = cook_setup
+    history.toggle_favorite(COOK_RECIPE)
+    at = run_app("tr", page="cooked")
+    assert ":green[:material/check_circle: Bütün malzemeler var]" in texts(at.markdown)
+    fake_inv.reset()
+    fake_inv.add_ingredient("egg", 6, "piece")                              # domates yok
+    at = run_app("tr", page="cooked")
+    assert "Eksik: domates" in texts(at.markdown)
+
+
+def test_history_rows_show_deducted_items(cook_setup):
+    history = cook_setup
+    history.cook_recipe(COOK_RECIPE, 2)
+    at = run_app("tr", page="cooked")
+    assert "Düşülenler: 2 adet yumurta, 1 adet domates" in texts(at.caption)
+
+
+def test_history_shows_ten_entries_then_show_more(cook_setup):
+    history = cook_setup
+    import sqlite3
+    conn = sqlite3.connect(history.DB_PATH)
+    conn.execute("UPDATE ingredients SET quantity = 100")
+    conn.commit()
+    conn.close()
+    for _ in range(12):
+        history.cook_recipe(COOK_RECIPE, 2)
+    at = run_app("tr", page="cooked")
+    assert sum(1 for b in at.button if (b.key or "").startswith("hist_cook_")) == 10
+    more = next(b for b in at.button if b.key == "show_more_history")
+    assert "2 kayıt daha" in more.label
+    more.click().run()
+    assert sum(1 for b in at.button if (b.key or "").startswith("hist_cook_")) == 12
+    assert not any(b.key == "show_more_history" for b in at.button)
+
+
 # --- Dönemsel grafik: malzeme seçimi ---
 def test_period_section_counts_events_by_default_and_quantity_for_one_ingredient():
     egg = fake_inv.add_ingredient("egg", 10, "piece")

@@ -260,6 +260,28 @@ def get_history(days=None) -> list[dict]:
         return [dict(r) for r in conn.execute(sql, params)]
 
 
+def get_history_items(history_ids) -> dict:
+    """
+    Pişirmelerde envanterden düşülenler: {history_id: [{"name", "amount", "unit"}]}.
+    Bir malzeme birden çok stok satırından düşülmüşse (aynı birimde) toplanır;
+    hiçbir şey düşülmemiş pişirme (eksiklere rağmen, envanter boş) boş liste alır.
+    """
+    ids = [int(i) for i in history_ids]
+    result = {i: [] for i in ids}
+    if not ids:
+        return result
+    placeholders = ",".join("?" * len(ids))
+    with _connection() as conn:
+        rows = conn.execute(
+            f"SELECT history_id, ingredient_name, unit, SUM(amount_used) AS amount, MIN(id) AS first "
+            f"FROM cooking_history_items WHERE history_id IN ({placeholders}) "
+            f"GROUP BY history_id, ingredient_name, unit ORDER BY history_id, first", ids).fetchall()
+    for r in rows:
+        result[r["history_id"]].append({"name": r["ingredient_name"], "amount": round(r["amount"], 3),
+                                        "unit": r["unit"]})
+    return result
+
+
 # --------------------------------------------------------------- favoriler
 def is_favorite(recipe_id) -> bool:
     with _connection() as conn:
