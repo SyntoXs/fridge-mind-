@@ -118,12 +118,54 @@ def _receipt_image(path, angle=0.0):
 
 
 def test_deskew_finds_rotation_angle(tmp_path):
-    import cv2
-    image = cv2.imread(str(_receipt_image(tmp_path / "eğik.png", angle=3.0)))
+    # Türkçe karakterli adlar bilerek korunuyor: Windows'ta cv2.imread bunları açamıyordu.
+    image = rr.load_image(_receipt_image(tmp_path / "eğik.png", angle=3.0))
     _, angle = rr.deskew(image)
     assert math.isclose(angle, -3.0, abs_tol=0.5)
-    _, flat = rr.deskew(cv2.imread(str(_receipt_image(tmp_path / "düz.png"))))
+    _, flat = rr.deskew(rr.load_image(_receipt_image(tmp_path / "düz.png")))
     assert abs(flat) <= 0.5
+
+
+@pytest.mark.parametrize("folder, name", [
+    ("", "receipt.png"),                       # ASCII
+    ("", "market_fişi.png"),                   # Türkçe karakterli dosya adı
+    ("Çağrı Masaüstü", "alışveriş.png"),       # Türkçe karakterli klasör
+])
+def test_load_image_reads_ascii_and_turkish_paths(tmp_path, folder, name):
+    directory = tmp_path / folder
+    directory.mkdir(exist_ok=True)
+    image = rr.load_image(_receipt_image(directory / name))
+    assert image is not None and image.ndim == 3 and image.shape[2] == 3
+
+
+@pytest.mark.parametrize("content, error_word", [(b"", "boş"), (b"bu bir resim degil", "açılamadı")])
+def test_load_image_rejects_empty_and_corrupt_files(tmp_path, content, error_word):
+    path = tmp_path / "bozuk_fiş.jpg"
+    path.write_bytes(content)
+    with pytest.raises(rr.ReceiptImageError, match=error_word):
+        rr.load_image(path)
+
+
+def test_load_image_rejects_missing_file(tmp_path):
+    with pytest.raises(rr.ReceiptImageError):
+        rr.load_image(tmp_path / "olmayan_fiş.png")
+
+
+def test_read_receipt_does_not_depend_on_cv2_imread(tmp_path, monkeypatch):
+    """Windows'ta cv2.imread Türkçe yolda None döndürür; fiş okuma yine çalışmalı."""
+    import cv2
+    real_imread = cv2.imread
+
+    def windows_like_imread(path, *args):
+        return None if not str(path).isascii() else real_imread(path, *args)
+    monkeypatch.setattr(cv2, "imread", windows_like_imread)
+    def box(y):
+        return [[20, y], [220, y], [220, y + 30], [20, y + 30]]
+    monkeypatch.setattr(rr, "_reader", lambda: FakeReader([(box(60), "YUMURTA 10LU", 0.9)]))
+    folder = tmp_path / "Çağrı"
+    folder.mkdir()
+    result = rr.read_receipt(_receipt_image(folder / "eğik_fiş.png", angle=2.0))
+    assert [(i["name"], i["quantity"]) for i in result["items"]] == [("egg", 10)]
 
 
 class FakeReader:
@@ -172,7 +214,8 @@ MODELS = Path.home() / ".EasyOCR" / "model"
 
 
 @pytest.mark.skipif(not rr.is_available() or not (MODELS / "latin_g2.pth").exists(),
-                    reason="EasyOCR ya da okuma modelleri yok")
+                    reason="EasyOCR kurulu değil ya da okuma modelleri indirilmemiş (~/.EasyOCR/model); "
+                           "uygulamada bir kez fiş okutunca modeller iner (~100 MB)")
 def test_real_ocr_reads_tilted_receipt(tmp_path):
     result = rr.read_receipt(_receipt_image(tmp_path / "gercek.png", angle=2.0))
     names = {(i["name"], i["quantity"], i["unit"]) for i in result["items"]}

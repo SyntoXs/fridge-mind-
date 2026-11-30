@@ -216,15 +216,38 @@ def is_available() -> bool:
     return importlib.util.find_spec("easyocr") is not None
 
 
+def load_image(image_path):
+    """
+    Görüntüyü BGR dizisi olarak açar. cv2.imread yerine dosya baytları okunup
+    cv2.imdecode ile çözülür: Windows'ta cv2.imread Türkçe karakterli yolları
+    ("market_fişi.png", "C:\\Users\\Çağrı\\...") açamıyor ve None döndürüyor.
+    (ultralytics yalnız Windows'ta cv2.imread'i kendi sürümüyle değiştirdiği için
+    sorun ancak görüntü tanıma modülü yüklenmemişse görünüyordu; bu fonksiyon o yan
+    etkiye bağlı değil.) Dosya yoksa, boşsa ya da resim değilse ReceiptImageError.
+    """
+    import cv2
+    import numpy as np
+    try:
+        data = np.fromfile(str(image_path), dtype=np.uint8)
+    except (OSError, ValueError) as exc:
+        raise ReceiptImageError(f"Fiş görüntüsü açılamadı: {image_path}") from exc
+    if data.size == 0:
+        raise ReceiptImageError(f"Fiş görüntüsü boş: {image_path}")
+    try:
+        image = cv2.imdecode(data, cv2.IMREAD_COLOR)
+    except cv2.error as exc:
+        raise ReceiptImageError(f"Fiş görüntüsü açılamadı: {image_path}") from exc
+    if image is None:
+        raise ReceiptImageError(f"Fiş görüntüsü açılamadı: {image_path}")
+    return image
+
+
 def read_receipt(image_path) -> dict:
     """
     Fiş fotoğrafını okur: {"items", "unknown", "lines", "angle"}.
     Görüntü açılamazsa ReceiptImageError, EasyOCR yoksa ReceiptReaderUnavailableError.
     """
-    import cv2
-    image = cv2.imread(str(image_path))
-    if image is None:
-        raise ReceiptImageError(f"Fiş görüntüsü açılamadı: {image_path}")
+    image = load_image(image_path)
     fixed, angle = deskew(image)
     lines = group_lines(_reader().readtext(fixed))
     return {**parse_receipt(lines), "lines": lines, "angle": angle}
