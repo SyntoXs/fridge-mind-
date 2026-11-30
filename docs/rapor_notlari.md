@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 437/437 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29). Tercihler sayfası yeni özelliklerle birlikte yeniden kontrol edildi (bkz. §30). `requirements.txt`'teki watchdog sürümünün Windows ve Linux'ta Streamlit ile çakışması düzeltildi (bkz. §31). Pişirdiklerim sayfası yeniden kontrol edildi; dil değişince seçili sekmenin kaybolması düzeltildi (bkz. §32). Fotoğraf sayfasına market fişi okuma (OCR) eklendi (bkz. §33). Fotoğraf sayfası kontrol edildi: kaynak seçimi sekmeye çevrildi ve sekme tıklamalarının sıfırlanması (Pişirdiklerim'de de) düzeltildi (bkz. §34). Envanter sayfası kontrol edildi; stok mesajı, yerel ondalık ve tarih biçimi, Durum sütunu ve hata mesajlarının çevirisi eklendi (bkz. §35). 1. kişinin Windows testinde bulduğu Türkçe karakterli dosya yolu sorunu fiş okumada düzeltildi (bkz. §36). Tarif önerileri sayfasına özet, filtre, sayfalama, miktarlı malzeme listesi ve öncelik açıklaması eklendi (bkz. §37). Pişirdiklerim sayfasına favori durumu, geçmişte düşülenler ve sayfalama eklendi (bkz. §38). Analiz sayfası yeniden kontrol edildi; grafiklerde yerel ondalık düzeltildi (bkz. §39). Envanter sayfası ikinci kez kontrol edildi; yeni sorun bulunmadı (bkz. §40). Tercihler sayfasının diğer sayfalarla etkileşimi kontrol edildi; favorilerde, geçmişte ve pişirme penceresinde alerjen uyarısı eklendi (bkz. §41). Analiz sayfası dördüncü kez kontrol edildi; en çok pişirilen tarifler grafiğinde çubukların üst üste binmesi düzeltildi (bkz. §42). Fotoğraf sayfası kaydetmeye kadar uçtan uca kontrol edildi; kayıttan hemen sonra çıkan çelişen mesaj kaldırıldı ve fişte miktarın okunduğu satır gösteriliyor (bkz. §43). Tarif önerileri sayfası yeniden kontrol edildi; kartlar miktara göre eksik sayısıyla sıralanıyor ve başlıkta durum yazıyor (bkz. §44).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 438/438 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29). Tercihler sayfası yeni özelliklerle birlikte yeniden kontrol edildi (bkz. §30). `requirements.txt`'teki watchdog sürümünün Windows ve Linux'ta Streamlit ile çakışması düzeltildi (bkz. §31). Pişirdiklerim sayfası yeniden kontrol edildi; dil değişince seçili sekmenin kaybolması düzeltildi (bkz. §32). Fotoğraf sayfasına market fişi okuma (OCR) eklendi (bkz. §33). Fotoğraf sayfası kontrol edildi: kaynak seçimi sekmeye çevrildi ve sekme tıklamalarının sıfırlanması (Pişirdiklerim'de de) düzeltildi (bkz. §34). Envanter sayfası kontrol edildi; stok mesajı, yerel ondalık ve tarih biçimi, Durum sütunu ve hata mesajlarının çevirisi eklendi (bkz. §35). 1. kişinin Windows testinde bulduğu Türkçe karakterli dosya yolu sorunu fiş okumada düzeltildi (bkz. §36). Tarif önerileri sayfasına özet, filtre, sayfalama, miktarlı malzeme listesi ve öncelik açıklaması eklendi (bkz. §37). Pişirdiklerim sayfasına favori durumu, geçmişte düşülenler ve sayfalama eklendi (bkz. §38). Analiz sayfası yeniden kontrol edildi; grafiklerde yerel ondalık düzeltildi (bkz. §39). Envanter sayfası ikinci kez kontrol edildi; yeni sorun bulunmadı (bkz. §40). Tercihler sayfasının diğer sayfalarla etkileşimi kontrol edildi; favorilerde, geçmişte ve pişirme penceresinde alerjen uyarısı eklendi (bkz. §41). Analiz sayfası dördüncü kez kontrol edildi; en çok pişirilen tarifler grafiğinde çubukların üst üste binmesi düzeltildi (bkz. §42). Fotoğraf sayfası kaydetmeye kadar uçtan uca kontrol edildi; kayıttan hemen sonra çıkan çelişen mesaj kaldırıldı ve fişte miktarın okunduğu satır gösteriliyor (bkz. §43). Tarif önerileri sayfası yeniden kontrol edildi; kartlar miktara göre eksik sayısıyla sıralanıyor ve başlıkta durum yazıyor (bkz. §44). 1. kişinin model değerlendirme raporuna göre fotoğraf onay formuna zayıf sınıf ve düşük güven uyarıları eklendi (bkz. §45).
 
 ---
 
@@ -2259,6 +2259,68 @@ Commit: `5f7ed443` (birleştirme: `75b68d22`).
 
 **Kalan işler:**
 - Sunum sayfasının güncellenmesi (miktara göre sıralama; 4. kişi 261, toplam 437).
+- 1. kişinin Windows'ta `git pull` sonrası `python -m pytest tests/test_receipt_reader.py -v -rs` ve `python -m pytest` çalıştırması; bir fiş okutup gerçek OCR'ı denemesi (modeller iner); sonuca göre Windows onayı (§36).
+- Gerçek bir market fişiyle deneme.
+- Ekibin fiş okuma özelliğinden haberdar edilmesi (kitapçıkta olmayan ek özellik; OCR görüntü işleme olduğu için 1. kişinin alanına yakın).
+- Sunum öncesi her bilgisayarda bir kez fiş okutulması (okuma modelleri ~100 MB iner).
+- 100 tarife eklenen miktarların bir ekip üyesi (tercihen 3. kişi) tarafından gözden geçirilmesi (tarif kartlarında da görünüyor).
+- 2. kişinin, branch'ine eklenen yeni tablolardan (`user_preferences`, `preference_ingredients`, `cooking_history`, `cooking_history_items`, `favorites`) ve `InsufficientIngredientsError`'dan haberdar edilmesi ve `git pull` yapması; envanter mesajlarının arayüzde çevrildiğini bilmesi (mesaj metni değişirse `explain_error`'daki eşleşme de güncellenmeli).
+- 3. kişinin, branch'ine eklenen tarif genişletmesi, ayrıntılı adımlar ve miktarlardan haberdar edilmesi ve `git pull` yapması.
+- Yeni tarif adımlarının, sürelerinin ve çevirilerinin (Türkçe ve Almanca) bir ekip üyesi tarafından gözden geçirilmesi.
+- Sunum sayfasının ve güncelleme sayfasının, paylaşılmadıysa, Paylaş menüsünden ekiple paylaşılması (§16, §17).
+- 2. ve 3. kişinin güncelleme sayfasındaki adımları uygulaması (`git pull`, `python -m pip install -r requirements.txt`), henüz yapmadılarsa.
+
+## 45. 1. kişinin model raporu: fotoğraf onay formunda uyarılar (30 Kasım 2026)
+
+### 45.1 Rapor
+
+1. kişi, YOLO modelinin eğitim sürecini, performansını ve sınırlamalarını anlatan bir değerlendirme raporu paylaştı (29.11.2026). Özet:
+- **Yazılım tarafı tamam:** CV modülünün 37 testi Windows'ta geçiyor; model yükleme, tespit, sayım, mükerrer kutu ayıklama ve veri sözleşmesi çalışıyor.
+- **Model performansı yetersiz:** V2 (entegre model) ortak test setinde precision %36,1, recall %46,3, mAP@50 %41,6. Sınıf bazında mAP@50: domates %0,98, yumurta %2,83, havuç %18,2, muz %29,6; patates %90,5 ve brokoli %89,8.
+- **Manuel test:** 7 örnek görüntüde yalnız patates ve brokoli doğru bulundu; elma, muz, havuç ve yumurta hiç algılanmadı, domates havuç olarak algılandı.
+- **Olası nedenler:** sınıf dengesizliği (ilk veri setinde 26.521 patates nesnesine karşı 24 muz, 30 havuç), veri setleri arası görüntü farkları, benzer görünen ürünler, CPU'da eğitim. Domatesin validation (%76,2) ile test (%0,98) arasındaki farkının nedeni henüz bilinmiyor.
+- **Öneri:** V2 korunsun, sınırlamalar raporda açıkça yazılsın, V3 eğitimi zaman ve donanım olursa ayrı bir branch'te (`feature/model-v3`) yapılsın; kullanıcı onayı korunsun.
+
+Rapordaki metrikler `README_CV.md` ve sunum sayfasıyla karşılaştırıldı; aynı.
+
+### 45.2 Arayüzde yapılanlar
+
+Rapor (§14), modelin çıktısının kullanıcı onayı olmadan envantere yazılmaması gerektiğini vurguluyor. Onay formu zaten vardı; artık kullanıcıya neyi kontrol etmesi gerektiğini de söylüyor:
+
+| Değişiklik | Ayrıntı |
+|---|---|
+| Genel not | "Tespit edilen malzemeler" başlığının altında: model bir prototip; bazı ürünleri bulamayabilir ya da karıştırabilir; her satırı fotoğrafla karşılaştır, eksikleri elle ya da "Market fişi" sekmesinden ekle |
+| Zayıf sınıf uyarısı | Domates, yumurta, havuç ve muz satırlarında turuncu "Model bu malzemede sık yanılıyor; fotoğrafla karşılaştırıp adını kontrol et" (`WEAK_DETECTION_CLASSES`; ortak test setinde mAP@50 %30'un altındaki sınıflar) |
+| Düşük güven uyarısı | Güveni %50'nin altındaki tespitlerde "Düşük güven: model bu tespitten emin değil" (`LOW_CONFIDENCE = 0.5`; modelin kendi eşiği 0,25) |
+
+Uyarılar üç dilde. Görüntü tanıma modülüne (1. kişi) dokunulmadı; değişiklik yalnız arayüzde.
+
+Commit: `07f51e0e` (birleştirme).
+
+### 45.3 Doğrulama
+
+- **1 yeni test:** zayıf sınıf (domates), düşük güven (süt %34) ve uyarısız satır (brokoli %93) ayrı ayrı doğru işaretleniyor; genel not görünüyor; İngilizce metin.
+- `main`'deki testlerin hepsi geçti: **438/438** (1. kişi 37, 2. kişi 47, 3. kişi 92, 4. kişi 262).
+- Tarayıcıda gerçek modelle: `buzdolabi.jpg`'de yumurta (%35) iki uyarı, süt (%34) düşük güven uyarısı aldı; `test_images/fridge_test.png`'de brokoli (%93) uyarısız.
+
+### 45.4 `README_CV.md`'de eskimiş ifadeler (1. kişinin dosyası; değiştirilmedi)
+
+- 290. satır: "33 passed" ve "Clean-environment tests remain pending"; raporda 37/37 test ve temiz Windows ortamı testi tamam.
+- 279. satır: "live integration remains pending"; entegrasyon tamamlandı.
+- 360. satır: "final delivery is conditional on the pending checks"; 244. ve 352. satırlarda da "pending" ifadeleri.
+- Raporun bazı bölümleri README'de yok: V1'in kendi validation ve test sonuçları, sınıf bazlı validation tablosu, 7 görüntülük manuel test, sınıf başına eğitim örneği sayıları, V3 önerileri.
+
+### 45.5 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **438/438 geçti** |
+| Fotoğraf onay formu | Model sınırlamalarına göre uyarılar eklendi |
+
+**Kalan işler:**
+- Sunum sayfasının güncellenmesi (model uyarıları ve manuel test sonucu; 4. kişi 262, toplam 438).
+- 1. kişinin `README_CV.md`'deki eskimiş ifadeleri düzeltmesi ve değerlendirme raporunu depoya eklemesi (ya da 4. kişinin 1. kişinin branch'inde yapması) (§45.4).
 - 1. kişinin Windows'ta `git pull` sonrası `python -m pytest tests/test_receipt_reader.py -v -rs` ve `python -m pytest` çalıştırması; bir fiş okutup gerçek OCR'ı denemesi (modeller iner); sonuca göre Windows onayı (§36).
 - Gerçek bir market fişiyle deneme.
 - Ekibin fiş okuma özelliğinden haberdar edilmesi (kitapçıkta olmayan ek özellik; OCR görüntü işleme olduğu için 1. kişinin alanına yakın).
