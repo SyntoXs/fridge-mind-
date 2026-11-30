@@ -205,6 +205,15 @@ def test_manual_add_empty_name_shows_error():
     assert fake_inv.get_ingredients() == []
 
 
+def test_manual_add_rejects_zero_quantity():
+    """Envanter 0'ı kabul ediyor ama 0'lık satır listede görünmez; "eklendi" denmemeli."""
+    at = run_app("tr")
+    at.number_input(key="manual_qty").set_value(0.0)
+    at = submit_manual(at, "süt")
+    assert "Miktar sıfırdan büyük olmalı." in texts(at.error)
+    assert fake_inv.get_ingredients() == [] and "eklendi" not in texts(at.success)
+
+
 # --- Malzeme adı seçilen dilde yazılır, veritabanına İngilizce anahtar gider ---
 @pytest.mark.parametrize("lang, typed, key", [
     ("tr", "Domates", "tomato"), ("tr", "yumurta", "egg"), ("tr", "süt", "milk"),
@@ -213,6 +222,11 @@ def test_manual_add_empty_name_shows_error():
     ("de", "Milch", "milk"), ("tr", "kinoa", "kinoa"),
     ("tr", "Kıyma", "beef"), ("tr", "nohut", "chickpea"), ("tr", "Pırasa", "leek"),
     ("de", "Hackfleisch", "beef"), ("de", "Sahne", "cream"), ("en", "ground beef", "beef"),
+    # çoğul ve çekimli yazım: ayrı bir "tomaten" kaydı oluşmasın, tariflerle eşleşsin
+    ("de", "Tomaten", "tomato"), ("tr", "Tomaten", "tomato"), ("tr", "domatesler", "tomato"),
+    ("en", "eggs", "egg"), ("de", "Kartoffeln", "potato"), ("de", "Zwiebeln", "onion"),
+    ("de", "Äpfel", "apple"), ("de", "Möhren", "carrot"), ("tr", "soğanlar", "onion"),
+    ("en", "pasta", "pasta"), ("tr", "xyzabc", "xyzabc"),
 ])
 def test_manual_add_accepts_name_in_selected_language(lang, typed, key):
     at = submit_manual(run_app(lang), typed)
@@ -1157,6 +1171,20 @@ def test_photo_rows_warn_about_weak_classes_and_low_confidence(uploaded, monkeyp
     assert "Görüntü tanıma modeli bir prototip" in texts(at.caption)
     en = detect(run_app("en"))
     assert "The model often gets this ingredient wrong" in texts(en.markdown)
+
+
+def test_photo_row_name_edit_survives_language_change(uploaded):
+    """Kullanıcının düzelttiği ad (domates → süt) dil değişince tespitteki ada geri dönmemeli."""
+    at = detect(run_app("tr"))
+    k1 = photo_key(b"photo-1", 1)
+    at.text_input(key=f"{k1}_name_tr").set_value("yumurta").run()     # model "süt" demişti
+    at.sidebar.radio[0].set_value("en").run()
+    assert at.text_input(key=f"{k1}_name_en").value == "egg"
+    at.sidebar.radio[0].set_value("de").run()
+    assert at.text_input(key=f"{k1}_name_de").value == "Ei"
+    button(at, "save_confirmed").click()
+    at.run()
+    assert {i["name"] for i in fake_inv.get_ingredients()} == {"tomato", "egg"}
 
 
 def test_photo_confirmation_saves_only_confirmed_rows(uploaded):

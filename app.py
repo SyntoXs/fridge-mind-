@@ -416,9 +416,13 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
         with st.container(border=True):
             cols = st.columns([1.3, 3, 2, 2, 3])   # ilk sütun: "Confirm"/"Bestätigen" kesilmesin
             keep = cols[0].checkbox(t("confirm_item"), value=True, key=f"{key}_keep")
+            # Ad alanı dile bağlı anahtarla çizilir; kullanıcının düzenlediği ad dil değişince
+            # kaybolmasın diye anahtar (ör. "tomato") saklanır ve yeni dilde gösterilir.
+            edited = st.session_state.get(f"{key}_name_value")
             name = cols[1].text_input(t("field_name"),
-                                      value=translate_ingredient(det.get("name", "")),
+                                      value=translate_ingredient(det.get("name", "") if edited is None else edited),
                                       key=lang_key(f"{key}_name"))
+            st.session_state[f"{key}_name_value"] = ingredient_key(name)
             read_unit = det.get("unit") if det.get("unit") in UNIT_VALUES else "piece"
             unit = remember(f"{key}_unit", cols[2].selectbox(
                 t("field_unit"), UNIT_VALUES,
@@ -690,6 +694,9 @@ if page == "photo":
         clean_name = ingredient_key(m_name)
         if not clean_name:
             st.error(t("error_empty_name"))
+        elif m_qty <= 0:
+            # Envanter 0 miktarı kabul ediyor ama 0'lık satır listede görünmez: "eklendi" denip hiçbir şey görünmesin.
+            st.error(t("error_invalid_quantity"))
         else:
             try:
                 add_ingredient(

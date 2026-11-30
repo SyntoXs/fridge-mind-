@@ -785,7 +785,7 @@ def translate_ingredient(name: str) -> str:
 INGREDIENT_SYNONYMS = {
     "tr": {"kıyma": "beef", "dana eti": "beef", "kuru fasulye": "bean"},
     "en": {"mince": "beef", "minced beef": "beef", "ground beef": "beef"},
-    "de": {"hackfleisch": "beef", "bohne": "bean", "erbse": "pea",
+    "de": {"hackfleisch": "beef", "bohne": "bean", "erbse": "pea", "äpfel": "apple", "möhre": "carrot",
            "kichererbse": "chickpea", "linse": "lentil"},
 }
 
@@ -810,6 +810,24 @@ def ingredient_key(text: str) -> str:
     folded = _fold(text, lang)
     if not folded:
         return ""
+    found = _lookup_ingredient(folded, lang)
+    if found:
+        return found
+    # Çoğul ve çekimli yazım: "Tomaten" → "Tomate", "domatesler" → "domates", "eggs" → "egg".
+    # Ek yalnız kalan kök bilinen bir adsa atılır (yanlış eşleşme olmasın).
+    for suffix in _PLURAL_SUFFIXES:
+        stem = folded[: -len(suffix)]
+        if folded.endswith(suffix) and len(stem) >= 2:
+            found = _lookup_ingredient(stem, lang)
+            if found:
+                return found
+    return folded
+
+
+_PLURAL_SUFFIXES = ("ler", "lar", "es", "en", "er", "s", "n", "e")
+
+
+def _lookup_ingredient(folded: str, lang: str):
     order = [lang] + [code for code in ("en", "tr", "de") if code != lang]
     for code in order:
         for key, label in INGREDIENT_DICTS[code].items():
@@ -818,7 +836,7 @@ def ingredient_key(text: str) -> str:
         synonym = INGREDIENT_SYNONYMS.get(code, {}).get(folded)
         if synonym:
             return synonym
-    return folded
+    return None
 
 
 def translate_ingredients(names: list[str]) -> list[str]:
