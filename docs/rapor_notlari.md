@@ -3,7 +3,7 @@
 **Tarih:** 29 Kasım 2026
 **Branch:** `feature/ui-analytics`
 **Kaynak:** `docs/FridgeMind_Final_Entegrasyon_El_Kitabi_V3.pdf`, bölüm 14–20 (maddeler 4.1–4.18)
-**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 415/415 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29). Tercihler sayfası yeni özelliklerle birlikte yeniden kontrol edildi (bkz. §30). `requirements.txt`'teki watchdog sürümünün Windows ve Linux'ta Streamlit ile çakışması düzeltildi (bkz. §31). Pişirdiklerim sayfası yeniden kontrol edildi; dil değişince seçili sekmenin kaybolması düzeltildi (bkz. §32). Fotoğraf sayfasına market fişi okuma (OCR) eklendi (bkz. §33). Fotoğraf sayfası kontrol edildi: kaynak seçimi sekmeye çevrildi ve sekme tıklamalarının sıfırlanması (Pişirdiklerim'de de) düzeltildi (bkz. §34). Envanter sayfası kontrol edildi; stok mesajı, yerel ondalık ve tarih biçimi, Durum sütunu ve hata mesajlarının çevirisi eklendi (bkz. §35).
+**Durum:** Dört kişinin branch'i `main`'e birleştirildi ve GitHub'a gönderildi (bkz. §8). Ardından arayüzün görünümü ve analiz grafikleri yenilendi (bkz. §9), fotoğraf akışı tarayıcıda uçtan uca denendi (bkz. §10), aynı fotoğrafın farklı oturumlarda tekrar kaydedilmesi engellendi (bkz. §11). `main`'de görüntü tanıma dahil 422/422 test geçiyor; uygulama gerçek modellerle çalışıyor. V3 final kabul testleri T01–T16 yapıldı ve geçti (bkz. §12, kanıtlar `docs/kabul_testleri/`); testlerde bulunan fotoğraf hata mesajı sorunu düzeltildi (bkz. §13). Sunum için sanal ortam ve kurulum belgeleri hazırlandı (bkz. §14); bütün feature branch'leri `main`'in güncel hâline getirildi (bkz. §15); ekip için adım adım güncelleme sayfası hazırlandı (bkz. §16). Ekip onayı alındı (bkz. §16.1). Sunum için ekip görevlerini ve yapılanları anlatan bir sayfa hazırlandı (bkz. §17). Malzeme adları, tarif adları ve tarif adımları seçilen dilde gösteriliyor (bkz. §18, §19). Tarif veri kümesi Türk, İngiliz ve Alman mutfağından tariflerle 100 tarife genişletildi (bkz. §20). Uygulama ilk açılışta dil seçimi istiyor ve sayfalar sol menüden açılıyor (bkz. §21). Eski kayıtlarda kalan Türkçe ve hatalı malzeme adları düzeltildi (bkz. §22). Tarif adımları ayrıntılandırıldı ve her adımın süresi eklendi (bkz. §23). Analiz sayfasında tarih biçimi, hafta etiketi ve grafik görünümü iyileştirildi (bkz. §24). Tarif önerilerini diyete, alerjilere ve sevilmeyen malzemelere göre süzen Tercihler sayfası eklendi (bkz. §25); sayfanın kontrolünde bulunan çoğul alerji yazımı açığı ve küçük sorunlar düzeltildi (bkz. §26). Tarif kartlarına "Bunu pişirdim" ve favori butonları, yeni bir Pişirdiklerim sayfası ve Analiz'e pişirme grafikleri eklendi; 100 tarife birimli malzeme miktarları eklendi (bkz. §27); Pişirdiklerim sayfasının kontrolünde bulunan iki sorun düzeltildi (bkz. §28). Analiz sayfası yeniden kontrol edildi: pişirme grafikleri iyileştirildi, dönemsel grafiğe malzeme seçimi eklendi ve dil değişince seçim kutularının eski dilde kalması düzeltildi (bkz. §29). Tercihler sayfası yeni özelliklerle birlikte yeniden kontrol edildi (bkz. §30). `requirements.txt`'teki watchdog sürümünün Windows ve Linux'ta Streamlit ile çakışması düzeltildi (bkz. §31). Pişirdiklerim sayfası yeniden kontrol edildi; dil değişince seçili sekmenin kaybolması düzeltildi (bkz. §32). Fotoğraf sayfasına market fişi okuma (OCR) eklendi (bkz. §33). Fotoğraf sayfası kontrol edildi: kaynak seçimi sekmeye çevrildi ve sekme tıklamalarının sıfırlanması (Pişirdiklerim'de de) düzeltildi (bkz. §34). Envanter sayfası kontrol edildi; stok mesajı, yerel ondalık ve tarih biçimi, Durum sütunu ve hata mesajlarının çevirisi eklendi (bkz. §35). 1. kişinin Windows testinde bulduğu Türkçe karakterli dosya yolu sorunu fiş okumada düzeltildi (bkz. §36).
 
 ---
 
@@ -1853,7 +1853,7 @@ Commit'ler: `14408031` (stok mesajı, ondalık seçim kutusu, tarih biçimi), `2
 - `main`'deki testlerin hepsi geçti: **415/415** (1. kişi 37, 2. kişi 47, 3. kişi 92, 4. kişi 239).
 - Tarayıcıda: stoktan fazla miktarda doğru mesaj ve değişmeyen stok; tarih alanı "27.11.2026"; Türkçe ve İngilizce tabloda ondalıklar ve renkli Durum sütunu.
 
-### 35.4 Güncel durum
+### 35.4 Bu aşamanın sonundaki durum
 
 | Kontrol | Sonuç |
 |---|---|
@@ -1861,15 +1861,57 @@ Commit'ler: `14408031` (stok mesajı, ondalık seçim kutusu, tarih biçimi), `2
 | `main`'deki tüm testler (görüntü tanıma dahil) | **415/415 geçti** |
 | Envanter sayfası | Kontrol edildi; beş nokta düzeltildi |
 
+---
+
+## 36. Windows testi: fiş okumada Türkçe karakterli dosya yolları (30 Kasım 2026)
+
+### 36.1 1. kişinin Windows testi
+
+1. kişi, fiş okuma için Windows'ta paket kurulumunu ve uyumluluğu denedi (Python 3.14.3, pip 26.2.2, `feature/image-recognition`, commit `14838e3b`):
+- `python -m pip install -r requirements.txt` sorunsuz; `opencv-python` ve `opencv-python-headless` (5.0.0.93) ile `easyocr` (1.7.2) aynı sanal ortama kuruldu, `pip check` sorun bulmadı. OpenCV, EasyOCR ve YOLO içe aktarmaları çalıştı. Böylece §33'te "Windows'ta denenmedi" diye yazılan iki opencv paketinin birlikte kurulması ve §31'deki watchdog düzeltmesi Windows'ta doğrulandı.
+- `python -m pytest`: 400 geçti, 1 atlandı. Görüntü tanımanın 37 testi geçti.
+- **Ancak** `python -m pytest tests/test_receipt_reader.py` tek başına çalışınca `test_deskew_finds_rotation_angle` başarısız oldu (`AttributeError: 'NoneType' object has no attribute 'ndim'`; OpenCV: `can't open/read file` … `eğik.png`).
+
+1. kişi, sorunu bağımsız bir denemeyle izole etti: Windows'ta `cv2.imread` ASCII adlı dosyayı okuyor, Türkçe karakterli adlı dosyayı (`eğik.png`) okuyamıyor; aynı dosya `np.fromfile` + `cv2.imdecode` ile okunabiliyor. Kaynak kodda aynı `cv2.imread` kullanımının uygulamanın `read_receipt` fonksiyonunda da olduğunu buldu (Hata 2). Çözüm olarak Unicode uyumlu okumayı ve ek testleri önerdi; kodu değiştirmedi.
+
+### 36.2 Kontrol
+
+- **İki hata da gerçek.** Testte `cv2.imread` `None` döndürüp `deskew`'e gidiyordu. `read_receipt` ise geçerli bir fişi `ReceiptImageError` ile reddederdi.
+- **Uygulamadaki risk:** arayüz yüklenen fişi geçici bir dosyaya kaydediyor. Dosya adı ASCII, ama Windows'ta geçici klasör `C:\Users\<kullanıcı adı>\AppData\Local\Temp`; kullanıcı adında Türkçe karakter varsa ("Çağrı") yol yine Türkçe karakterli oluyor.
+- **"Tek başına başarısız, hepsiyle birlikte başarılı" sorusu:** `ultralytics`, yalnız Windows'ta içe aktarıldığında `cv2.imread`'i kendi Unicode uyumlu sürümüyle değiştiriyor (`ultralytics/utils/__init__.py`: `if WINDOWS: cv2.imread, cv2.imwrite, cv2.imshow = imread_unicode, imwrite, imshow`). Tüm testler birlikte çalışınca görüntü tanıma testleri `ultralytics`'i önce yüklüyor ve sorun gizleniyor. Uygulama da şu ana kadar bu yan etki sayesinde çalışıyordu (görüntü tanıma açılışta yükleniyor). Ama torch yüklenemezse (Windows'ta DLL hatası gibi) fiş okuma bozulurdu.
+
+### 36.3 Düzeltme
+
+- `receipt_reader.load_image(image_path)`: dosya baytları `np.fromfile` ile okunup `cv2.imdecode` ile çözülüyor (1. kişinin önerdiği yöntem). Dosya yoksa ya da açılamıyorsa, boşsa, resim değilse `ReceiptImageError`. `read_receipt` bunu kullanıyor; `ultralytics`'in yan etkisine bağlı değil.
+- Eğim testi `load_image` kullanıyor; Türkçe karakterli dosya adları bilerek korundu, böylece Unicode yollar da test ediliyor.
+- Gerçek OCR testinin atlanması bir hata değil: okuma modelleri o bilgisayara henüz inmemişti. Atlanma mesajı buna göre açıklandı (uygulamada bir kez fiş okutunca modeller iner, ~100 MB).
+- Commit: `0ec46eda` (birleştirme: `6934b35c`).
+
+### 36.4 Doğrulama
+
+- **7 yeni test** (1. kişinin önerdiği durumlar): ASCII ad, Türkçe karakterli ad, Türkçe karakterli klasör ("Çağrı Masaüstü/alışveriş.png"), boş dosya, bozuk dosya, olmayan dosya ve bir **Windows benzetimi**. macOS'ta `cv2.imread` Türkçe yolları okuyabildiği için hata burada doğal olarak üretilemiyor. Bu test `cv2.imread`'i Windows gibi davranacak şekilde değiştiriyor (Türkçe yolda `None`) ve fiş okumanın yine çalıştığını kontrol ediyor. Test eski kodla çalıştırıldı ve 1. kişinin gördüğü hatanın aynısıyla başarısız oldu ("Fiş görüntüsü açılamadı: …/Çağrı/eğik_fiş.png"); yeni kodla geçiyor.
+- Fiş testleri tek başına **29/29**; `main`'deki testlerin hepsi **422/422** (1. kişi 37, 2. kişi 47, 3. kişi 92, 4. kişi 246).
+- **Sınır:** düzeltme Windows'ta henüz denenmedi. 1. kişi, düzeltmeden sonra Windows'ta fiş testlerini tek başına ve hepsiyle birlikte, gerçek OCR'ı ve temiz kurulumu yeniden deneyecek; nihai Windows onayı o zaman verilecek.
+
+**Ders:** bir kütüphanenin başka bir kütüphaneyi yalnız belirli bir işletim sisteminde sessizce değiştirmesi (burada `ultralytics` → `cv2.imread`), testlerin çalışma sırasına göre farklı sonuç vermesine yol açabiliyor. Modüller tek başına da test edilmeli.
+
+### 36.5 Güncel durum
+
+| Kontrol | Sonuç |
+|---|---|
+| Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
+| `main`'deki tüm testler (görüntü tanıma dahil) | **422/422 geçti** |
+| Windows (1. kişi) | Kurulum, `pip check` ve iki opencv paketi doğrulandı; Türkçe yol sorunu düzeltildi, düzeltmenin Windows'ta denenmesi bekleniyor |
+
 **Kalan işler:**
-- Sunum sayfasının güncellenmesi (Durum sütunu; 4. kişi 239, toplam 415).
+- 1. kişinin Windows'ta `git pull` sonrası `python -m pytest tests/test_receipt_reader.py -v -rs` ve `python -m pytest` çalıştırması; bir fiş okutup gerçek OCR'ı denemesi (modeller iner); sonuca göre Windows onayı.
+- Sunum sayfasının güncellenmesi (Durum sütunu; 4. kişi 246, toplam 422).
 - Gerçek bir market fişiyle deneme.
 - Ekibin fiş okuma özelliğinden haberdar edilmesi (kitapçıkta olmayan ek özellik; OCR görüntü işleme olduğu için 1. kişinin alanına yakın).
-- 1. kişinin Windows'ta `git pull` ve `python -m pip install -r requirements.txt` ile kurulumu denemesi (watchdog düzeltmesi §31 ve iki opencv paketi birlikte).
 - Sunum öncesi her bilgisayarda bir kez fiş okutulması (okuma modelleri ~100 MB iner).
 - 100 tarife eklenen miktarların bir ekip üyesi (tercihen 3. kişi) tarafından gözden geçirilmesi.
 - 2. kişinin, branch'ine eklenen yeni tablolardan (`user_preferences`, `preference_ingredients`, `cooking_history`, `cooking_history_items`, `favorites`) ve `InsufficientIngredientsError`'dan haberdar edilmesi ve `git pull` yapması; envanter mesajlarının arayüzde çevrildiğini bilmesi (mesaj metni değişirse `explain_error`'daki eşleşme de güncellenmeli).
 - 3. kişinin, branch'ine eklenen tarif genişletmesi, ayrıntılı adımlar ve miktarlardan haberdar edilmesi ve `git pull` yapması.
 - Yeni tarif adımlarının, sürelerinin ve çevirilerinin (Türkçe ve Almanca) bir ekip üyesi tarafından gözden geçirilmesi.
 - Sunum sayfasının ve güncelleme sayfasının, paylaşılmadıysa, Paylaş menüsünden ekiple paylaşılması (§16, §17).
-- 1., 2. ve 3. kişinin güncelleme sayfasındaki adımları uygulaması (`git pull`, `python -m pip install -r requirements.txt`), henüz yapmadılarsa.
+- 2. ve 3. kişinin güncelleme sayfasındaki adımları uygulaması (`git pull`, `python -m pip install -r requirements.txt`), henüz yapmadılarsa.
