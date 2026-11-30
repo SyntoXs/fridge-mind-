@@ -708,6 +708,16 @@ if page == "photo":
 # ===========================================================================
 # SEKME 2: Envanter — CRUD (4.6), tüketim (4.7), israf (4.8)
 # ===========================================================================
+def qty_input_options(unit: str) -> dict:
+    """
+    Miktar alanının biçimi ve adımı. kg ve l'de 3 ondalık: fişten gelen 1,234 kg alanda "1.23"
+    görünmesin (değer korunuyordu ama kullanıcı yanlış girdiğini sanıyordu). Adette adım 1.
+    """
+    if unit in ("kg", "l"):
+        return {"format": "%.3f", "step": 0.1}
+    return {"format": "%.2f", "step": 1.0 if unit == "piece" else 10.0 if unit in ("g", "ml") else 0.1}
+
+
 def render_edit(selected: dict) -> None:
     sid = selected["id"]
     unit_index = UNIT_VALUES.index(selected["unit"]) if selected["unit"] in UNIT_VALUES else 0
@@ -715,7 +725,7 @@ def render_edit(selected: dict) -> None:
         new_name = st.text_input(t("field_name"), value=translate_ingredient(selected["name"]),
                                  key=lang_key(f"edit_name_{sid}"))
         new_qty = st.number_input(t("field_new_qty"), value=float(selected["quantity"]),
-                                  min_value=0.0, key=f"edit_qty_{sid}")
+                                  min_value=0.0, key=f"edit_qty_{sid}", **qty_input_options(selected["unit"]))
         new_unit = remember(f"edit_unit_{sid}", st.selectbox(
             t("field_new_unit"), options=UNIT_VALUES,
             index=remembered_index(f"edit_unit_{sid}", UNIT_VALUES, unit_index),
@@ -768,7 +778,8 @@ def render_use_and_waste(selected: dict) -> None:
         # max_value verilmez: stoktan büyük değer tarayıcıda reddedilip alan 0'da kalıyor ve
         # kullanıcı yanlış mesaj ("sıfırdan büyük olmalı") görüyordu; sınır aşağıda kontrol edilir.
         use_amount = st.number_input(f"{t('field_use_amount')} ({unit_text})",
-                                     min_value=0.0, value=0.0, key=f"use_amount_{sid}")
+                                     min_value=0.0, value=0.0, key=f"use_amount_{sid}",
+                                     **qty_input_options(selected["unit"]))
         if st.button(t("btn_use"), key=f"use_btn_{sid}", icon=":material/check:"):
             if use_amount <= 0:
                 st.error(t("error_invalid_quantity"))
@@ -788,7 +799,8 @@ def render_use_and_waste(selected: dict) -> None:
     with col_waste.container(border=True):
         st.subheader(t("waste_header"), icon=":material/delete_sweep:")
         waste_amount = st.number_input(f"{t('field_waste_amount')} ({unit_text})",
-                                       min_value=0.0, value=0.0, key=f"waste_amount_{sid}")
+                                       min_value=0.0, value=0.0, key=f"waste_amount_{sid}",
+                                       **qty_input_options(selected["unit"]))
         reason = remember(f"waste_reason_{sid}", st.selectbox(
             t("field_reason"), REASON_VALUES, index=remembered_index(f"waste_reason_{sid}", REASON_VALUES),
             format_func=translate_reason, key=lang_key(f"waste_reason_{sid}")))

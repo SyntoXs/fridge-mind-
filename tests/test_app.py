@@ -634,6 +634,20 @@ def test_inventory_widgets_follow_language_and_keep_selection():
     assert not at.exception
 
 
+def test_inventory_quantity_inputs_show_three_decimals_for_kg_and_step_one_for_pieces():
+    """Fişten gelen 1,234 kg düzenleme ve kullanım alanlarında "1.23" görünmesin."""
+    kg_id = fake_inv.add_ingredient("tomato", 1.234, "kg")
+    piece_id = fake_inv.add_ingredient("egg", 10, "piece")
+    at = run_app("tr", page="inventory")
+    next(s for s in at.selectbox if s.key == "selected_ingredient_tr").set_value(kg_id).run()
+    for key in (f"edit_qty_{kg_id}", f"use_amount_{kg_id}", f"waste_amount_{kg_id}"):
+        assert at.number_input(key=key).proto.format == "%.3f"
+    assert at.number_input(key=f"edit_qty_{kg_id}").value == 1.234
+    next(s for s in at.selectbox if s.key == "selected_ingredient_tr").set_value(piece_id).run()
+    assert at.number_input(key=f"use_amount_{piece_id}").step == 1.0
+    assert at.number_input(key=f"edit_qty_{piece_id}").proto.format == "%.2f"
+
+
 def test_manual_unit_label_follows_language():
     # Elle ekleme bir st.form: gönderilmemiş seçim sunucuya gitmez; etiket yeni dilde görünür.
     at = run_app("tr", page="photo")
