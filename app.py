@@ -1090,9 +1090,17 @@ def render_recipe_ingredients(recipe: dict, match: dict, stock: list, servings: 
         else:
             st.success(t("all_available"), icon=":material/check_circle:")
         return
-    units_in_stock = {}
+    # Neden metni için stok: tarihi geçmiş satırlar ayrı tutulur. Tarif motoru ve pişirme onları
+    # kullanmaz; birim kontrolüne katılırsa "birim uyuşmuyor (envanterde adet)" gibi yanlış neden çıkıyordu.
+    today = date.today()
+    units_in_stock, expired_names = {}, set()
     for ing in stock:
-        if float(ing.get("quantity") or 0) > 0:
+        if float(ing.get("quantity") or 0) <= 0:
+            continue
+        expiry = safe_date(ing.get("expiry_date"))
+        if expiry is not None and expiry < today:
+            expired_names.add(ing["name"])
+        else:
             units_in_stock.setdefault(ing["name"], set()).add(ing["unit"])
     st.markdown(f"**{t('ingredients_for').format(n=servings)}**")
     short = []
@@ -1104,6 +1112,8 @@ def render_recipe_ingredients(recipe: dict, match: dict, stock: list, servings: 
         short.append(translate_ingredient(p["ad"]))
         if p["envanterde_olan"] > 0:
             reason = t("have_only").format(amount=f"{fmt_qty(p['envanterde_olan'])} {translate_unit(p['birim'])}")
+        elif p["ad"] in expired_names and not units_in_stock.get(p["ad"]):
+            reason = t("stock_expired")
         elif units_in_stock.get(p["ad"]):
             reason = t("unit_mismatch").format(units=", ".join(translate_unit(u) for u in sorted(units_in_stock[p["ad"]])))
         else:

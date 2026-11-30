@@ -169,6 +169,8 @@ UI_STRINGS = {
                       "en": "\"{name}\" does not appear in any recipe, so no recipe is hidden for it. Check the spelling (e.g. \"egg\", \"dairy\", \"gluten\").",
                       "de": "\"{name}\" kommt in keinem Rezept vor, daher wird kein Rezept ausgeblendet. Schreibweise prüfen (z. B. \"Ei\", \"Milchprodukte\", \"Gluten\")."},
     "pref_not_in_recipes": {"tr": "tariflerde geçmiyor", "en": "not in any recipe", "de": "in keinem Rezept"},
+    "stock_expired": {"tr": "envanterdekinin tarihi geçmiş", "en": "the stock is past its expiry date",
+                      "de": "der Vorrat ist abgelaufen"},
     "recipes_summary": {"tr": "{total} tarif bulundu · {complete} tanesi için bütün malzemeler var", "en": "{total} recipes found · {complete} with all ingredients", "de": "{total} Rezepte gefunden · {complete} mit allen Zutaten"},
     "recipe_filter": {"tr": "Göster", "en": "Show", "de": "Anzeigen"},
     "recipe_filter_all": {"tr": "Hepsi", "en": "All", "de": "Alle"},
