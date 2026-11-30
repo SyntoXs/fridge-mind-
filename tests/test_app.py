@@ -490,6 +490,15 @@ def test_preference_warns_when_term_matches_no_recipe(pref_recipes):
     assert "yumurta :orange" not in texts(at.markdown) and "yumurta" in texts(at.markdown)
 
 
+@pytest.mark.parametrize("lang, label", [("tr", "süt ürünleri"), ("en", "dairy"), ("de", "Milchprodukte")])
+def test_group_preference_is_shown_in_selected_language(pref_recipes, lang, label):
+    from fridgemind import preferences
+    preferences.add_ingredient("Milchprodukte", "alerji")
+    at = run_app(lang, page="preferences")
+    labels = [str(m.value) for m in at.markdown]
+    assert label in labels and "milchprodukte" not in labels
+
+
 def test_peanut_allergy_hides_peanut_recipes_even_with_show_disliked(pref_recipes):
     from fridgemind import preferences
     preferences.add_ingredient("fıstık", "alerji")

@@ -104,8 +104,35 @@ def test_adding_same_ingredient_twice_is_silently_ignored(db):
 def test_canonical_term_keeps_unknown_and_category_words():
     assert preferences.canonical_term("Eier") == "egg"
     assert preferences.canonical_term(" Fıstık ") == "fıstık"
-    assert preferences.canonical_term("et") == "et"
+    assert preferences.canonical_term("et") == "meat"                 # grup: tek anahtar
+    assert preferences.canonical_term("Fleisch") == "meat"
     assert preferences.canonical_term("Yumurtalar") == "egg"
+
+
+def test_group_names_in_any_language_are_stored_once(db):
+    for word in ("süt ürünleri", "dairy", "Milchprodukte", "laktoz"):
+        preferences.add_ingredient(word, "alerji")
+    preferences.add_ingredient("et", "sevilmeyen")
+    preferences.add_ingredient("Fleisch", "sevilmeyen")
+    prefs = preferences.get_preferences()
+    assert prefs.allergies == {"dairy"} and prefs.dislikes == {"meat"}
+
+
+def test_legacy_group_rows_are_read_and_removed_with_new_key(db):
+    """Önceden "et" ve "süt ürünleri" olarak kaydedilmiş satırlar güncel anahtarla görünür ve silinir."""
+    import sqlite3
+    conn = sqlite3.connect(db)
+    conn.executemany("INSERT INTO preference_ingredients (name, kind) VALUES (?, ?)",
+                     [("et", "sevilmeyen"), ("süt ürünleri", "alerji"), ("dairy", "alerji")])
+    conn.commit()
+    conn.close()
+    prefs = preferences.get_preferences()
+    assert prefs.dislikes == {"meat"} and prefs.allergies == {"dairy"}
+    visible, hidden = filter_recipes([recipe(1, "beef"), recipe(2, "cheese"), recipe(3, "rice")], prefs)
+    assert [r["id"] for r in visible] == [3] and hidden == 2
+    assert preferences.remove_ingredient("dairy", "alerji") is True         # iki eski satır da gider
+    assert preferences.remove_ingredient("meat", "sevilmeyen") is True
+    assert preferences.get_preferences().allergies == set() == preferences.get_preferences().dislikes
 
 
 def test_remove_ingredient_in_another_language(db):
@@ -261,7 +288,7 @@ def test_dairy_group_allergy_hides_all_dairy_recipes(word):
                recipe(5, "yogurt"), recipe(6, "egg", "tomato")]
     visible, hidden = filter_recipes(recipes, Preferences(allergies={word}))
     assert [r["id"] for r in visible] == [6] and hidden == 5
-    assert preferences.canonical_term(word) == preferences.normalize_term(word)   # grup adı olarak kalır
+    assert preferences.canonical_term(word) == "dairy"                         # tek grup anahtarı
 
 
 def test_gluten_group_allergy_hides_flour_bread_pasta_bulgur():

@@ -33,6 +33,7 @@ from fridgemind.translations import (  # noqa: E402
     format_week,
     translate_ingredient,
     translate_ingredients,
+    translate_preference,
     translate_reason,
     translate_recipe,
     translate_source,
@@ -1244,7 +1245,7 @@ def add_preference_item(kind: str) -> None:
     term = prefs_store.canonical_term(text)
     if not term_in_recipes(term):
         # Yazım hatası ya da tariflerde olmayan malzeme: süzme bu adla hiçbir tarifi gizlemez.
-        st.session_state["pref_warning"] = t("pref_no_match").format(name=translate_ingredient(term))
+        st.session_state["pref_warning"] = t("pref_no_match").format(name=translate_preference(term))
 
 
 def term_in_recipes(term: str) -> bool:
@@ -1272,7 +1273,7 @@ def render_preference_list(kind: str, items: set, title_key: str, help_key: str,
             st.caption(t("list_empty"))
         for name in sorted(items):
             with st.container(horizontal=True, vertical_alignment="center"):
-                label = translate_ingredient(name)
+                label = translate_preference(name)
                 if not term_in_recipes(name):
                     label += f" :orange[:material/help: {t('pref_not_in_recipes')}]"
                 st.markdown(label)
