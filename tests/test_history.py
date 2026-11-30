@@ -144,7 +144,7 @@ def test_servings_scale_amounts_with_scale_servings():
     inventory.add_ingredient("egg", 6, "piece")
     inventory.add_ingredient("tomato", 6, "piece")
     preview = history.preview_cooking(EGG_DISH, 3)
-    assert [(p["ad"], p["gereken"]) for p in preview] == [("egg", 3), ("tomato", 1.5)]
+    assert [(p["ad"], p["gereken"]) for p in preview] == [("egg", 3), ("tomato", 2)]   # 1,5 adet → 2
     history.cook_recipe(EGG_DISH, 6)
     assert stock() == {("egg", "piece"): 0, ("tomato", "piece"): 3}
 

@@ -932,7 +932,7 @@ def render_last_cook() -> None:
 
 
 def _amount_text(value, unit) -> str:
-    return f"{value:g} {translate_unit(unit)}"
+    return f"{fmt_qty(value)} {translate_unit(unit)}"   # TR/DE virgüllü ("0,75 litre")
 
 
 def cook_dialog_body(recipe: dict, servings_default: int) -> None:
