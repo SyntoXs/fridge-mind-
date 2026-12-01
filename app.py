@@ -1277,15 +1277,29 @@ if page == "recipes":
 # Tercihler: diyet, kişi sayısı, alerjiler, sevilmeyen malzemeler
 # ===========================================================================
 def add_preference_item(kind: str) -> None:
-    key = f"pref_new_{kind}"
-    text = st.session_state.get(key, "")
+    """Ekle butonu ya da Enter (form). Alan her durumda boşalır."""
+    text = st.session_state.get(f"pref_new_{kind}", "")
+    st.session_state[f"pref_new_{kind}"] = ""
     try:
-        prefs_store.add_ingredient(text, kind)
-        st.session_state[key] = ""
+        term = prefs_store.canonical_term(text)
     except prefs_store.PreferenceError:
         st.session_state["pref_error"] = t("error_empty_name")
         return
-    term = prefs_store.canonical_term(text)
+    current = prefs_store.get_preferences()
+    same, allergies = (current.allergies if kind == "alerji" else current.dislikes), current.allergies
+    # Önceden aynı ad sessizce yok sayılıyordu; kullanıcı eklendiğini sanıyordu.
+    if term in same:
+        st.session_state["pref_info"] = t("pref_already_listed").format(name=translate_preference(term))
+        return
+    if kind == "sevilmeyen" and term in allergies:
+        # Alerjen tarif zaten her zaman gizli; sevilmeyenlere eklemek hiçbir şey değiştirmez.
+        st.session_state["pref_info"] = t("pref_already_allergy").format(name=translate_preference(term))
+        return
+    try:
+        prefs_store.add_ingredient(text, kind)
+    except prefs_store.PreferenceError:
+        st.session_state["pref_error"] = t("error_empty_name")
+        return
     if not term_in_recipes(term):
         # Yazım hatası ya da tariflerde olmayan malzeme: süzme bu adla hiçbir tarifi gizlemez.
         st.session_state["pref_warning"] = t("pref_no_match").format(name=translate_preference(term))
@@ -1308,10 +1322,12 @@ def render_preference_list(kind: str, items: set, title_key: str, help_key: str,
     with st.container(border=True):
         st.subheader(t(title_key), icon=icon)
         st.caption(t(help_key))
-        with st.container(horizontal=True, vertical_alignment="bottom"):
-            st.text_input(t("field_name"), key=f"pref_new_{kind}")
-            st.button(t("add_button"), key=f"pref_add_{kind}", icon=":material/add:",
-                      on_click=add_preference_item, args=(kind,))
+        # Form: Enter da ekler (önceden yalnız butonla ekleniyordu, Enter'da hiçbir şey olmuyordu).
+        with st.form(f"pref_form_{kind}", border=False):
+            with st.container(horizontal=True, vertical_alignment="bottom"):
+                st.text_input(t("field_name"), key=f"pref_new_{kind}")
+                st.form_submit_button(t("add_button"), key=f"pref_add_{kind}", icon=":material/add:",
+                                      on_click=add_preference_item, args=(kind,))
         if not items:
             st.caption(t("list_empty"))
         for name in sorted(items):
@@ -1341,6 +1357,9 @@ if page == "preferences":
         warning = st.session_state.pop("pref_warning", None)
         if warning:
             st.warning(warning, icon=":material/help:")
+        info = st.session_state.pop("pref_info", None)
+        if info:
+            st.info(info, icon=":material/info:")
         with st.form("preferences_form", border=True):
             diet = st.selectbox(t("field_diet"), options=list(prefs_store.DIETS),
                                 index=list(prefs_store.DIETS).index(current.diet),
