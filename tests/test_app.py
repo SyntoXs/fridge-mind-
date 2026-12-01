@@ -490,7 +490,7 @@ def pref_recipes(monkeypatch):
 
 
 def recipe_titles(at):
-    return [e.label.split(" — ")[0] for e in at.expander]
+    return [e.label.split("   ")[0] for e in at.expander]       # ad, rozet ve eşleşme arasında üç boşluk
 
 
 def test_preferences_page_saves_diet_and_servings_and_keeps_them():
@@ -1042,8 +1042,8 @@ def test_recipe_cards_sorted_by_quantity_shortages_and_title_shows_status(monkey
     at = run_app("tr", page="recipes")
     labels = [e.label for e in at.expander]
     assert recipe_titles(at) == ["Small Omelette", "Big Omelette"]           # motorda id 1 öndeydi
-    assert labels[0].endswith("Eşleşme: %100 · hepsi var")
-    assert labels[1].endswith("Eşleşme: %100 · 1 eksik/yetersiz")
+    assert ":green-badge[:material/check: hepsi var]" in labels[0] and labels[0].endswith(":gray[Eşleşme: %100]")
+    assert ":orange-badge[:material/shopping_cart: 1 eksik/yetersiz]" in labels[1]
     assert "2 tarif bulundu · 1 tanesi için bütün malzemeler var" in texts(at.caption)
 
 
@@ -1191,7 +1191,7 @@ def test_recipe_names_in_selected_language(lang, expected, monkeypatch):
     fake_inv.add_ingredient("egg", 2, "piece")
     fake_inv.add_ingredient("tomato", 2, "piece")
     at = run_app(lang, page="recipes")
-    assert any(e.label.startswith(expected + " — ") for e in at.expander), [e.label for e in at.expander]
+    assert any(e.label.startswith(expected + "   ") for e in at.expander), [e.label for e in at.expander]
 
 
 def test_every_real_recipe_has_tr_and_de_name():
@@ -1466,8 +1466,32 @@ def test_percentages_follow_language(lang, match, conf, uploaded, monkeypatch):
          "servings": 2, "quantities": {"egg": {"amount": 2, "unit": "piece"}}}])
     fake_inv.add_ingredient("egg", 4, "piece")
     at = run_app(lang, page="recipes")
-    assert f": {match} · " in at.expander[0].label
+    assert f": {match}]" in at.expander[0].label
     monkeypatch.setattr(fake_cv, "DETECTIONS", [
         {"name": "broccoli", "confidence": 0.85, "source": "image", "detected_count": 1}])
     photo = detect(run_app(lang))
     assert f": {conf} · " in texts(photo.caption)
+
+
+def test_inventory_summary_cards_and_sidebar_status_count_items():
+    """Envanter özet kartları ve sol menüdeki "Buzdolabım" kutusu aynı sayıları gösterir."""
+    today = date.today()
+    fake_inv.add_ingredient("egg", 6, "piece", (today + timedelta(days=2)).isoformat())     # 3 gün içinde
+    fake_inv.add_ingredient("milk", 1, "l", (today - timedelta(days=1)).isoformat())        # tarihi geçmiş
+    fake_inv.add_ingredient("flour", 1, "kg", (today + timedelta(days=60)).isoformat())
+    fake_inv.add_ingredient("tomato", 3, "piece")                                          # tarihsiz
+    at = run_app("tr", page="inventory")
+    assert [(m.label, m.value) for m in at.metric] == [
+        ("Ürün", "4"), ("3 gün içinde dolacak", "1"), ("Tarihi geçmiş", "1"), ("Tarihsiz", "1")]
+    sidebar = " ".join(m.value for m in at.sidebar.markdown)
+    assert "Buzdolabım" in sidebar and "inventory_2: 4]" in sidebar and "schedule: 1]" in sidebar
+    assert "event_busy: 1]" in sidebar
+
+
+@pytest.mark.parametrize("page, intro", [("photo", "market fişi yükle"), ("inventory", "son kullanma tarihleri"),
+                                         ("recipes", "önce eksiği en az"), ("cooked", "pişirme geçmişin"),
+                                         ("analytics", "alışkanlıklarının özeti")])
+def test_page_header_card_has_title_and_intro(page, intro):
+    at = run_app("tr", page=page)
+    assert len(at.header) == 1 and intro in texts(at.caption)
+    assert not at.exception
