@@ -218,6 +218,23 @@ def _period_events(events, period: str, ingredient: Optional[str] = None):
         yield d.isoformat(), event_type, e
 
 
+def period_span(events: list[dict], period: str = "day", ingredient: Optional[str] = None,
+                today=None) -> Optional[tuple[str, str]]:
+    """
+    Dönemsel grafiğin ekseni: ilk kaydın döneminden bugünün dönemine (haftada pazartesi).
+    Eksen son kayıtta bitince kullanıcı son günlerde/haftalarda kayıt olmadığını göremiyordu;
+    aynı malzemenin birim grafikleri (litre, mililitre) de bu sayede aynı aralığı gösterir.
+    Kayıt yoksa None.
+    """
+    keys = [key for key, _, _ in _period_events(events, period, ingredient)]
+    if not keys:
+        return None
+    end = today or date.today()
+    if period == "week":
+        end = end - timedelta(days=end.weekday())
+    return min(keys), max(max(keys), end.isoformat())
+
+
 def summarize_by_period(events: list[dict], period: str = "day",
                         ingredient: Optional[str] = None) -> list[dict]:
     """
@@ -358,12 +375,14 @@ def period_chart(
     date_label_fn: Callable[[str], str] = _identity,
     integer_axis: bool = False,
     fill_period: Optional[str] = None,
+    span: Optional[tuple[str, str]] = None,
 ) -> Optional[alt.Chart]:
     """
     integer_axis=True: değer olay sayısıdır, eksen yalnız tam sayı gösterir.
     fill_period="day" ya da "week": ilk ve son kayıt arasındaki kayıtsız günler/haftalar da
     eksende (boş) gösterilir; yoksa "16 Kas haftası"nın yanında "30 Kas haftası" durur ve
-    aradaki boş hafta görünmez, zaman ekseni yanıltıcı olur.
+    aradaki boş hafta görünmez, zaman ekseni yanıltıcı olur. span=(ilk, son) verilirse eksen bu
+    aralığı da kapsar (period_span: ilk kayıttan bugüne).
     summarize_by_period çıktısından tek bir birim için kronolojik,
     used/wasted yan yana çubuk grafik (miktar). date_label_fn ISO tarihi
     ekrandaki etikete çevirir (ör. "23 Kas haftası"); sıra kronolojik kalır.
@@ -379,7 +398,10 @@ def period_chart(
     domain = [type_labels.get(t, t) for t in types]
     dates = sorted({r["date"] for r in rows})
     if fill_period in ("day", "week"):
-        dates = _date_range(dates[0], dates[-1], 7 if fill_period == "week" else 1) or dates
+        first, last = dates[0], dates[-1]
+        if span:
+            first, last = min(first, span[0]), max(last, span[1])
+        dates = _date_range(first, last, 7 if fill_period == "week" else 1) or dates
     labels = [date_label_fn(d) for d in dates]
     data = [
         {"date": date_label_fn(r["date"]), "type": type_labels.get(r["type"], r["type"]),

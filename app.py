@@ -99,6 +99,7 @@ from fridgemind.analytics import (  # noqa: E402
     cooks_per_week_chart,
     most_cooked_chart,
     period_chart,
+    period_span,
     waste_reason_chart,
     summarize_by_period,
     count_by_period,
@@ -1496,6 +1497,7 @@ def render_event_analytics(events: list[dict]) -> None:
             date_label_fn=date_text,
             integer_axis=True,
             fill_period=period,
+            span=period_span(events, period),
         ), alt_text=title)
         st.dataframe(
             [{t("col_date"): period_date(r["date"]), t("col_type"): translate_event_type(r["type"]),
@@ -1506,6 +1508,7 @@ def render_event_analytics(events: list[dict]) -> None:
         )
     else:
         period_rows = summarize_by_period(events, period, ingredient=chosen)
+        span = period_span(events, period, ingredient=chosen)     # birim grafikleri aynı aralıkta
         for unit in units_of(period_rows):
             title = f"{t(f'period_{period}')} — {translate_ingredient(chosen)} ({translate_unit(unit)})"
             show_chart(period_chart(
@@ -1519,6 +1522,7 @@ def render_event_analytics(events: list[dict]) -> None:
                 colors={"used": colors["used"], "wasted": colors["wasted"]},
                 date_label_fn=date_text,
                 fill_period=period,
+                span=span,
             ), alt_text=title)
             st.dataframe(
                 [{t("col_date"): period_date(r["date"]), t("col_type"): translate_event_type(r["type"]),

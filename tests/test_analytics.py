@@ -371,3 +371,25 @@ def test_period_chart_fills_empty_days_and_weeks_on_axis():
     assert daily["encoding"]["x"]["scale"]["domain"] == ["06", "07", "08", "09"]
     plain = period_chart(rows, "l").to_dict()                       # fill_period yoksa eski davranış
     assert plain["encoding"]["x"]["scale"]["domain"] == ["2026-11-16", "2026-11-30"]
+
+
+def test_period_span_runs_from_first_record_to_today():
+    """Eksen son kayıtta bitmemeli: son günlerde/haftalarda kayıt olmadığı görünsün."""
+    from fridgemind.analytics import period_span
+    events = [{"ingredient_name": "milk", "event_type": "used", "quantity": 1, "unit": "l", "event_date": "2026-11-11"},
+              {"ingredient_name": "milk", "event_type": "used", "quantity": 200, "unit": "ml", "event_date": "2026-11-28"},
+              {"ingredient_name": "egg", "event_type": "wasted", "quantity": 2, "unit": "piece", "event_date": "2026-11-20"}]
+    today = date(2026, 12, 1)                                           # salı
+    assert period_span(events, "day", today=today) == ("2026-11-11", "2026-12-01")
+    assert period_span(events, "week", today=today) == ("2026-11-09", "2026-11-30")
+    assert period_span(events, "day", ingredient="egg", today=today) == ("2026-11-20", "2026-12-01")
+    assert period_span([], "day", today=today) is None
+    assert period_span(events, "day", today=date(2026, 11, 1)) == ("2026-11-11", "2026-11-28")   # gelecekteki kayıt
+
+
+def test_period_chart_span_gives_unit_charts_the_same_axis():
+    """Aynı malzemenin litre ve mililitre grafikleri aynı tarih aralığını göstermeli."""
+    rows = [{"date": "2026-11-23", "type": "used", "unit": "ml", "quantity": 200}]
+    spec = period_chart(rows, "ml", fill_period="week", span=("2026-11-09", "2026-11-30")).to_dict()
+    assert spec["encoding"]["x"]["scale"]["domain"] == ["2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"]
+    assert len(spec["data"]["values"]) == 1
