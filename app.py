@@ -161,6 +161,12 @@ def fmt_qty(value) -> str:
     return text if get_language() == "en" else text.replace(".", ",")
 
 
+def fmt_pct(ratio) -> str:
+    """Yüzde metni dile göre: Türkçe "%85", İngilizce "85%", Almanca "85 %"."""
+    n = f"{float(ratio) * 100:.0f}"
+    return {"tr": f"%{n}", "de": f"{n} %"}.get(get_language(), f"{n}%")
+
+
 def expiry_status(expiry, today=None) -> str:
     """Envanter tablosundaki Durum: tarihi geçti / bugün son gün / N gün kaldı; tarih yoksa boş."""
     expiry_date = safe_date(expiry)
@@ -463,7 +469,7 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
             expiry = cols[4].date_input(t("field_date"), value=None, format=date_format(), key=f"{key}_date")
 
             confidence = det.get("confidence")
-            conf_text = f"{confidence:.0%}" if isinstance(confidence, (int, float)) else "—"
+            conf_text = fmt_pct(confidence) if isinstance(confidence, (int, float)) else "—"
             if from_receipt:
                 st.caption(f"{t('receipt_line')}: {det.get('line', '—')} · {t('match_score')}: {conf_text}")
             else:
@@ -1233,7 +1239,7 @@ if page == "recipes":
             for m in matches[:limit]:
                 n_short = len(shortages[m["recipe_id"]])
                 status = t("card_all_available") if not n_short else t("card_short").format(n=n_short)
-                with st.expander(f"{translate_recipe(m['recipe_name'])} — {t('match')}: {m['match_ratio']:.0%} · {status}",
+                with st.expander(f"{translate_recipe(m['recipe_name'])} — {t('match')}: {fmt_pct(m['match_ratio'])} · {status}",
                                  icon=":material/restaurant_menu:"):
                     # 3) Öncelik puanının nedeni: yakında dolacak eşleşen malzemeler.
                     expiring = expiring_matches(m, ingredients)
