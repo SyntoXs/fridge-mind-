@@ -9,6 +9,10 @@ Buzdolabı fotoğrafından malzemeleri tanıyan, envanteri tutan, eldeki malzeme
 | Tarif motoru (`fridgemind/recipe_engine.py`) | 3. kişi | `RECIPE_ENGINE.md` |
 | Arayüz, analiz ve tercihler (`app.py`, `fridgemind/analytics.py`, `fridgemind/preferences.py`, `fridgemind/history.py`) | 4. kişi | `docs/rapor_notlari.md` |
 
+## Görünüm
+
+Tema `.streamlit/config.toml` dosyasında: krem zemin, kiremit turuncusu vurgu ("Sıcak mutfak"); açık ve koyu mod birlikte tanımlı (sağ üstteki ⋮ menüsü → Settings). Logo `assets/` klasöründe. Yazı tipleri (Inter ve Plus Jakarta Sans, SIL Open Font License, lisans metinleri `static/fonts/`) projenin içinde olduğu için internet gerekmez; `[server] enableStaticServing = true` bu dosyaları sunar. Tema değişince uygulama yeniden başlatılmalıdır.
+
 ## Tercihler sayfası
 
 Sol menüdeki **Tercihler** sayfasında tarif önerilerinin nasıl süzüleceği ayarlanır:

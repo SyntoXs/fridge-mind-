@@ -14,7 +14,8 @@ from pathlib import Path
 import streamlit as st
 
 # 4.3 — st.set_page_config ilk Streamlit çağrısıdır.
-st.set_page_config(page_title="FridgeMind 2.0", page_icon=":material/kitchen:", layout="wide")
+st.set_page_config(page_title="FridgeMind 2.0", page_icon="assets/icon.svg", layout="wide")
+st.logo("assets/logo.svg", size="large", icon_image="assets/icon.svg")
 
 ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
@@ -125,8 +126,8 @@ def flash_and_rerun(message: str) -> None:
 # Grafik renkleri temanın ana rengine bağlı (.streamlit/config.toml).
 # Tüketim/israf ikilisi iki temada da renk körlüğü için doğrulandı.
 CHART_COLORS = {
-    "light": {"main": "#2E7D5B", "used": "#2E7D5B", "wasted": "#f47230"},
-    "dark": {"main": "#4CB685", "used": "#4CB685", "wasted": "#e76624"},
+    "light": {"main": "#C2410C", "used": "#2E7D5B", "wasted": "#f47230"},
+    "dark": {"main": "#F97316", "used": "#4CB685", "wasted": "#e76624"},
 }
 
 
@@ -315,10 +316,17 @@ def go_to(page_key: str) -> None:
 
 # İlk açılış: dil seçilmeden diğer ekranlar gösterilmez.
 if not st.session_state.get("language_chosen"):
-    st.title("FridgeMind 2.0", icon=":material/kitchen:")
-    st.caption("Akıllı mutfak asistanı · Smart kitchen assistant · Intelligenter Küchenassistent")
-    st.subheader("Dil seçin · Choose your language · Sprache wählen", icon=":material/translate:")
-    with st.container(horizontal=True):
+    st.space("large")
+    _, middle, _ = st.columns([1, 2, 1])
+    with middle.container(border=True, horizontal_alignment="center"):
+        st.space("small")
+        st.image("assets/logo.svg", width=340)
+        st.markdown(":gray[Akıllı mutfak asistanı · Smart kitchen assistant · Intelligenter Küchenassistent]",
+                    text_alignment="center")
+        st.space("small")
+        st.markdown("**Dil seçin · Choose your language · Sprache wählen**", text_alignment="center")
+        language_row = st.container(horizontal=True)
+    with language_row:
         st.button(LANGUAGE_LABELS["tr"], key="lang_tr", on_click=choose_language, args=("tr",),
                   type="primary", width="stretch")
         st.button(LANGUAGE_LABELS["en"], key="lang_en", on_click=choose_language, args=("en",),
@@ -331,16 +339,42 @@ if st.session_state.get("page") not in {key for key, _, _ in PAGES}:
     st.session_state["page"] = "photo"
 page = st.session_state["page"]
 
-st.title(t("app_title"), icon=":material/kitchen:")
-st.caption(t("app_subtitle"))
+def page_header(title_key: str, icon: str, intro_key: str) -> None:
+    """Sayfa başlığı kartı: büyük başlık ve bir satırlık açıklama (logo sol menüde)."""
+    with st.container(border=True):
+        st.header(t(title_key), icon=icon)
+        st.caption(t(intro_key))
+
+
+def render_fridge_status() -> None:
+    """Sol menüde envanterin kısa durumu: ürün, 3 günde dolacak, tarihi geçmiş."""
+    if inventory_error is not None:
+        return
+    counts = inventory_counts(ingredients)
+    with st.container(border=True):
+        st.markdown(f"**{t('fridge_status')}**")
+        st.markdown(f":green-badge[:material/inventory_2: {counts['items']}] "
+                    f":orange-badge[:material/schedule: {counts['expiring']}] "
+                    f":red-badge[:material/event_busy: {counts['expired']}]")
+        st.caption(t("fridge_status_legend"))
+
+
+def inventory_counts(items: list[dict], today=None) -> dict:
+    """Ürün sayısı, 3 gün içinde dolacak, tarihi geçmiş ve tarihsiz ürün sayısı."""
+    today = today or date.today()
+    days = [(d - today).days for d in (safe_date(i.get("expiry_date")) for i in items) if d is not None]
+    return {"items": len(items), "expiring": sum(1 for n in days if 0 <= n <= 3),
+            "expired": sum(1 for n in days if n < 0), "no_date": len(items) - len(days)}
+
 
 with st.sidebar:
-    st.subheader(t("menu_label"), icon=":material/menu:")
+    st.caption(t("app_subtitle"))
     for key, icon, label_key in PAGES:
         st.button(t(label_key), key=f"nav_{key}", icon=icon, on_click=go_to, args=(key,),
                   type="primary" if page == key else "tertiary", width="stretch")
-    st.space("medium")
-    st.subheader(t("language_label"), icon=":material/translate:")
+    status_slot = st.container()          # envanter okunduktan sonra doldurulur
+    st.space("small")
+    st.markdown(f"**{t('language_label')}**")
     lang = st.radio(
         "Language",
         options=["tr", "en", "de"],
@@ -370,6 +404,10 @@ except Exception as exc:
     logger.exception("Envanter okunamadı")
     inventory_error = exc
     ingredients = []
+
+
+with status_slot:
+    render_fridge_status()
 
 
 def inventory_failed() -> bool:
@@ -680,7 +718,7 @@ def render_receipt_section() -> None:
 
 
 if page == "photo":
-    st.header(t("photo_page_header"), icon=":material/photo_camera:")
+    page_header("photo_page_header", ":material/photo_camera:", "photo_page_intro")
 
     # Sekmeler: iki bölüm de çalışır, bu yüzden sekme değiştirince yüklenen dosya ve
     # okunan sonuç kaybolmaz. Seçili sekme dilden bağımsız hatırlanır (Pişirdiklerim gibi).
@@ -871,7 +909,7 @@ def render_use_and_waste(selected: dict) -> None:
 
 
 if page == "inventory":
-    st.header(t("inventory_header"), icon=":material/inventory_2:")
+    page_header("inventory_header", ":material/inventory_2:", "inventory_intro")
 
     if inventory_failed():
         pass
@@ -879,6 +917,10 @@ if page == "inventory":
         st.info(t("inventory_empty"), icon=":material/kitchen:")
     else:
         import pandas as pd
+        counts = inventory_counts(ingredients)
+        for column, (label, key) in zip(st.columns(4), [("kpi_items", "items"), ("kpi_expiring", "expiring"),
+                                                         ("kpi_expired", "expired"), ("kpi_no_date", "no_date")]):
+            column.metric(t(label), counts[key], border=True)
         inventory_rows = pd.DataFrame([
             {
                 t("col_id"): ing["id"],
@@ -1173,7 +1215,7 @@ def render_recipe_ingredients(recipe: dict, match: dict, stock: list, servings: 
 # SEKME 3: Tarif Önerileri (4.14)
 # ===========================================================================
 if page == "recipes":
-    st.header(t("recipes_header"), icon=":material/menu_book:")
+    page_header("recipes_header", ":material/menu_book:", "recipes_intro")
     render_last_cook()
 
     if inventory_failed():
@@ -1238,8 +1280,10 @@ if page == "recipes":
                 st.info(t("recipe_filter_empty"), icon=":material/filter_alt_off:")
             for m in matches[:limit]:
                 n_short = len(shortages[m["recipe_id"]])
-                status = t("card_all_available") if not n_short else t("card_short").format(n=n_short)
-                with st.expander(f"{translate_recipe(m['recipe_name'])} — {t('match')}: {fmt_pct(m['match_ratio'])} · {status}",
+                status = (f":green-badge[:material/check: {t('card_all_available')}]" if not n_short
+                          else f":orange-badge[:material/shopping_cart: {t('card_short').format(n=n_short)}]")
+                with st.expander(f"{translate_recipe(m['recipe_name'])}   {status} "
+                                 f":gray[{t('match')}: {fmt_pct(m['match_ratio'])}]",
                                  icon=":material/restaurant_menu:"):
                     # 3) Öncelik puanının nedeni: yakında dolacak eşleşen malzemeler.
                     expiring = expiring_matches(m, ingredients)
@@ -1341,8 +1385,7 @@ def render_preference_list(kind: str, items: set, title_key: str, help_key: str,
 
 
 if page == "preferences":
-    st.header(t("preferences_header"), icon=":material/tune:")
-    st.caption(t("preferences_intro"))
+    page_header("preferences_header", ":material/tune:", "preferences_intro")
     try:
         current = prefs_store.get_preferences()
     except Exception as exc:
@@ -1584,7 +1627,7 @@ def render_event_analytics(events: list[dict]) -> None:
 
 
 if page == "analytics":
-    st.header(t("analytics_header"), icon=":material/insights:")
+    page_header("analytics_header", ":material/insights:", "analytics_intro")
 
     if not inventory_failed():
         render_date_warnings()
@@ -1632,7 +1675,7 @@ if page == "analytics":
 # Pişirdiklerim: favoriler ve geçmiş
 # ===========================================================================
 if page == "cooked":
-    st.header(t("tab_cooked"), icon=":material/skillet:")
+    page_header("tab_cooked", ":material/skillet:", "cooked_intro")
     render_last_cook()
     try:
         all_recipes = {str(r["id"]): r for r in load_recipes()}

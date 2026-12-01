@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="96" viewBox="0 0 440 96">
+  <rect x="4" y="6" width="62" height="84" rx="16" fill="#C2410C"/>
+  <line x1="4" y1="38" x2="66" y2="38" stroke="#F6F8F4" stroke-width="4"/>
+  <rect x="16" y="16" width="5" height="14" rx="2.5" fill="#F6F8F4"/>
+  <rect x="16" y="48" width="5" height="22" rx="2.5" fill="#F6F8F4"/>
+  <path d="M50 58 C 50 46, 60 42, 60 42 C 60 54, 54 60, 50 58 Z" fill="#FDBA74"/>
+  <text x="84" y="62" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="40" font-weight="800" fill="#EA580C">Fridge<tspan font-weight="600">Mind</tspan></text>
+</svg>
