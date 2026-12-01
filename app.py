@@ -339,19 +339,23 @@ FEATURES = [   # (ikon, Türkçe, İngilizce)
 if not st.session_state.get("language_chosen"):
     with st.container(horizontal_alignment="center"):
         st.image("assets/logo.svg", width=480)
-        st.markdown("### :gray[Akıllı mutfak asistanı · Smart kitchen assistant · Intelligenter Küchenassistent]",
-                    text_alignment="center")
+        # Başlıklar anchor=False: başlığın sağındaki gizli bağlantı simgesine yer ayrılınca metin
+        # kartın ortasından ~12 px sola kayıyordu.
+        st.subheader(":gray[Akıllı mutfak asistanı · Smart kitchen assistant · Intelligenter Küchenassistent]",
+                     anchor=False, text_alignment="center")
     st.space("small")
-    st.markdown("#### Dil seçin · Choose your language · Sprache wählen", text_alignment="center")
-    user_name = saved_name()
+    st.markdown("**Dil seçin · Choose your language · Sprache wählen**", text_alignment="center")
+    # Kartlarda yalnız ilk ad: uzun ad ("Willkommen, Murat Eren YUR!") iki satıra taşıp kartları eşitsiz yapıyordu.
+    first_name = saved_name().split(" ")[0]
     for column, code in zip(st.columns(3), ["tr", "en", "de"]):
         flag, name, hello, tagline, start = WELCOME[code]
-        if user_name:
-            hello = WELCOME_NAMED[code].format(name=user_name)
-        with column.container(border=True, horizontal_alignment="center"):
-            st.markdown(f"# {flag}", text_alignment="center")
-            st.markdown(f"### {hello}", text_alignment="center")
+        if first_name:
+            hello = WELCOME_NAMED[code].format(name=first_name)
+        with column.container(border=True, height="stretch", horizontal_alignment="center"):
+            st.title(flag, anchor=False, text_alignment="center")
+            st.subheader(hello, anchor=False, text_alignment="center")
             st.markdown(f":gray[{tagline}]", text_alignment="center")
+            st.space("stretch")            # butonlar her kartta aynı hizada, en altta
             st.button(f"{name} · {start}", key=f"lang_{code}", on_click=choose_language, args=(code,),
                       type="primary", width="stretch", icon=":material/arrow_forward:", icon_position="right")
     st.space("medium")
@@ -364,6 +368,7 @@ if not st.session_state.get("language_chosen"):
     st.space("small")
     st.caption("FridgeMind 2.0 · YOLO11 · EasyOCR · SQLite · Streamlit", text_alignment="center")
     st.stop()
+
 
 def finish_onboarding(skip: bool = False) -> None:
     """Profil oluşturma ekranı: ad, diyet ve kişi sayısı kaydedilir (atlanırsa hiçbir şey)."""

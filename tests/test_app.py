@@ -132,8 +132,9 @@ def test_welcome_screen_greets_in_each_language_and_lists_features():
     """Dil seçim ekranı: her dil kendi kartında, altında uygulamanın dört özelliği."""
     at = AppTest.from_file(APP, default_timeout=20).run()
     body = texts(at.markdown)
-    for hello in ("Hoş geldin!", "Welcome!", "Willkommen!"):
-        assert hello in body
+    assert texts(at.subheader).count("Hoş geldin!") == 1
+    for hello in ("Welcome!", "Willkommen!"):
+        assert hello in texts(at.subheader)
     assert [b.label for b in at.button] == ["Türkçe · Başla", "English · Start", "Deutsch · Los geht's"]
     for feature in ("Fotoğraftan malzeme tanıma", "Market fişi okuma", "100 tarif, 3 mutfak",
                     "Tüketim ve israf analizi"):
@@ -1523,7 +1524,7 @@ def test_profile_saves_name_and_greets_in_sidebar_and_welcome_screen():
     assert "Merhaba, ırmak!" in texts(at.markdown)
     assert "Merhaba, ırmak!" in " ".join(c.value for c in at.sidebar.caption)
     welcome = AppTest.from_file(APP, default_timeout=20).run()            # yeni oturum: dil seçim ekranı
-    body = texts(welcome.markdown)
+    body = texts(welcome.subheader)
     assert "Hoş geldin, ırmak!" in body and "Welcome, ırmak!" in body and "Willkommen, ırmak!" in body
     assert not at.exception and not welcome.exception
 
@@ -1604,3 +1605,13 @@ def test_profile_setup_is_not_shown_when_a_name_exists():
     preferences.save_display_name("Ayşe")
     at = fresh_session("tr")
     assert "Fotoğraf veya fiş yükle" in texts(at.header) and "Profilini oluştur" not in texts(at.markdown)
+
+
+
+def test_welcome_cards_use_first_name_only():
+    """Uzun ad kartlarda iki satıra taşıp butonları kaydırıyordu; kartlarda yalnız ilk ad."""
+    from fridgemind import preferences
+    preferences.save_display_name("Murat Eren YUR")
+    at = AppTest.from_file(APP, default_timeout=20).run()
+    greetings = [h.value for h in at.subheader if "Murat" in h.value]
+    assert greetings == ["Hoş geldin, Murat!", "Welcome, Murat!", "Willkommen, Murat!"]
