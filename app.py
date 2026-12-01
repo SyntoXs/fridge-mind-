@@ -8,7 +8,7 @@ import hashlib
 import logging
 import sys
 import tempfile
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import streamlit as st
@@ -261,7 +261,7 @@ PAGES = [
     ("inventory", ":material/inventory_2:", "tab_inventory"),
     ("recipes", ":material/menu_book:", "tab_recipes"),
     ("cooked", ":material/skillet:", "tab_cooked"),
-    ("preferences", ":material/tune:", "tab_preferences"),
+    ("preferences", ":material/person:", "tab_preferences"),
     ("analytics", ":material/insights:", "tab_analytics"),
 ]
 
@@ -315,6 +315,15 @@ def go_to(page_key: str) -> None:
 
 
 # İlk açılış: dil seçilmeden diğer ekranlar gösterilmez.
+def saved_name() -> str:
+    """Profildeki ad; veritabanı henüz kurulmamışsa ya da okunamazsa boş."""
+    try:
+        return prefs_store.get_display_name()
+    except Exception:
+        return ""
+
+
+WELCOME_NAMED = {"tr": "Hoş geldin, {name}!", "en": "Welcome, {name}!", "de": "Willkommen, {name}!"}
 WELCOME = {   # dil seçilmeden önce: her kart kendi dilinde
     "tr": ("🇹🇷", "Türkçe", "Hoş geldin!", "Buzdolabındakini israf etme, akıllıca pişir.", "Başla"),
     "en": ("🇬🇧", "English", "Welcome!", "Waste less, cook smarter with what you have.", "Start"),
@@ -334,8 +343,11 @@ if not st.session_state.get("language_chosen"):
                     text_alignment="center")
     st.space("small")
     st.markdown("#### Dil seçin · Choose your language · Sprache wählen", text_alignment="center")
+    user_name = saved_name()
     for column, code in zip(st.columns(3), ["tr", "en", "de"]):
         flag, name, hello, tagline, start = WELCOME[code]
+        if user_name:
+            hello = WELCOME_NAMED[code].format(name=user_name)
         with column.container(border=True, horizontal_alignment="center"):
             st.markdown(f"# {flag}", text_alignment="center")
             st.markdown(f"### {hello}", text_alignment="center")
@@ -386,7 +398,7 @@ def inventory_counts(items: list[dict], today=None) -> dict:
 
 
 with st.sidebar:
-    st.caption(t("app_subtitle"))
+    greeting_slot = st.container()        # profil adı veritabanı kurulduktan sonra okunur
     for key, icon, label_key in PAGES:
         st.button(t(label_key), key=f"nav_{key}", icon=icon, on_click=go_to, args=(key,),
                   type="primary" if page == key else "tertiary", width="stretch")
@@ -424,6 +436,9 @@ except Exception as exc:
     ingredients = []
 
 
+with greeting_slot:
+    _name = saved_name()
+    st.caption(t("hello_name").format(name=_name) if _name else t("app_subtitle"))
 with status_slot:
     render_fridge_status()
 
@@ -1402,8 +1417,72 @@ def render_preference_list(kind: str, items: set, title_key: str, help_key: str,
                           type="tertiary", on_click=remove_preference_item, args=(name, kind))
 
 
+def avatar_svg(name: str) -> str:
+    """Adın baş harfiyle yuvarlak avatar; ad yoksa "?"."""
+    import html
+    first = name[:1]
+    initial = {"i": "İ", "ı": "I"}.get(first, first.upper())
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">'
+            '<circle cx="48" cy="48" r="46" fill="#C2410C"/>'
+            '<text x="48" y="62" text-anchor="middle" font-family="Georgia, serif" font-size="42" '
+            f'font-weight="700" fill="#FFFBF5">{html.escape(initial) or "?"}</text></svg>')
+
+
+def kitchen_stats(today=None) -> dict:
+    """Profildeki "Mutfak karnem": pişirme geçmişi, favoriler ve son 30 günün israf olayları."""
+    today = today or date.today()
+    top = cook_store.most_cooked(1)
+    cutoff = (today - timedelta(days=30)).isoformat()
+    wasted = sum(1 for e in get_events()
+                 if e.get("event_type") == "wasted" and str(e.get("event_date") or "")[:10] >= cutoff)
+    return {"cooked": len(cook_store.get_history(None)), "top": top[0][0] if top else None,
+            "top_count": top[0][1] if top else 0,
+            "favorites": len(cook_store.get_favorites()), "wasted_30": wasted}
+
+
+def save_profile_name() -> None:
+    try:
+        prefs_store.save_display_name(st.session_state.get("profile_name", ""))
+    except prefs_store.PreferenceError as exc:
+        st.session_state["pref_error"] = str(exc)
+    else:
+        st.session_state["flash"] = t("profile_saved")
+
+
+def render_profile() -> None:
+    """Profil kartı (avatar, karşılama, ad) ve "Mutfak karnem" özet kartları."""
+    try:
+        name = prefs_store.get_display_name()
+        stats = kitchen_stats()
+    except Exception as exc:
+        logger.exception("Profil okunamadı")
+        st.error(f"{t('preferences_error')}: {exc}", icon=":material/error:")
+        return
+    with st.container(border=True, horizontal=True, vertical_alignment="center", gap="large"):
+        st.image(avatar_svg(name), width=96)
+        with st.container():
+            st.markdown(f"### {t('hello_name').format(name=name) if name else t('hello_anon')}")
+            with st.form("profile_form", border=False):
+                with st.container(horizontal=True, vertical_alignment="bottom"):
+                    st.text_input(t("profile_name_label"), value=name, max_chars=prefs_store.MAX_NAME_LENGTH,
+                                  key="profile_name")
+                    st.form_submit_button(t("profile_save"), key="profile_save", icon=":material/save:",
+                                          on_click=save_profile_name)
+            st.caption(t("profile_name_hint"))
+    st.subheader(t("kitchen_report"), icon=":material/emoji_events:")
+    # Tarif adı büyük değer olarak kartta kesiliyordu ("Menem…"): ad başlıkta, değer kaç kez pişirildiği.
+    top_label = (f"{t('stat_top_recipe')}: {translate_recipe(stats['top'])}" if stats["top"]
+                 else t("stat_top_recipe"))
+    top_value = t("times_n").format(n=stats["top_count"]) if stats["top"] else "—"
+    for column, (label, value) in zip(st.columns(4), [(t("stat_cooked"), stats["cooked"]), (top_label, top_value),
+                                                       (t("stat_favorites"), stats["favorites"]),
+                                                       (t("stat_wasted_30"), stats["wasted_30"])]):
+        column.metric(label, value, border=True)
+
+
 if page == "preferences":
-    page_header("preferences_header", ":material/tune:", "preferences_intro")
+    page_header("preferences_header", ":material/person:", "preferences_intro")
+    render_profile()
     try:
         current = prefs_store.get_preferences()
     except Exception as exc:
@@ -1421,6 +1500,7 @@ if page == "preferences":
         info = st.session_state.pop("pref_info", None)
         if info:
             st.info(info, icon=":material/info:")
+        st.subheader(t("preferences_section"), icon=":material/tune:")
         with st.form("preferences_form", border=True):
             diet = st.selectbox(t("field_diet"), options=list(prefs_store.DIETS),
                                 index=list(prefs_store.DIETS).index(current.diet),

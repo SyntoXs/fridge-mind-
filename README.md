@@ -13,9 +13,14 @@ Buzdolabı fotoğrafından malzemeleri tanıyan, envanteri tutan, eldeki malzeme
 
 Tema `.streamlit/config.toml` dosyasında: krem zemin, kiremit turuncusu vurgu ("Sıcak mutfak"); açık ve koyu mod birlikte tanımlı (sağ üstteki ⋮ menüsü → Settings). Logo `assets/` klasöründe. Yazı tipleri (başlıklarda Fraunces, metinde DM Sans; SIL Open Font License, lisans metinleri `static/fonts/`) projenin içinde olduğu için internet gerekmez; `[server] enableStaticServing = true` bu dosyaları sunar. Sağ üstteki geliştirici düğmeleri (Deploy) gizlidir (`[client] toolbarMode = "viewer"`). Tema değişince uygulama yeniden başlatılmalıdır.
 
-## Tercihler sayfası
+## Profilim sayfası (tercihler)
 
-Sol menüdeki **Tercihler** sayfasında tarif önerilerinin nasıl süzüleceği ayarlanır:
+Sol menüdeki **Profilim** sayfası tek kullanıcılık yerel uygulamanın profilidir; giriş ya da şifre yoktur, veriler yalnız bu bilgisayarda kalır.
+
+- **Profil kartı:** ad (en fazla 30 karakter) ve baş harfinden avatar. Ad kaydedilince sol menüde ve dil seçim ekranında kullanıcı adıyla karşılanır. Ad `user_profile` tablosunda saklanır.
+- **Mutfak karnem:** pişirilen tarif sayısı, en çok pişirilen tarif, favori tarif sayısı ve son 30 günde israf edilen ürün sayısı; var olan geçmişten hesaplanır.
+
+Aynı sayfanın **Tercihler** bölümünde tarif önerilerinin nasıl süzüleceği ayarlanır:
 
 - **Diyet:** Hepsi, Vejetaryen (et ve balık yok), Pesketaryen (et yok), Vegan (hiçbir hayvansal ürün yok: süt, yumurta, peynir, bal vb.).
 - **Kişi sayısı:** 1–12.

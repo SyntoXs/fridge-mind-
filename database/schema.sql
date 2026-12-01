@@ -48,6 +48,12 @@ CREATE TABLE IF NOT EXISTS user_preferences (
     servings  INTEGER NOT NULL DEFAULT 2 CHECK (servings BETWEEN 1 AND 12)
 );
 
+-- Profil (4. kişi): tek kullanıcılık yerel uygulama; yalnız görünen ad saklanır, giriş/şifre yok.
+CREATE TABLE IF NOT EXISTS user_profile (
+    id            INTEGER PRIMARY KEY CHECK (id = 1),
+    display_name  TEXT    NOT NULL DEFAULT '' CHECK (length(display_name) <= 30)
+);
+
 -- Alerjiler ve sevilmeyen malzemeler; aynı malzeme aynı türde bir kez tutulur.
 CREATE TABLE IF NOT EXISTS preference_ingredients (
     id    INTEGER PRIMARY KEY AUTOINCREMENT,
