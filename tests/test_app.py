@@ -1560,15 +1560,22 @@ def test_profile_setup_comes_right_after_language_choice(lang, title):
     assert not at.exception
 
 
-def test_profile_setup_saves_name_diet_and_servings_then_opens_app():
+def allergy_pills(at):
+    return next(w for w in at.get("button_group") if w.key == "onboard_allergies")
+
+
+def test_profile_setup_saves_name_diet_and_allergies_then_opens_app():
     from fridgemind import preferences
     at = fresh_session("tr")
+    assert not at.number_input                                     # kişi sayısı profil ekranında yok
+    assert [str(o) for o in allergy_pills(at).options] == ["süt ürünleri", "gluten", "yumurta", "balık"]
     at.text_input(key="onboard_name").set_value(" Murat ")
     at.selectbox(key="onboard_diet").set_value("vejetaryen")
-    at.number_input(key="onboard_servings").set_value(4)
+    allergy_pills(at).set_value(["gluten", "egg"])
     at.button(key="onboard_save").click().run()
     prefs = preferences.get_preferences()
-    assert at.session_state["user_name"] == "Murat" and (prefs.diet, prefs.servings) == ("vejetaryen", 4)
+    assert at.session_state["user_name"] == "Murat" and prefs.diet == "vejetaryen"
+    assert prefs.allergies == {"gluten", "egg"} and prefs.servings == preferences.DEFAULT_SERVINGS
     assert "Profilin oluşturuldu. Hoş geldin, Murat!" in texts(at.success)
     assert "Fotoğraf veya fiş yükle" in texts(at.header)
     assert "Merhaba, Murat!" in " ".join(c.value for c in at.sidebar.caption)
@@ -1599,13 +1606,20 @@ def test_profile_name_updates_greeting_for_this_session_only():
 
 
 def test_profile_setup_is_asked_again_on_every_launch_with_saved_diet():
-    """Ad kaydedilmez: yeni açılışta profil yeniden sorulur; diyet ve kişi sayısı hazır gelir."""
+    """Ad kaydedilmez: yeni açılışta profil yeniden sorulur; diyet ve alerjiler hazır gelir."""
+    from fridgemind import preferences
+    preferences.add_ingredient("fıstık", "alerji")                 # ekranda olmayan alerji korunur
     first = fresh_session("tr")
     first.text_input(key="onboard_name").set_value("Murat")
     first.selectbox(key="onboard_diet").set_value("vegan")
-    first.number_input(key="onboard_servings").set_value(3)
+    allergy_pills(first).set_value(["dairy", "fish"])
     first.button(key="onboard_save").click().run()
     again = fresh_session("tr")
     assert "Profilini oluştur" in texts(again.markdown)
     assert again.text_input(key="onboard_name").value == ""
-    assert (again.selectbox(key="onboard_diet").value, again.number_input(key="onboard_servings").value) == ("vegan", 3)
+    assert again.selectbox(key="onboard_diet").value == "vegan"
+    assert list(allergy_pills(again).value) == ["dairy", "fish"]
+    allergy_pills(again).set_value(["dairy"])                      # balık seçimi kaldırılırsa silinir
+    again.text_input(key="onboard_name").set_value("Murat")
+    again.button(key="onboard_save").click().run()
+    assert preferences.get_preferences().allergies == {"dairy", "fıstık"}

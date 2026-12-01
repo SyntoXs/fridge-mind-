@@ -365,7 +365,8 @@ if not st.session_state.get("language_chosen"):
 def finish_onboarding(skip: bool = False) -> None:
     """
     Profil oluşturma ekranı: ad yalnız bu oturum için tutulur (veritabanına yazılmaz); diyet ve
-    kişi sayısı kalıcı kaydedilir. Atlanırsa hiçbir şey değişmez.
+    sık alerjiler kalıcı kaydedilir (kişi sayısı her yemekte değişebilir, Profilim'de kalır).
+    Atlanırsa hiçbir şey değişmez.
     """
     if not skip:
         try:
@@ -378,8 +379,15 @@ def finish_onboarding(skip: bool = False) -> None:
             return
         try:
             init_db()
+            current = prefs_store.get_preferences()
             prefs_store.save_preferences(st.session_state.get("onboard_diet", prefs_store.DEFAULT_DIET),
-                                         int(st.session_state.get("onboard_servings", prefs_store.DEFAULT_SERVINGS)))
+                                         current.servings)
+            chosen = set(st.session_state.get("onboard_allergies") or [])
+            for key in COMMON_ALLERGIES:       # yalnız ekrandaki seçenekler; diğer alerjilere dokunulmaz
+                if key in chosen and key not in current.allergies:
+                    prefs_store.add_ingredient(key, "alerji")
+                elif key not in chosen and key in current.allergies:
+                    prefs_store.remove_ingredient(key, "alerji")
         except Exception as exc:          # geçersiz değer ya da veritabanı hatası: ekranda kalınır
             logger.exception("Profil kaydedilemedi")
             st.session_state["onboard_error"] = f"{t('error_save')}: {exc}"
@@ -389,19 +397,23 @@ def finish_onboarding(skip: bool = False) -> None:
     st.session_state["profile_ready"] = True
 
 
-def onboarding_defaults() -> tuple[str, int]:
-    """Profil ekranındaki diyet ve kişi sayısı: kayıtlı tercihler (yoksa varsayılanlar)."""
+# Profil ekranında tek dokunuşla seçilen sık alerjiler (hepsi tariflerde geçiyor).
+COMMON_ALLERGIES = ["dairy", "gluten", "egg", "fish"]
+
+
+def onboarding_defaults() -> tuple[str, list[str]]:
+    """Profil ekranındaki diyet ve alerjiler: kayıtlı tercihler (yoksa varsayılanlar)."""
     try:
         init_db()
         prefs = prefs_store.get_preferences()
-        return prefs.diet, prefs.servings
+        return prefs.diet, [k for k in COMMON_ALLERGIES if k in prefs.allergies]
     except Exception:
-        return prefs_store.DEFAULT_DIET, prefs_store.DEFAULT_SERVINGS
+        return prefs_store.DEFAULT_DIET, []
 
 
 # Dil seçildikten sonra her açılışta önce profil sorulur (sonra Profilim sayfasından değiştirilebilir).
 if not st.session_state.get("profile_ready"):
-    default_diet, default_servings = onboarding_defaults()
+    default_diet, default_allergies = onboarding_defaults()
     st.space("large")
     _, middle, _ = st.columns([1, 2, 1])
     with middle.container(border=True):
@@ -417,9 +429,9 @@ if not st.session_state.get("profile_ready"):
                           placeholder="Murat")
             st.selectbox(t("field_diet"), options=list(prefs_store.DIETS), format_func=lambda d: t(f"diet_{d}"),
                          index=list(prefs_store.DIETS).index(default_diet), key="onboard_diet")
-            st.number_input(t("field_servings"), min_value=prefs_store.MIN_SERVINGS,
-                            max_value=prefs_store.MAX_SERVINGS, value=default_servings, step=1,
-                            key="onboard_servings", help=t("servings_help"))
+            st.pills(t("onboard_allergies"), options=COMMON_ALLERGIES, selection_mode="multi",
+                     default=default_allergies, format_func=translate_preference, key="onboard_allergies",
+                     help=t("onboard_allergies_help"))
             with st.container(horizontal=True):
                 st.form_submit_button(t("onboard_start"), key="onboard_save", type="primary",
                                       icon=":material/arrow_forward:", icon_position="right",
