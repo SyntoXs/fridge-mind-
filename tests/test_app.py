@@ -82,6 +82,7 @@ def run_app(lang: str = "en", page: str = "photo") -> AppTest:
     at = AppTest.from_file(APP, default_timeout=20)
     at.session_state["language"] = lang
     at.session_state["language_chosen"] = True
+    at.session_state["profile_ready"] = True          # profil oluşturma ekranı ayrı testlerde
     at.session_state["page"] = page
     at.run()
     assert not at.exception, at.exception
@@ -146,6 +147,7 @@ def test_language_button_opens_app_in_that_language(code, page_title):
     next(b for b in at.button if b.key == f"lang_{code}").click()
     at.run()
     assert at.session_state["language"] == code
+    at.button(key="onboard_skip").click().run()                    # profil ekranı: atla
     assert page_title in texts(at.header)
     assert any(b.key == "nav_photo" for b in at.button)
 
@@ -1553,3 +1555,52 @@ def test_kitchen_report_counts_cooking_favorites_and_recent_waste(cook_setup):
     stats = {m.label: m.value for m in at.metric}
     assert stats["Pişirilen tarif"] == "2" and stats["Favori tarif"] == "1"
     assert stats["En çok pişirilen: Domatesli yumurta"] == "2 kez" and stats["Son 30 günde israf"] == "1"
+
+
+
+# --- Dil seçiminden sonra profil oluşturma ---
+def fresh_session(lang="tr") -> AppTest:
+    at = AppTest.from_file(APP, default_timeout=20).run()
+    next(b for b in at.button if b.key == f"lang_{lang}").click()
+    return at.run()
+
+
+@pytest.mark.parametrize("lang, title", [("tr", "Profilini oluştur"), ("en", "Create your profile"),
+                                         ("de", "Profil erstellen")])
+def test_profile_setup_comes_right_after_language_choice(lang, title):
+    at = fresh_session(lang)
+    assert title in texts(at.markdown) and not at.header           # henüz hiçbir sayfa yok
+    assert not any((b.key or "").startswith("nav_") for b in at.button)
+    assert not at.exception
+
+
+def test_profile_setup_saves_name_diet_and_servings_then_opens_app():
+    from fridgemind import preferences
+    at = fresh_session("tr")
+    at.text_input(key="onboard_name").set_value(" Murat ")
+    at.selectbox(key="onboard_diet").set_value("vejetaryen")
+    at.number_input(key="onboard_servings").set_value(4)
+    at.button(key="onboard_save").click().run()
+    prefs = preferences.get_preferences()
+    assert preferences.get_display_name() == "Murat" and (prefs.diet, prefs.servings) == ("vejetaryen", 4)
+    assert "Profilin oluşturuldu. Hoş geldin, Murat!" in texts(at.success)
+    assert "Fotoğraf veya fiş yükle" in texts(at.header)
+    assert "Merhaba, Murat!" in " ".join(c.value for c in at.sidebar.caption)
+    at = go_to(at, "preferences")                                  # sonra Profilim'den değiştirilebilir
+    assert at.text_input(key="profile_name").value == "Murat"
+
+
+def test_profile_setup_requires_name_unless_skipped():
+    from fridgemind import preferences
+    at = fresh_session("tr")
+    at.button(key="onboard_save").click().run()
+    assert "Adını yaz ya da" in texts(at.error) and not at.header
+    at.button(key="onboard_skip").click().run()
+    assert preferences.get_display_name() == "" and "Fotoğraf veya fiş yükle" in texts(at.header)
+
+
+def test_profile_setup_is_not_shown_when_a_name_exists():
+    from fridgemind import preferences
+    preferences.save_display_name("Ayşe")
+    at = fresh_session("tr")
+    assert "Fotoğraf veya fiş yükle" in texts(at.header) and "Profilini oluştur" not in texts(at.markdown)

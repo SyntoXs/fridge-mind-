@@ -17,6 +17,8 @@ Tema `.streamlit/config.toml` dosyasında: krem zemin, kiremit turuncusu vurgu (
 
 Sol menüdeki **Profilim** sayfası tek kullanıcılık yerel uygulamanın profilidir; giriş ya da şifre yoktur, veriler yalnız bu bilgisayarda kalır.
 
+**İlk açılış:** dil seçildikten sonra, kayıtlı bir ad yoksa "Profilini oluştur" ekranı gelir: ad, diyet ve kişi sayısı girilir ("Şimdilik atla" ile geçilebilir). Bunlar sonra Profilim sayfasından değiştirilir; alerjiler de orada eklenir.
+
 - **Profil kartı:** ad (en fazla 30 karakter) ve baş harfinden avatar. Ad kaydedilince sol menüde ve dil seçim ekranında kullanıcı adıyla karşılanır. Ad `user_profile` tablosunda saklanır.
 - **Mutfak karnem:** pişirilen tarif sayısı, en çok pişirilen tarif, favori tarif sayısı ve son 30 günde israf edilen ürün sayısı; var olan geçmişten hesaplanır.
 
