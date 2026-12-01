@@ -315,24 +315,42 @@ def go_to(page_key: str) -> None:
 
 
 # İlk açılış: dil seçilmeden diğer ekranlar gösterilmez.
+WELCOME = {   # dil seçilmeden önce: her kart kendi dilinde
+    "tr": ("🇹🇷", "Türkçe", "Hoş geldin!", "Buzdolabındakini israf etme, akıllıca pişir.", "Başla"),
+    "en": ("🇬🇧", "English", "Welcome!", "Waste less, cook smarter with what you have.", "Start"),
+    "de": ("🇩🇪", "Deutsch", "Willkommen!", "Weniger verschwenden, klüger kochen.", "Los geht's"),
+}
+FEATURES = [   # (ikon, Türkçe, İngilizce)
+    (":material/photo_camera:", "Fotoğraftan malzeme tanıma", "Ingredients from a photo"),
+    (":material/receipt_long:", "Market fişi okuma", "Receipt scanning"),
+    (":material/menu_book:", "100 tarif, 3 mutfak", "100 recipes, 3 cuisines"),
+    (":material/insights:", "Tüketim ve israf analizi", "Consumption and waste insights"),
+]
+
 if not st.session_state.get("language_chosen"):
-    st.space("large")
-    _, middle, _ = st.columns([1, 2, 1])
-    with middle.container(border=True, horizontal_alignment="center"):
-        st.space("small")
-        st.image("assets/logo.svg", width=340)
-        st.markdown(":gray[Akıllı mutfak asistanı · Smart kitchen assistant · Intelligenter Küchenassistent]",
+    with st.container(horizontal_alignment="center"):
+        st.image("assets/logo.svg", width=480)
+        st.markdown("### :gray[Akıllı mutfak asistanı · Smart kitchen assistant · Intelligenter Küchenassistent]",
                     text_alignment="center")
-        st.space("small")
-        st.markdown("**Dil seçin · Choose your language · Sprache wählen**", text_alignment="center")
-        language_row = st.container(horizontal=True)
-    with language_row:
-        st.button(LANGUAGE_LABELS["tr"], key="lang_tr", on_click=choose_language, args=("tr",),
-                  type="primary", width="stretch")
-        st.button(LANGUAGE_LABELS["en"], key="lang_en", on_click=choose_language, args=("en",),
-                  type="primary", width="stretch")
-        st.button(LANGUAGE_LABELS["de"], key="lang_de", on_click=choose_language, args=("de",),
-                  type="primary", width="stretch")
+    st.space("small")
+    st.markdown("#### Dil seçin · Choose your language · Sprache wählen", text_alignment="center")
+    for column, code in zip(st.columns(3), ["tr", "en", "de"]):
+        flag, name, hello, tagline, start = WELCOME[code]
+        with column.container(border=True, horizontal_alignment="center"):
+            st.markdown(f"# {flag}", text_alignment="center")
+            st.markdown(f"### {hello}", text_alignment="center")
+            st.markdown(f":gray[{tagline}]", text_alignment="center")
+            st.button(f"{name} · {start}", key=f"lang_{code}", on_click=choose_language, args=(code,),
+                      type="primary", width="stretch", icon=":material/arrow_forward:", icon_position="right")
+    st.space("medium")
+    for column, (icon, tr_text, en_text) in zip(st.columns(4), FEATURES):
+        with column.container(border=True, height="stretch", horizontal=True, vertical_alignment="center"):
+            st.markdown(f"### :orange[{icon}]", width="content")
+            with st.container(gap=None):
+                st.markdown(f"**{tr_text}**")
+                st.caption(en_text)
+    st.space("small")
+    st.caption("FridgeMind 2.0 · YOLO11 · EasyOCR · SQLite · Streamlit", text_alignment="center")
     st.stop()
 
 if st.session_state.get("page") not in {key for key, _, _ in PAGES}:
