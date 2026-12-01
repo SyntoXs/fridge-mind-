@@ -1019,8 +1019,8 @@ def test_recipe_cards_sorted_by_quantity_shortages_and_title_shows_status(monkey
     at = run_app("tr", page="recipes")
     labels = [e.label for e in at.expander]
     assert recipe_titles(at) == ["Small Omelette", "Big Omelette"]           # motorda id 1 öndeydi
-    assert labels[0].endswith("Eşleşme: 100% · hepsi var")
-    assert labels[1].endswith("Eşleşme: 100% · 1 eksik/yetersiz")
+    assert labels[0].endswith("Eşleşme: %100 · hepsi var")
+    assert labels[1].endswith("Eşleşme: %100 · 1 eksik/yetersiz")
     assert "2 tarif bulundu · 1 tanesi için bütün malzemeler var" in texts(at.caption)
 
 
@@ -1433,3 +1433,18 @@ def test_photo_hash_read_error_does_not_crash(uploaded, monkeypatch):
     at = detect(run_app())
     assert not at.exception
     assert not button(at, "save_confirmed").disabled
+
+
+@pytest.mark.parametrize("lang, match, conf", [("tr", "%100", "%85"), ("en", "100%", "85%"), ("de", "100 %", "85 %")])
+def test_percentages_follow_language(lang, match, conf, uploaded, monkeypatch):
+    """Türkçede yüzde işareti başta ("%100"), Almancada boşlukla ("100 %"); her yerde "100%" yazıyordu."""
+    monkeypatch.setattr(fakes.recipe_engine, "load_recipes", lambda *a, **k: [
+        {"id": 1, "name": "Omelette", "ingredients": ["egg"], "instructions": ["Cook"], "preparation_minutes": 10,
+         "servings": 2, "quantities": {"egg": {"amount": 2, "unit": "piece"}}}])
+    fake_inv.add_ingredient("egg", 4, "piece")
+    at = run_app(lang, page="recipes")
+    assert f": {match} · " in at.expander[0].label
+    monkeypatch.setattr(fake_cv, "DETECTIONS", [
+        {"name": "broccoli", "confidence": 0.85, "source": "image", "detected_count": 1}])
+    photo = detect(run_app(lang))
+    assert f": {conf} · " in texts(photo.caption)
