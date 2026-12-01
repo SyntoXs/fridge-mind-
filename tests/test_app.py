@@ -126,6 +126,19 @@ def test_language_must_be_chosen_before_any_page():
     assert not at.text_input and not at.dataframe and not at.header   # hiçbir sayfa yok
 
 
+
+def test_welcome_screen_greets_in_each_language_and_lists_features():
+    """Dil seçim ekranı: her dil kendi kartında, altında uygulamanın dört özelliği."""
+    at = AppTest.from_file(APP, default_timeout=20).run()
+    body = texts(at.markdown)
+    for hello in ("Hoş geldin!", "Welcome!", "Willkommen!"):
+        assert hello in body
+    assert [b.label for b in at.button] == ["Türkçe · Başla", "English · Start", "Deutsch · Los geht's"]
+    for feature in ("Fotoğraftan malzeme tanıma", "Market fişi okuma", "100 tarif, 3 mutfak",
+                    "Tüketim ve israf analizi"):
+        assert feature in body
+    assert not at.exception
+
 @pytest.mark.parametrize("code, page_title", [("tr", "Fotoğraf veya fiş yükle"),
                                               ("en", "Upload a photo or receipt"), ("de", "Foto oder Kassenbon hochladen")])
 def test_language_button_opens_app_in_that_language(code, page_title):
