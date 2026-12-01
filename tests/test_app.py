@@ -1513,21 +1513,6 @@ def test_page_header_card_has_title_and_intro(page, intro):
     assert not at.exception
 
 
-def test_profile_saves_name_and_greets_in_sidebar_and_welcome_screen():
-    from fridgemind import preferences
-    at = run_app("tr", page="preferences")
-    assert "Merhaba!" in texts(at.markdown) and "Profilim" in texts(at.header)
-    at.text_input(key="profile_name").set_value("  ırmak ")
-    at.button(key="profile_save").click().run()
-    assert preferences.get_display_name() == "ırmak"
-    assert "Adın kaydedildi." in texts(at.success)
-    assert "Merhaba, ırmak!" in texts(at.markdown)
-    assert "Merhaba, ırmak!" in " ".join(c.value for c in at.sidebar.caption)
-    welcome = AppTest.from_file(APP, default_timeout=20).run()            # yeni oturum: dil seçim ekranı
-    body = texts(welcome.subheader)
-    assert "Hoş geldin, ırmak!" in body and "Welcome, ırmak!" in body and "Willkommen, ırmak!" in body
-    assert not at.exception and not welcome.exception
-
 
 def test_profile_name_field_is_limited_to_30_characters():
     at = run_app("tr", page="preferences")
@@ -1583,7 +1568,7 @@ def test_profile_setup_saves_name_diet_and_servings_then_opens_app():
     at.number_input(key="onboard_servings").set_value(4)
     at.button(key="onboard_save").click().run()
     prefs = preferences.get_preferences()
-    assert preferences.get_display_name() == "Murat" and (prefs.diet, prefs.servings) == ("vejetaryen", 4)
+    assert at.session_state["user_name"] == "Murat" and (prefs.diet, prefs.servings) == ("vejetaryen", 4)
     assert "Profilin oluşturuldu. Hoş geldin, Murat!" in texts(at.success)
     assert "Fotoğraf veya fiş yükle" in texts(at.header)
     assert "Merhaba, Murat!" in " ".join(c.value for c in at.sidebar.caption)
@@ -1592,26 +1577,35 @@ def test_profile_setup_saves_name_diet_and_servings_then_opens_app():
 
 
 def test_profile_setup_requires_name_unless_skipped():
-    from fridgemind import preferences
     at = fresh_session("tr")
     at.button(key="onboard_save").click().run()
     assert "Adını yaz ya da" in texts(at.error) and not at.header
     at.button(key="onboard_skip").click().run()
-    assert preferences.get_display_name() == "" and "Fotoğraf veya fiş yükle" in texts(at.header)
-
-
-def test_profile_setup_is_not_shown_when_a_name_exists():
-    from fridgemind import preferences
-    preferences.save_display_name("Ayşe")
-    at = fresh_session("tr")
-    assert "Fotoğraf veya fiş yükle" in texts(at.header) and "Profilini oluştur" not in texts(at.markdown)
+    assert "user_name" not in at.session_state and "Fotoğraf veya fiş yükle" in texts(at.header)
 
 
 
-def test_welcome_cards_use_first_name_only():
-    """Uzun ad kartlarda iki satıra taşıp butonları kaydırıyordu; kartlarda yalnız ilk ad."""
-    from fridgemind import preferences
-    preferences.save_display_name("Murat Eren YUR")
-    at = AppTest.from_file(APP, default_timeout=20).run()
-    greetings = [h.value for h in at.subheader if "Murat" in h.value]
-    assert greetings == ["Hoş geldin, Murat!", "Welcome, Murat!", "Willkommen, Murat!"]
+def test_profile_name_updates_greeting_for_this_session_only():
+    at = run_app("tr", page="preferences")
+    assert "Merhaba!" in texts(at.markdown) and "Profilim" in texts(at.header)
+    at.text_input(key="profile_name").set_value("  ırmak ")
+    at.button(key="profile_save").click().run()
+    assert "Adın güncellendi." in texts(at.success)
+    assert "Merhaba, ırmak!" in texts(at.markdown)
+    assert "Merhaba, ırmak!" in " ".join(c.value for c in at.sidebar.caption)
+    welcome = AppTest.from_file(APP, default_timeout=20).run()            # yeni açılış: ad bilinmiyor
+    assert "ırmak" not in texts(welcome.subheader) and "Hoş geldin!" in texts(welcome.subheader)
+    assert not at.exception and not welcome.exception
+
+
+def test_profile_setup_is_asked_again_on_every_launch_with_saved_diet():
+    """Ad kaydedilmez: yeni açılışta profil yeniden sorulur; diyet ve kişi sayısı hazır gelir."""
+    first = fresh_session("tr")
+    first.text_input(key="onboard_name").set_value("Murat")
+    first.selectbox(key="onboard_diet").set_value("vegan")
+    first.number_input(key="onboard_servings").set_value(3)
+    first.button(key="onboard_save").click().run()
+    again = fresh_session("tr")
+    assert "Profilini oluştur" in texts(again.markdown)
+    assert again.text_input(key="onboard_name").value == ""
+    assert (again.selectbox(key="onboard_diet").value, again.number_input(key="onboard_servings").value) == ("vegan", 3)
