@@ -3312,6 +3312,7 @@ Commit'ler: `474cc5f4`, `073c920f`, `407941e8` (birleştirmeler).
 | Final kabul testleri T01–T16 | **15/15 geçti; ekip onayı alındı** |
 | `main`'deki tüm testler (görüntü tanıma dahil) | **512/512 geçti** |
 | Profil | Her açılışta: ad (kaydedilmez), diyet ve sık alerjiler; Profilim'den değiştirilebilir |
+| Açılış akışı | Karşılama (adsız) → dil seçimi → "Profilini oluştur" → uygulama; **geliştirici onayladı** |
 
 Sunum sayfası bu değişikliklerle birlikte güncellendi.
 
