@@ -342,29 +342,21 @@ def test_allergens_in_lists_matching_ingredients_like_filter_recipes():
 
 
 # ------------------------------------------------------------- profil adı
-def test_display_name_is_saved_trimmed_and_can_be_cleared(db):
-    assert preferences.get_display_name() == ""
-    assert preferences.save_display_name("  Murat   Eren ") == "Murat Eren"
-    assert preferences.get_display_name() == "Murat Eren"
-    preferences.save_display_name("")                      # boş ad: ad silinir
-    assert preferences.get_display_name() == ""
+def test_display_name_is_cleaned_but_not_stored():
+    assert preferences.clean_display_name("  Murat   Eren ") == "Murat Eren"
+    assert preferences.clean_display_name("") == ""
+    assert not hasattr(preferences, "save_display_name")      # ad veritabanına yazılmaz
 
 
 @pytest.mark.parametrize("bad", ["x" * 31, None, 42])
-def test_display_name_rejects_too_long_or_non_text(db, bad):
+def test_display_name_rejects_too_long_or_non_text(bad):
     with pytest.raises(preferences.PreferenceError):
-        preferences.save_display_name(bad)
-    assert preferences.get_display_name() == ""
+        preferences.clean_display_name(bad)
 
 
-def test_init_db_adds_profile_table_to_existing_db(tmp_path, monkeypatch):
+def test_schema_has_no_profile_table(db):
     import sqlite3
-    path = tmp_path / "eski.db"
-    database.init_db(path)
-    conn = sqlite3.connect(path)
-    conn.execute("DROP TABLE user_profile")                 # profilden önceki bir veritabanı
+    conn = sqlite3.connect(preferences.DB_PATH)
+    tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     conn.close()
-    database.init_db(path)                                  # tablo eklenir, diğer veri durur
-    monkeypatch.setattr(preferences, "DB_PATH", path)
-    preferences.save_display_name("Ayşe")
-    assert preferences.get_display_name() == "Ayşe"
+    assert "user_profile" not in tables

@@ -315,15 +315,11 @@ def go_to(page_key: str) -> None:
 
 
 # İlk açılış: dil seçilmeden diğer ekranlar gösterilmez.
-def saved_name() -> str:
-    """Profildeki ad; veritabanı henüz kurulmamışsa ya da okunamazsa boş."""
-    try:
-        return prefs_store.get_display_name()
-    except Exception:
-        return ""
+def session_name() -> str:
+    """Bu oturumda profil ekranında girilen ad; veritabanına yazılmaz, her açılışta yeniden sorulur."""
+    return st.session_state.get("user_name", "")
 
 
-WELCOME_NAMED = {"tr": "Hoş geldin, {name}!", "en": "Welcome, {name}!", "de": "Willkommen, {name}!"}
 WELCOME = {   # dil seçilmeden önce: her kart kendi dilinde
     "tr": ("🇹🇷", "Türkçe", "Hoş geldin!", "Buzdolabındakini israf etme, akıllıca pişir.", "Başla"),
     "en": ("🇬🇧", "English", "Welcome!", "Waste less, cook smarter with what you have.", "Start"),
@@ -345,12 +341,8 @@ if not st.session_state.get("language_chosen"):
                      anchor=False, text_alignment="center")
     st.space("small")
     st.markdown("**Dil seçin · Choose your language · Sprache wählen**", text_alignment="center")
-    # Kartlarda yalnız ilk ad: uzun ad ("Willkommen, Murat Eren YUR!") iki satıra taşıp kartları eşitsiz yapıyordu.
-    first_name = saved_name().split(" ")[0]
     for column, code in zip(st.columns(3), ["tr", "en", "de"]):
         flag, name, hello, tagline, start = WELCOME[code]
-        if first_name:
-            hello = WELCOME_NAMED[code].format(name=first_name)
         with column.container(border=True, height="stretch", horizontal_alignment="center"):
             st.title(flag, anchor=False, text_alignment="center")
             st.subheader(hello, anchor=False, text_alignment="center")
@@ -371,27 +363,45 @@ if not st.session_state.get("language_chosen"):
 
 
 def finish_onboarding(skip: bool = False) -> None:
-    """Profil oluşturma ekranı: ad, diyet ve kişi sayısı kaydedilir (atlanırsa hiçbir şey)."""
+    """
+    Profil oluşturma ekranı: ad yalnız bu oturum için tutulur (veritabanına yazılmaz); diyet ve
+    kişi sayısı kalıcı kaydedilir. Atlanırsa hiçbir şey değişmez.
+    """
     if not skip:
-        name = " ".join(str(st.session_state.get("onboard_name", "")).split())
+        try:
+            name = prefs_store.clean_display_name(st.session_state.get("onboard_name", ""))
+        except prefs_store.PreferenceError as exc:
+            st.session_state["onboard_error"] = str(exc)
+            return
         if not name:
             st.session_state["onboard_error"] = t("onboard_name_required")
             return
         try:
             init_db()
-            prefs_store.save_display_name(name)
             prefs_store.save_preferences(st.session_state.get("onboard_diet", prefs_store.DEFAULT_DIET),
                                          int(st.session_state.get("onboard_servings", prefs_store.DEFAULT_SERVINGS)))
         except Exception as exc:          # geçersiz değer ya da veritabanı hatası: ekranda kalınır
             logger.exception("Profil kaydedilemedi")
             st.session_state["onboard_error"] = f"{t('error_save')}: {exc}"
             return
+        st.session_state["user_name"] = name
         st.session_state["flash"] = t("onboard_done").format(name=name)
     st.session_state["profile_ready"] = True
 
 
-# Dil seçildikten sonra: profil yoksa önce profil oluşturulur (sonra Profilim sayfasından değiştirilebilir).
-if not st.session_state.get("profile_ready") and not saved_name():
+def onboarding_defaults() -> tuple[str, int]:
+    """Profil ekranındaki diyet ve kişi sayısı: kayıtlı tercihler (yoksa varsayılanlar)."""
+    try:
+        init_db()
+        prefs = prefs_store.get_preferences()
+        return prefs.diet, prefs.servings
+    except Exception:
+        return prefs_store.DEFAULT_DIET, prefs_store.DEFAULT_SERVINGS
+
+
+# Dil seçildikten sonra her açılışta önce profil sorulur (sonra Profilim sayfasından değiştirilebilir).
+if not st.session_state.get("profile_ready"):
+    default_diet, default_servings = onboarding_defaults()
     st.space("large")
     _, middle, _ = st.columns([1, 2, 1])
     with middle.container(border=True):
@@ -406,9 +416,9 @@ if not st.session_state.get("profile_ready") and not saved_name():
             st.text_input(t("profile_name_label"), max_chars=prefs_store.MAX_NAME_LENGTH, key="onboard_name",
                           placeholder="Murat")
             st.selectbox(t("field_diet"), options=list(prefs_store.DIETS), format_func=lambda d: t(f"diet_{d}"),
-                         key="onboard_diet")
+                         index=list(prefs_store.DIETS).index(default_diet), key="onboard_diet")
             st.number_input(t("field_servings"), min_value=prefs_store.MIN_SERVINGS,
-                            max_value=prefs_store.MAX_SERVINGS, value=prefs_store.DEFAULT_SERVINGS, step=1,
+                            max_value=prefs_store.MAX_SERVINGS, value=default_servings, step=1,
                             key="onboard_servings", help=t("servings_help"))
             with st.container(horizontal=True):
                 st.form_submit_button(t("onboard_start"), key="onboard_save", type="primary",
@@ -491,7 +501,7 @@ except Exception as exc:
 
 
 with greeting_slot:
-    _name = saved_name()
+    _name = session_name()
     st.caption(t("hello_name").format(name=_name) if _name else t("app_subtitle"))
 with status_slot:
     render_fridge_status()
@@ -1496,7 +1506,7 @@ def kitchen_stats(today=None) -> dict:
 
 def save_profile_name() -> None:
     try:
-        prefs_store.save_display_name(st.session_state.get("profile_name", ""))
+        st.session_state["user_name"] = prefs_store.clean_display_name(st.session_state.get("profile_name", ""))
     except prefs_store.PreferenceError as exc:
         st.session_state["pref_error"] = str(exc)
     else:
@@ -1506,7 +1516,7 @@ def save_profile_name() -> None:
 def render_profile() -> None:
     """Profil kartı (avatar, karşılama, ad) ve "Mutfak karnem" özet kartları."""
     try:
-        name = prefs_store.get_display_name()
+        name = session_name()
         stats = kitchen_stats()
     except Exception as exc:
         logger.exception("Profil okunamadı")
