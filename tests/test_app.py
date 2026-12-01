@@ -264,11 +264,18 @@ def test_photo_rows_show_names_in_selected_language_and_save_keys(uploaded):
     assert {i["name"] for i in fake_inv.get_ingredients()} == {"tomato", "milk"}
 
 
+def item_widget(widgets, base: str, item_id, lang: str | None = None):
+    """Envanterdeki malzeme alanı; anahtarın sonunda kaydın hâlinden türeyen bir ek (ve dil) var."""
+    prefix = f"{base}_{item_id}_"
+    return next(w for w in widgets
+                if w.key and w.key.startswith(prefix) and (lang is None or w.key.endswith(f"_{lang}")))
+
+
 def test_edit_form_shows_translated_name_and_keeps_key():
     item_id = fake_inv.add_ingredient("tomato", 3, "piece")
     at = run_app("tr", page="inventory")
-    assert at.text_input(key=f"edit_name_{item_id}_tr").value == "domates"
-    at.number_input(key=f"edit_qty_{item_id}").set_value(5.0)
+    assert item_widget(at.text_input, "edit_name", item_id, "tr").value == "domates"
+    item_widget(at.number_input, "edit_qty", item_id).set_value(5.0)
     next(b for b in at.button if f"edit_form_{item_id}" in b.id).click()
     at.run()
     assert [(i["name"], i["quantity"]) for i in fake_inv.get_ingredients()] == [("tomato", 5.0)]
@@ -277,7 +284,7 @@ def test_edit_form_shows_translated_name_and_keeps_key():
 def test_edit_form_renames_with_name_in_selected_language():
     item_id = fake_inv.add_ingredient("tomato", 3, "piece")
     at = run_app("de", page="inventory")
-    at.text_input(key=f"edit_name_{item_id}_de").input("Kartoffel")
+    item_widget(at.text_input, "edit_name", item_id, "de").input("Kartoffel")
     next(b for b in at.button if f"edit_form_{item_id}" in b.id).click()
     at.run()
     assert [i["name"] for i in fake_inv.get_ingredients()] == ["potato"]
@@ -287,7 +294,7 @@ def test_update_and_delete_refresh_table():
     item_id = fake_inv.add_ingredient("tomato", 3, "piece")
     at = run_app(page="inventory")
 
-    at.number_input(key=f"edit_qty_{item_id}").set_value(5.0)
+    item_widget(at.number_input, "edit_qty", item_id).set_value(5.0)
     next(b for b in at.button if f"edit_form_{item_id}" in b.id).click()
     at.run()
     assert fake_inv.get_ingredients()[0]["quantity"] == 5.0
@@ -303,7 +310,7 @@ def test_update_and_delete_refresh_table():
 def test_use_ingredient_updates_stock_and_event():
     item_id = fake_inv.add_ingredient("egg", 10, "piece")
     at = run_app(page="inventory")
-    at.number_input(key=f"use_amount_{item_id}").set_value(3.0)
+    item_widget(at.number_input, "use_amount", item_id).set_value(3.0)
     button(at, f"use_btn_{item_id}").click()
     at.run()
 
@@ -328,7 +335,7 @@ def test_use_zero_amount_is_rejected():
 def test_record_waste_with_reason():
     item_id = fake_inv.add_ingredient("milk", 2, "l")
     at = run_app(page="inventory")
-    at.number_input(key=f"waste_amount_{item_id}").set_value(0.5)
+    item_widget(at.number_input, "waste_amount", item_id).set_value(0.5)
     at.selectbox(key=f"waste_reason_{item_id}_en").set_value("Expired")
     button(at, f"waste_btn_{item_id}").click()
     at.run()
@@ -653,6 +660,24 @@ def test_analytics_cooking_section_empty_then_charts(cook_setup):
     assert len(charts) >= 2
 
 
+
+@pytest.mark.parametrize("base, btn", [("use_amount", "use_btn"), ("waste_amount", "waste_btn")])
+def test_edit_form_follows_stock_after_use_or_waste(base, btn):
+    """Tüketimden sonra düzenleme formunda eski miktar kalıyor, Güncelle tüketimi geri alıyordu."""
+    item_id = fake_inv.add_ingredient("tomato", 2.0, "kg")
+    at = run_app("tr", page="inventory")
+    assert item_widget(at.number_input, "edit_qty", item_id).value == 2.0
+    item_widget(at.number_input, base, item_id).set_value(0.5)
+    button(at, f"{btn}_{item_id}").click()
+    at.run()
+    assert fake_inv.get_ingredients()[0]["quantity"] == 1.5
+    assert item_widget(at.number_input, "edit_qty", item_id).value == 1.5     # form yeni stoğu gösteriyor
+    assert item_widget(at.number_input, base, item_id).value == 0.0           # aynı miktar ikinci kez düşülmesin
+    next(b for b in at.button if f"edit_form_{item_id}" in b.id).click()      # hiçbir şey değiştirmeden Güncelle
+    at.run()
+    assert fake_inv.get_ingredients()[0]["quantity"] == 1.5
+    assert not at.exception
+
 # --- Dil değişince seçim kutuları ve ad alanları yeni dilde, seçim korunur ---
 def test_inventory_widgets_follow_language_and_keep_selection():
     fake_inv.add_ingredient("butter", 1, "kg")
@@ -661,11 +686,11 @@ def test_inventory_widgets_follow_language_and_keep_selection():
     box = next(s for s in at.selectbox if s.key == "selected_ingredient_tr")
     box.set_value(item_id).run()
     next(s for s in at.selectbox if s.key == f"waste_reason_{item_id}_tr").set_value("Bozuldu").run()
-    assert at.text_input(key=f"edit_name_{item_id}_tr").value == "domates"
+    assert item_widget(at.text_input, "edit_name", item_id, "tr").value == "domates"
     at.sidebar.radio[0].set_value("en").run()
     box = next(s for s in at.selectbox if s.key == "selected_ingredient_en")
     assert box.value == item_id and "tomato" in box.options[box.index]   # seçim korundu, etiket İngilizce
-    assert at.text_input(key=f"edit_name_{item_id}_en").value == "tomato"
+    assert item_widget(at.text_input, "edit_name", item_id, "en").value == "tomato"
     assert next(s for s in at.selectbox if s.key == f"waste_reason_{item_id}_en").value == "spoiled"
     assert not at.exception
 
@@ -676,12 +701,12 @@ def test_inventory_quantity_inputs_show_three_decimals_for_kg_and_step_one_for_p
     piece_id = fake_inv.add_ingredient("egg", 10, "piece")
     at = run_app("tr", page="inventory")
     next(s for s in at.selectbox if s.key == "selected_ingredient_tr").set_value(kg_id).run()
-    for key in (f"edit_qty_{kg_id}", f"use_amount_{kg_id}", f"waste_amount_{kg_id}"):
-        assert at.number_input(key=key).proto.format == "%.3f"
-    assert at.number_input(key=f"edit_qty_{kg_id}").value == 1.234
+    for base in ("edit_qty", "use_amount", "waste_amount"):
+        assert item_widget(at.number_input, base, kg_id).proto.format == "%.3f"
+    assert item_widget(at.number_input, "edit_qty", kg_id).value == 1.234
     next(s for s in at.selectbox if s.key == "selected_ingredient_tr").set_value(piece_id).run()
-    assert at.number_input(key=f"use_amount_{piece_id}").step == 1.0
-    assert at.number_input(key=f"edit_qty_{piece_id}").proto.format == "%.2f"
+    assert item_widget(at.number_input, "use_amount", piece_id).step == 1.0
+    assert item_widget(at.number_input, "edit_qty", piece_id).proto.format == "%.2f"
 
 
 def test_manual_unit_label_follows_language():
@@ -836,12 +861,12 @@ def test_empty_fridge_detection_suggests_receipt_tab(uploaded, monkeypatch):
 def test_using_more_than_stock_shows_exceeds_stock_message():
     item_id = fake_inv.add_ingredient("milk", 1, "l")
     at = run_app("tr", page="inventory")
-    at.number_input(key=f"use_amount_{item_id}").set_value(5.0).run()      # sınır yok: değer kabul edilir
+    item_widget(at.number_input, "use_amount", item_id).set_value(5.0).run()      # sınır yok: değer kabul edilir
     button(at, f"use_btn_{item_id}").click()
     at.run()
     assert "Miktar mevcut stoktan fazla olamaz." in texts(at.error)
     assert fake_inv.get_ingredients()[0]["quantity"] == 1                   # stok değişmedi
-    at.number_input(key=f"waste_amount_{item_id}").set_value(2.0).run()
+    item_widget(at.number_input, "waste_amount", item_id).set_value(2.0).run()
     button(at, f"waste_btn_{item_id}").click()
     at.run()
     assert "Miktar mevcut stoktan fazla olamaz." in texts(at.error)

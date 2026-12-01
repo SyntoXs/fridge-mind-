@@ -726,20 +726,30 @@ def qty_input_options(unit: str) -> dict:
     return {"format": "%.2f", "step": 1.0 if unit == "piece" else 10.0 if unit in ("g", "ml") else 0.1}
 
 
+def item_version(selected: dict) -> str:
+    """
+    Malzemenin kayıtlı hâlinden türeyen anahtar eki. Anahtarlı widget'lar value değişse de eski
+    değerini korur: tüketimden sonra düzenleme formunda eski miktar kalıyor, "Güncelle"ye basılınca
+    tüketim sessizce geri alınıyordu. Kayıt değişince ek değişir ve alanlar yeni değerle açılır.
+    """
+    return "|".join(str(selected.get(k)) for k in ("name", "quantity", "unit", "expiry_date"))
+
+
 def render_edit(selected: dict) -> None:
     sid = selected["id"]
+    ver = item_version(selected)
     unit_index = UNIT_VALUES.index(selected["unit"]) if selected["unit"] in UNIT_VALUES else 0
     with st.form(f"edit_form_{sid}"):
         new_name = st.text_input(t("field_name"), value=translate_ingredient(selected["name"]),
-                                 key=lang_key(f"edit_name_{sid}"))
+                                 key=lang_key(f"edit_name_{sid}_{ver}"))
         new_qty = st.number_input(t("field_new_qty"), value=float(selected["quantity"]),
-                                  min_value=0.0, key=f"edit_qty_{sid}", **qty_input_options(selected["unit"]))
-        new_unit = remember(f"edit_unit_{sid}", st.selectbox(
+                                  min_value=0.0, key=f"edit_qty_{sid}_{ver}", **qty_input_options(selected["unit"]))
+        new_unit = remember(f"edit_unit_{sid}_{ver}", st.selectbox(
             t("field_new_unit"), options=UNIT_VALUES,
-            index=remembered_index(f"edit_unit_{sid}", UNIT_VALUES, unit_index),
-            format_func=translate_unit, key=lang_key(f"edit_unit_{sid}")))
+            index=remembered_index(f"edit_unit_{sid}_{ver}", UNIT_VALUES, unit_index),
+            format_func=translate_unit, key=lang_key(f"edit_unit_{sid}_{ver}")))
         new_date = st.date_input(t("field_new_date"), value=safe_date(selected.get("expiry_date")), format=date_format(),
-                                 key=f"edit_date_{sid}")
+                                 key=f"edit_date_{sid}_{ver}")
         update_clicked = st.form_submit_button(t("btn_update"), type="primary", icon=":material/save:")
 
     if update_clicked:
@@ -772,6 +782,7 @@ def render_edit(selected: dict) -> None:
 
 def render_use_and_waste(selected: dict) -> None:
     sid = selected["id"]
+    ver = item_version(selected)          # işlemden sonra miktar alanları 0'a dönsün
     stock = float(selected["quantity"])
     unit_text = translate_unit(selected["unit"])
     st.caption(f"{t('current_stock')}: {fmt_qty(stock)} {unit_text}")
@@ -786,7 +797,7 @@ def render_use_and_waste(selected: dict) -> None:
         # max_value verilmez: stoktan büyük değer tarayıcıda reddedilip alan 0'da kalıyor ve
         # kullanıcı yanlış mesaj ("sıfırdan büyük olmalı") görüyordu; sınır aşağıda kontrol edilir.
         use_amount = st.number_input(f"{t('field_use_amount')} ({unit_text})",
-                                     min_value=0.0, value=0.0, key=f"use_amount_{sid}",
+                                     min_value=0.0, value=0.0, key=f"use_amount_{sid}_{ver}",
                                      **qty_input_options(selected["unit"]))
         if st.button(t("btn_use"), key=f"use_btn_{sid}", icon=":material/check:"):
             if use_amount <= 0:
@@ -807,7 +818,7 @@ def render_use_and_waste(selected: dict) -> None:
     with col_waste.container(border=True):
         st.subheader(t("waste_header"), icon=":material/delete_sweep:")
         waste_amount = st.number_input(f"{t('field_waste_amount')} ({unit_text})",
-                                       min_value=0.0, value=0.0, key=f"waste_amount_{sid}",
+                                       min_value=0.0, value=0.0, key=f"waste_amount_{sid}_{ver}",
                                        **qty_input_options(selected["unit"]))
         reason = remember(f"waste_reason_{sid}", st.selectbox(
             t("field_reason"), REASON_VALUES, index=remembered_index(f"waste_reason_{sid}", REASON_VALUES),
