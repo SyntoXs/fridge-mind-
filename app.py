@@ -347,10 +347,13 @@ with st.sidebar:
         st.rerun()
 
 flash = st.session_state.pop("flash", None)
+flash_warning = st.session_state.pop("flash_warning", None)
 # Az önce kaydedilen fotoğraf/fiş: başarı mesajı zaten görünüyor, "daha önce kaydedildi" yazılmaz.
 just_saved_photo = st.session_state.pop("just_saved_photo", None)
 if flash:
     st.success(flash, icon=":material/check_circle:")
+if flash_warning:
+    st.warning(flash_warning, icon=":material/warning:")
 
 # Veri tabanı ve envanter — hata boş envanter gibi gösterilmez.
 inventory_error = None
@@ -379,6 +382,19 @@ def inventory_failed() -> bool:
 # (domates %0,98, yumurta %2,83, havuç %18,2, muz %29,6); manuel testte domates havuç olarak algılandı.
 WEAK_DETECTION_CLASSES = {"tomato", "egg", "carrot", "banana"}
 LOW_CONFIDENCE = 0.5   # model eşiği 0,25; 0,5'in altındaki tespitler kullanıcıya ayrıca işaretlenir
+
+
+def in_any_recipe(name: str) -> bool:
+    """
+    Envantere girecek ad bir tarifte geçiyor mu? Tarif motoru adları birebir eşleştirir:
+    "domatez" gibi yazım hatası envantere sessizce giriyor ve hiçbir tarifte kullanılmıyordu.
+    Tarifler okunamazsa uyarı gösterilmez (True).
+    """
+    try:
+        return name in {i for r in load_recipes() for i in (r.get("ingredients") or [])}
+    except Exception:
+        logger.exception("Tarifler okunamadı")
+        return True
 
 
 def detection_warnings(det: dict) -> list[str]:
@@ -457,6 +473,9 @@ def render_confirmation(detections: list[dict], photo_id: str, already_saved: bo
                 )
                 for warning in detection_warnings(det):
                     st.markdown(f":orange[:material/warning: {warning}]")
+            clean = ingredient_key(name)
+            if keep and clean and not in_any_recipe(clean):
+                st.markdown(f":orange[:material/warning: {t('stock_not_in_recipes').format(name=name.strip())}]")
 
         if not keep:
             continue
@@ -675,6 +694,9 @@ if page == "photo":
 
     # 4.6 — Manuel ekleme
     st.subheader(t("manual_add_header"), icon=":material/edit_note:")
+    # Başarılı eklemeden sonra form boşalır (anahtarlar yenilenir): dolu kalan formda "Ekle"ye
+    # yeniden basınca aynı malzeme ikinci kez ekleniyordu. Hatalı girişte yazılanlar kalır.
+    rev = st.session_state.setdefault("manual_rev", 0)
     with st.form("manual_add"):
         st.markdown(f"**{t('field_name')}**")
         st.caption(t("field_name_hint"))
@@ -682,14 +704,14 @@ if page == "photo":
             "name_input",
             label_visibility="collapsed",
             placeholder=t("field_name_placeholder"),
-            key="manual_name",
+            key=f"manual_name_{rev}",
         )
         m_qty = st.number_input(t("field_quantity"), min_value=0.0, value=1.0, step=0.5,
-                                key="manual_qty")
+                                key=f"manual_qty_{rev}")
         m_unit = remember("manual_unit", st.selectbox(
             t("field_unit"), options=UNIT_VALUES, index=remembered_index("manual_unit", UNIT_VALUES),
-            format_func=translate_unit, key=lang_key("manual_unit")))
-        m_date = st.date_input(t("field_date"), value=None, format=date_format(), key="manual_date")
+            format_func=translate_unit, key=lang_key(f"manual_unit_{rev}")))
+        m_date = st.date_input(t("field_date"), value=None, format=date_format(), key=f"manual_date_{rev}")
         submitted = st.form_submit_button(t("btn_add"), type="primary", icon=":material/add:")
 
     if submitted:
@@ -711,6 +733,9 @@ if page == "photo":
             except INPUT_ERRORS as exc:
                 st.error(f"{t('error_save')}: {explain_error(exc)}")
             else:
+                st.session_state["manual_rev"] = rev + 1
+                if not in_any_recipe(clean_name):
+                    st.session_state["flash_warning"] = t("stock_not_in_recipes").format(name=m_name.strip())
                 flash_and_rerun(f"{translate_ingredient(clean_name)} {t('success_added_manual')}")
 
 

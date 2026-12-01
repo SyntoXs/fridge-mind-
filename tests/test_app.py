@@ -168,8 +168,8 @@ def test_missing_cv_module_shows_error_and_manual_add_still_works():
     try:
         at = run_app()
         assert "Image recognition is unavailable" in texts(at.error)
-        at.text_input(key="manual_name").input("Tomato")
-        at.number_input(key="manual_qty").set_value(2.0)
+        at.text_input(key="manual_name_0").input("Tomato")
+        at.number_input(key="manual_qty_0").set_value(2.0)
         at.button[0].click()  # form submit butonu
         at.run()
         assert [i["name"] for i in fake_inv.get_ingredients()] == ["tomato"]
@@ -193,11 +193,50 @@ def test_inventory_source_column_is_translated(lang, manual, photo):
 
 # --- 4.6 Manuel CRUD (T03, T04) ---
 def submit_manual(at: AppTest, name: str) -> AppTest:
-    at.text_input(key="manual_name").input(name)
+    at.text_input(key="manual_name_0").input(name)
     next(b for b in at.button if "FormSubmitter:manual_add" in b.id).click()
     at.run()
     return at
 
+
+
+def test_manual_form_is_cleared_after_success_so_second_click_adds_nothing():
+    """Dolu kalan formda "Ekle"ye yeniden basınca aynı malzeme ikinci kez ekleniyordu."""
+    at = run_app("tr")
+    at.number_input(key="manual_qty_0").set_value(2.0)
+    at = submit_manual(at, "domates")
+    assert [(i["name"], i["quantity"]) for i in fake_inv.get_ingredients()] == [("tomato", 2.0)]
+    assert at.text_input(key="manual_name_1").value == ""                 # form boşaldı
+    next(b for b in at.button if "FormSubmitter:manual_add" in b.id).click()
+    at.run()
+    assert [(i["name"], i["quantity"]) for i in fake_inv.get_ingredients()] == [("tomato", 2.0)]
+    assert "Malzeme adı boş olamaz." in texts(at.error)
+
+
+def test_manual_add_keeps_input_when_rejected():
+    at = run_app("tr")
+    at.number_input(key="manual_qty_0").set_value(0.0)
+    at = submit_manual(at, "süt")
+    assert at.text_input(key="manual_name_0").value == "süt"              # hatalı girişte yazılan kalır
+
+
+@pytest.mark.parametrize("name, warned", [("domatez", True), ("domates", False), ("Eggs", False)])
+def test_manual_add_warns_when_name_is_in_no_recipe(name, warned):
+    """Yazım hatası ("domatez") envantere sessizce giriyor ve hiçbir tarifte kullanılmıyordu."""
+    at = submit_manual(run_app("tr"), name)
+    assert "eklendi" in texts(at.success)                                  # ekleme engellenmiyor
+    assert ("hiçbir tarifte geçmiyor" in texts(at.warning)) == warned
+    if warned:
+        assert '"domatez"' in texts(at.warning)
+
+
+def test_photo_row_warns_when_name_is_edited_to_one_in_no_recipe(uploaded):
+    at = detect(run_app("tr"))
+    k0 = photo_key(b"photo-1", 0)
+    assert "hiçbir tarifte geçmiyor" not in " ".join(m.value for m in at.markdown)
+    at.text_input(key=f"{k0}_name_tr").input("domatez")
+    at.run()
+    assert any("hiçbir tarifte geçmiyor" in m.value and "domatez" in m.value for m in at.markdown)
 
 def test_manual_add_empty_name_shows_error():
     at = submit_manual(run_app(), "   ")
@@ -208,7 +247,7 @@ def test_manual_add_empty_name_shows_error():
 def test_manual_add_rejects_zero_quantity():
     """Envanter 0'ı kabul ediyor ama 0'lık satır listede görünmez; "eklendi" denmemeli."""
     at = run_app("tr")
-    at.number_input(key="manual_qty").set_value(0.0)
+    at.number_input(key="manual_qty_0").set_value(0.0)
     at = submit_manual(at, "süt")
     assert "Miktar sıfırdan büyük olmalı." in texts(at.error)
     assert fake_inv.get_ingredients() == [] and "eklendi" not in texts(at.success)
@@ -249,7 +288,7 @@ def test_legacy_name_saved_in_another_language_is_shown_in_selected_language(lan
 def test_name_hint_and_placeholder_in_selected_language(lang, example):
     at = run_app(lang)
     assert example in texts(at.caption)
-    assert at.text_input(key="manual_name").placeholder == example
+    assert at.text_input(key="manual_name_0").placeholder == example
 
 
 def test_photo_rows_show_names_in_selected_language_and_save_keys(uploaded):
@@ -712,9 +751,9 @@ def test_inventory_quantity_inputs_show_three_decimals_for_kg_and_step_one_for_p
 def test_manual_unit_label_follows_language():
     # Elle ekleme bir st.form: gönderilmemiş seçim sunucuya gitmez; etiket yeni dilde görünür.
     at = run_app("tr", page="photo")
-    assert next(s for s in at.selectbox if s.key == "manual_unit_tr").options[0] == "adet"
+    assert next(s for s in at.selectbox if s.key == "manual_unit_0_tr").options[0] == "adet"
     at.sidebar.radio[0].set_value("de").run()
-    box = next(s for s in at.selectbox if s.key == "manual_unit_de")
+    box = next(s for s in at.selectbox if s.key == "manual_unit_0_de")
     assert box.options[box.index] == "Stück" and not at.exception
 
 
