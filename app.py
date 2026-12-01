@@ -365,6 +365,55 @@ if not st.session_state.get("language_chosen"):
     st.caption("FridgeMind 2.0 · YOLO11 · EasyOCR · SQLite · Streamlit", text_alignment="center")
     st.stop()
 
+def finish_onboarding(skip: bool = False) -> None:
+    """Profil oluşturma ekranı: ad, diyet ve kişi sayısı kaydedilir (atlanırsa hiçbir şey)."""
+    if not skip:
+        name = " ".join(str(st.session_state.get("onboard_name", "")).split())
+        if not name:
+            st.session_state["onboard_error"] = t("onboard_name_required")
+            return
+        try:
+            init_db()
+            prefs_store.save_display_name(name)
+            prefs_store.save_preferences(st.session_state.get("onboard_diet", prefs_store.DEFAULT_DIET),
+                                         int(st.session_state.get("onboard_servings", prefs_store.DEFAULT_SERVINGS)))
+        except Exception as exc:          # geçersiz değer ya da veritabanı hatası: ekranda kalınır
+            logger.exception("Profil kaydedilemedi")
+            st.session_state["onboard_error"] = f"{t('error_save')}: {exc}"
+            return
+        st.session_state["flash"] = t("onboard_done").format(name=name)
+    st.session_state["profile_ready"] = True
+
+
+# Dil seçildikten sonra: profil yoksa önce profil oluşturulur (sonra Profilim sayfasından değiştirilebilir).
+if not st.session_state.get("profile_ready") and not saved_name():
+    st.space("large")
+    _, middle, _ = st.columns([1, 2, 1])
+    with middle.container(border=True):
+        with st.container(horizontal=True, vertical_alignment="center"):
+            st.image("assets/icon.svg", width=64)
+            st.markdown(f"## {t('onboard_title')}")
+        st.caption(t("onboard_intro"))
+        error = st.session_state.pop("onboard_error", None)
+        if error:
+            st.error(error, icon=":material/error:")
+        with st.form("onboarding", border=False):
+            st.text_input(t("profile_name_label"), max_chars=prefs_store.MAX_NAME_LENGTH, key="onboard_name",
+                          placeholder="Murat")
+            st.selectbox(t("field_diet"), options=list(prefs_store.DIETS), format_func=lambda d: t(f"diet_{d}"),
+                         key="onboard_diet")
+            st.number_input(t("field_servings"), min_value=prefs_store.MIN_SERVINGS,
+                            max_value=prefs_store.MAX_SERVINGS, value=prefs_store.DEFAULT_SERVINGS, step=1,
+                            key="onboard_servings", help=t("servings_help"))
+            with st.container(horizontal=True):
+                st.form_submit_button(t("onboard_start"), key="onboard_save", type="primary",
+                                      icon=":material/arrow_forward:", icon_position="right",
+                                      on_click=finish_onboarding)
+                st.form_submit_button(t("onboard_skip"), key="onboard_skip", type="tertiary",
+                                      on_click=finish_onboarding, kwargs={"skip": True})
+        st.caption(t("onboard_later"))
+    st.stop()
+
 if st.session_state.get("page") not in {key for key, _, _ in PAGES}:
     st.session_state["page"] = "photo"
 page = st.session_state["page"]
