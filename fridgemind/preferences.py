@@ -1,4 +1,4 @@
-"""Kullanıcı tercihleri: diyet, kişi sayısı, alerjiler ve sevilmeyen malzemeler (4. kişi).
+"""Kullanıcı tercihleri ve profil: görünen ad, diyet, kişi sayısı, alerjiler ve sevilmeyen malzemeler (4. kişi).
 
 Veri `user_preferences` (tek satır) ve `preference_ingredients` tablolarındadır
 (database/schema.sql). Tablolar init_db() ile kurulur; bu modül yalnız bağlanır.
@@ -213,6 +213,41 @@ def save_preferences(diet, servings) -> None:
         )
     finally:
         conn.close()
+
+
+MAX_NAME_LENGTH = 30
+
+
+def get_display_name() -> str:
+    """Profildeki görünen ad; kayıt yoksa boş."""
+    conn = _connect()
+    try:
+        row = conn.execute("SELECT display_name FROM user_profile WHERE id = 1").fetchone()
+        return row["display_name"] if row else ""
+    finally:
+        conn.close()
+
+
+def save_display_name(name) -> str:
+    """
+    Görünen adı kaydeder ve kaydedilen hâlini döndürür. Boşluklar toplanır; boş ad
+    adı siler. 30 karakterden uzun ya da metin olmayan değerde PreferenceError.
+    """
+    if not isinstance(name, str):
+        raise PreferenceError("Ad metin olmalı.")
+    clean = " ".join(name.split())
+    if len(clean) > MAX_NAME_LENGTH:
+        raise PreferenceError(f"Ad en fazla {MAX_NAME_LENGTH} karakter olabilir.")
+    conn = _connect()
+    try:
+        conn.execute(
+            "INSERT INTO user_profile (id, display_name) VALUES (1, ?) "
+            "ON CONFLICT(id) DO UPDATE SET display_name = excluded.display_name",
+            (clean,),
+        )
+    finally:
+        conn.close()
+    return clean
 
 
 def canonical_term(name) -> str:

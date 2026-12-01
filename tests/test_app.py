@@ -1508,3 +1508,48 @@ def test_page_header_card_has_title_and_intro(page, intro):
     at = run_app("tr", page=page)
     assert len(at.header) == 1 and intro in texts(at.caption)
     assert not at.exception
+
+
+def test_profile_saves_name_and_greets_in_sidebar_and_welcome_screen():
+    from fridgemind import preferences
+    at = run_app("tr", page="preferences")
+    assert "Merhaba!" in texts(at.markdown) and "Profilim" in texts(at.header)
+    at.text_input(key="profile_name").set_value("  ırmak ")
+    at.button(key="profile_save").click().run()
+    assert preferences.get_display_name() == "ırmak"
+    assert "Adın kaydedildi." in texts(at.success)
+    assert "Merhaba, ırmak!" in texts(at.markdown)
+    assert "Merhaba, ırmak!" in " ".join(c.value for c in at.sidebar.caption)
+    welcome = AppTest.from_file(APP, default_timeout=20).run()            # yeni oturum: dil seçim ekranı
+    body = texts(welcome.markdown)
+    assert "Hoş geldin, ırmak!" in body and "Welcome, ırmak!" in body and "Willkommen, ırmak!" in body
+    assert not at.exception and not welcome.exception
+
+
+def test_profile_name_field_is_limited_to_30_characters():
+    at = run_app("tr", page="preferences")
+    assert at.text_input(key="profile_name").max_chars == 30     # uzun ad kutuya hiç yazılamaz
+
+
+def test_avatar_uses_turkish_capital_initial():
+    # app.py bir Streamlit betiği; yalnız saf fonksiyonu metinden derleyip deneriz.
+    source = Path(APP).read_text(encoding="utf-8")
+    start = source.index("def avatar_svg")
+    end = source.index("\n\n\ndef ", start)
+    scope = {}
+    exec(source[start:end], scope)
+    assert ">İ</text>" in scope["avatar_svg"]("irem") and ">I</text>" in scope["avatar_svg"]("ılgaz")
+    assert ">?</text>" in scope["avatar_svg"]("") and "&lt;" in scope["avatar_svg"]("<b>")
+
+
+def test_kitchen_report_counts_cooking_favorites_and_recent_waste(cook_setup):
+    history = cook_setup
+    history.cook_recipe(COOK_RECIPE, 2)
+    history.cook_recipe(COOK_RECIPE, 2)
+    history.toggle_favorite(COOK_RECIPE)
+    milk = fake_inv.add_ingredient("milk", 2, "l")
+    fake_inv.record_waste(milk, 0.5, "expired")
+    at = run_app("tr", page="preferences")
+    stats = {m.label: m.value for m in at.metric}
+    assert stats["Pişirilen tarif"] == "2" and stats["Favori tarif"] == "1"
+    assert stats["En çok pişirilen: Domatesli yumurta"] == "2 kez" and stats["Son 30 günde israf"] == "1"

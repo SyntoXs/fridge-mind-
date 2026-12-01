@@ -339,3 +339,32 @@ def test_allergens_in_lists_matching_ingredients_like_filter_recipes():
     assert preferences.allergens_in(dish, Preferences(allergies={"domates", "Biber"})) == ["tomato", "pepper"]
     assert preferences.allergens_in(dish, Preferences(dislikes={"egg"})) == []             # sevilmeyen alerji değil
     assert preferences.allergens_in(dish, Preferences()) == []
+
+
+# ------------------------------------------------------------- profil adı
+def test_display_name_is_saved_trimmed_and_can_be_cleared(db):
+    assert preferences.get_display_name() == ""
+    assert preferences.save_display_name("  Murat   Eren ") == "Murat Eren"
+    assert preferences.get_display_name() == "Murat Eren"
+    preferences.save_display_name("")                      # boş ad: ad silinir
+    assert preferences.get_display_name() == ""
+
+
+@pytest.mark.parametrize("bad", ["x" * 31, None, 42])
+def test_display_name_rejects_too_long_or_non_text(db, bad):
+    with pytest.raises(preferences.PreferenceError):
+        preferences.save_display_name(bad)
+    assert preferences.get_display_name() == ""
+
+
+def test_init_db_adds_profile_table_to_existing_db(tmp_path, monkeypatch):
+    import sqlite3
+    path = tmp_path / "eski.db"
+    database.init_db(path)
+    conn = sqlite3.connect(path)
+    conn.execute("DROP TABLE user_profile")                 # profilden önceki bir veritabanı
+    conn.close()
+    database.init_db(path)                                  # tablo eklenir, diğer veri durur
+    monkeypatch.setattr(preferences, "DB_PATH", path)
+    preferences.save_display_name("Ayşe")
+    assert preferences.get_display_name() == "Ayşe"
