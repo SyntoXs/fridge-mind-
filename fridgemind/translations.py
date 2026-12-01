@@ -132,6 +132,7 @@ UI_STRINGS = {
                         "en": "A summary of your consumption, waste and cooking habits.",
                         "de": "Überblick über Verbrauch, Abfall und Kochgewohnheiten."},
     # Sol menüdeki envanter özeti ve Envanter sayfasındaki özet kartları
+    "demo_badge": {"tr": "Demo verisi", "en": "Demo data", "de": "Demodaten"},
     "fridge_status": {"tr": "Buzdolabım", "en": "My fridge", "de": "Mein Kühlschrank"},
     "fridge_status_legend": {"tr": "ürün · 3 günde dolacak · tarihi geçmiş",
                              "en": "items · expiring in 3 days · expired",

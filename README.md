@@ -63,6 +63,18 @@ Kurallar (`fridgemind/history.py`):
 
 Veriler `cooking_history`, `cooking_history_items` ve `favorites` tablolarında saklanır; uygulama kapatılıp açıldığında durur. Testler: `tests/test_history.py`.
 
+## Sunum demosu
+
+Örnek verili bir demo için (proje klasöründe, sanal ortam etkinken):
+
+```bash
+python scripts/demo.py            # demo verisini sıfırdan kurar ve uygulamayı açar
+python scripts/demo.py --keep     # önceki demo verisini korur
+python scripts/demo.py --port 8502
+```
+
+Demo verisi `data/demo.db` dosyasındadır (Git'e eklenmez); gerçek veritabanına (`data/fridgemind.db`) dokunulmaz. İçinde 16 ürün (yakında dolacak ve tarihi geçmiş ürünler dahil), son beş haftaya yayılmış tüketim ve israf olayları, 8 pişirme ve 3 favori tarif vardır; tarihler demo hangi gün açılırsa o güne göre hesaplanır. Demo açıkken sol menüde "Demo verisi" rozeti görünür. Fotoğraf ve fiş için örnek dosyalar `demo/` klasöründedir (`buzdolabi_ornek.jpg`, `ornek_fis.png`). Normal uygulamaya dönmek için `python -m streamlit run app.py`. Kod: `fridgemind/demo_data.py`, `scripts/demo.py`; testler: `tests/test_demo_data.py`.
+
 ## Kurulum
 
 Gereken: Python 3 (proje Python 3.12 ve 3.13 ile, Windows'ta 3.14 ile test edildi) ve Git. Komutlar proje kök klasöründe (`app.py` dosyasının olduğu yerde) çalıştırılır.
