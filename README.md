@@ -11,7 +11,7 @@ Buzdolabı fotoğrafından malzemeleri tanıyan, envanteri tutan, eldeki malzeme
 
 ## Görünüm
 
-Tema `.streamlit/config.toml` dosyasında: krem zemin, kiremit turuncusu vurgu ("Sıcak mutfak"); açık ve koyu mod birlikte tanımlı (sağ üstteki ⋮ menüsü → Settings). Logo `assets/` klasöründe. Yazı tipleri (Inter ve Plus Jakarta Sans, SIL Open Font License, lisans metinleri `static/fonts/`) projenin içinde olduğu için internet gerekmez; `[server] enableStaticServing = true` bu dosyaları sunar. Tema değişince uygulama yeniden başlatılmalıdır.
+Tema `.streamlit/config.toml` dosyasında: krem zemin, kiremit turuncusu vurgu ("Sıcak mutfak"); açık ve koyu mod birlikte tanımlı (sağ üstteki ⋮ menüsü → Settings). Logo `assets/` klasöründe. Yazı tipleri (başlıklarda Fraunces, metinde DM Sans; SIL Open Font License, lisans metinleri `static/fonts/`) projenin içinde olduğu için internet gerekmez; `[server] enableStaticServing = true` bu dosyaları sunar. Sağ üstteki geliştirici düğmeleri (Deploy) gizlidir (`[client] toolbarMode = "viewer"`). Tema değişince uygulama yeniden başlatılmalıdır.
 
 ## Tercihler sayfası
 
