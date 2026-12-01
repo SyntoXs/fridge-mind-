@@ -522,6 +522,29 @@ def test_preferences_page_adds_and_removes_allergy():
     assert at.error and preferences.get_preferences().allergies == set()
 
 
+
+def test_preference_duplicates_and_allergy_overlap_give_feedback():
+    """Aynı ad sessizce yok sayılıyordu; alerjideki ad sevilmeyenlere boşuna ekleniyordu."""
+    from fridgemind import preferences
+    at = run_app("tr", page="preferences")
+    for text in ("Süt", "süt"):                                              # ikincisi: zaten listede
+        at.text_input(key="pref_new_alerji").set_value(text)
+        at.button(key="pref_add_alerji").click().run()
+    assert preferences.get_preferences().allergies == {"milk"}
+    assert '"süt" zaten listede.' in texts(at.info)
+    assert at.text_input(key="pref_new_alerji").value == ""
+    at.text_input(key="pref_new_sevilmeyen").set_value("milk")              # alerjide var: eklenmez
+    at.button(key="pref_add_sevilmeyen").click().run()
+    assert preferences.get_preferences().dislikes == set()
+    assert "alerjilerinde var" in texts(at.info)
+    at.text_input(key="pref_new_sevilmeyen").set_value("soğan")             # sevilmeyen → alerji: eklenir
+    at.button(key="pref_add_sevilmeyen").click().run()
+    at.text_input(key="pref_new_alerji").set_value("soğan")
+    at.button(key="pref_add_alerji").click().run()
+    prefs = preferences.get_preferences()
+    assert "onion" in prefs.allergies and "onion" in prefs.dislikes
+    assert not at.exception
+
 def test_preference_warns_when_term_matches_no_recipe(pref_recipes):
     from fridgemind import preferences
     at = run_app("tr", page="preferences")
