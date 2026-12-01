@@ -6,6 +6,7 @@ iç mantığı kopyalamaz ve SQL çalıştırmaz (V3 §01, §14).
 
 import hashlib
 import logging
+import os
 import sys
 import tempfile
 from datetime import date, timedelta
@@ -59,6 +60,13 @@ from fridgemind.recipe_engine import load_recipes, recommend_recipes  # noqa: E4
 from fridgemind import preferences as prefs_store  # noqa: E402
 from fridgemind import history as cook_store  # noqa: E402
 from fridgemind import receipt_reader  # noqa: E402
+from fridgemind import demo_data  # noqa: E402
+
+# Sunum demosu: FRIDGEMIND_DB verilmişse (scripts/demo.py) bütün modüller o dosyayı kullanır;
+# gerçek veritabanına dokunulmaz.
+DEMO_DB = os.environ.get(demo_data.ENV_VAR)
+if DEMO_DB:
+    demo_data.use_database(DEMO_DB)
 
 try:
     from fridgemind.models import DuplicatePhotoError, ValidationError  # Kişi 2
@@ -515,6 +523,8 @@ except Exception as exc:
 with greeting_slot:
     _name = session_name()
     st.caption(t("hello_name").format(name=_name) if _name else t("app_subtitle"))
+    if DEMO_DB:
+        st.badge(t("demo_badge"), icon=":material/science:", color="violet")
 with status_slot:
     render_fridge_status()
 
