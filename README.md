@@ -8,9 +8,9 @@ Buzdolabı fotoğrafından malzemeleri tanıyan, envanteri tutan, eldeki malzeme
 | Envanter ve veritabanı (`fridgemind/inventory.py`) | 2. kişi | `README_ENVANTER.md` |
 | Tarif motoru (`fridgemind/recipe_engine.py`) | 3. kişi | `RECIPE_ENGINE.md` |
 | Arayüz ve analiz (`app.py`, `fridgemind/analytics.py`) | 4. kişi | `docs/rapor_notlari.md` |
-| Pişirme geçmişi, tercihler ve filtreler (`fridgemind/history.py`, `fridgemind/preferences.py`) | 2. kişi (4. kişiden devraldı) | Bu README, `docs/rapor_notlari.md` §69 |
+| Pişirme geçmişi, tercihler ve filtreler (`fridgemind/history.py`, `fridgemind/preferences.py`) | 3. kişi (4. kişiden devraldı) | Bu README, `docs/rapor_notlari.md` §69 |
 
-`history.py` ve `preferences.py`'yi 4. kişi yazdı; Aralık 2026'dan itibaren bakımı ve geliştirilmesi 2. kişide (veritabanı işi oldukları için). Ekranlar (pişirme penceresi, Pişirdiklerim, Profilim, tarif filtreleri) `app.py`'de, 4. kişide kalır ve bu modüllerin fonksiyonlarını çağırır. Fonksiyon adları ve parametreleri değişecekse önce 4. kişiye haber verilir.
+`history.py` ve `preferences.py`'yi 4. kişi yazdı; Aralık 2026'dan itibaren bakımı ve geliştirilmesi 3. kişide (tarif süzme, ölçekleme ve pişirme tarif motorunun devamı olduğu için). Ekranlar (pişirme penceresi, Pişirdiklerim, Profilim, tarif filtreleri) `app.py`'de, 4. kişide kalır ve bu modüllerin fonksiyonlarını çağırır. Fonksiyon adları ve parametreleri değişecekse önce 4. kişiye haber verilir.
 
 ## Görünüm
 
