@@ -14,7 +14,7 @@ Hocamızın izniyle (yapay zekâ kullanılabilir, ama işin tamamı ona yaptır�
 | Alan | Yapay zekânın yaptığı | Benim yaptığım | Nasıl doğrulandı |
 |---|---|---|---|
 | Arayüz kodu (`app.py`) | Ekranların, onay formunun, pişirme penceresinin, profil ve karşılama ekranlarının kodunun büyük kısmını yazdı | Ne yapılacağını ve önceliği belirledim, her ekranı uygulamada açıp denedim, değişiklikleri onayladım ya da geri çevirdim | Otomatik arayüz testleri (AppTest) ve tarayıcıda deneme |
-| Modüllerim (`analytics.py`, `preferences.py`, `history.py`, `receipt_reader.py`, `translations.py`) | Kodun büyük kısmını yazdı ve kitapçıktaki kurallara uyarladı | Kuralları belirledim ve onayladım (birimlerin toplanmaması, kullanıcı onayı, alerji güvenliği, adın kaydedilmemesi) | Birim testleri |
+| Modüllerim (`analytics.py`, `preferences.py`, `history.py`, `receipt_reader.py`, `translations.py`; `preferences.py` ve `history.py` sonradan 2. kişiye devredildi, bkz. rapor notları §69) | Kodun büyük kısmını yazdı ve kitapçıktaki kurallara uyarladı | Kuralları belirledim ve onayladım (birimlerin toplanmaması, kullanıcı onayı, alerji güvenliği, adın kaydedilmemesi) | Birim testleri |
 | Testler | Testlerin büyük kısmını yazdı; bulunan her hata için önce onu yakalayan bir test ekledi | Test sonuçlarını takip ettim | `python -m pytest`: 517 testin hepsi geçiyor |
 | Sayfa kontrolleri ve hata bulma | Her sayfayı uygulamanın ayrı bir kopyasında tarayıcıda otomatik denedi; bulduğu hataları raporladı ve düzeltti (ör. tüketimden sonra formda eski miktarın kalması) | Hangi sayfanın kontrol edileceğini ben istedim; düzeltmeleri kendi uygulamamda denedim | Testler ve tarayıcıda yeniden deneme |
 | Entegrasyon ve ortam | Branch'leri birleştirmede, sürüm çakışmalarını (Pillow, watchdog, opencv) çözmede ve README'yi yazmada yardım etti | Birleştirmeyi ve GitHub'a göndermeyi ben istedim; ekip arkadaşlarıyla koordinasyonu ben yaptım | Depo sıfırdan kurulup testler çalıştırıldı |
@@ -38,5 +38,5 @@ Görevlerin tanımı, hangi işin ne zaman yapılacağı, tasarım ve davranış
 Her ekip üyesi kendi bölümünde yapay zekâ kullandıysa nerede ve nasıl kullandığını buraya ya da kendi belgesine yazar.
 
 - 1. kişi (görüntü tanıma): [kendi beyanı]
-- 2. kişi (envanter): [kendi beyanı]
+- 2. kişi (envanter; devraldığı `history.py` ve `preferences.py`'de yapacağı değişiklikler dahil): [kendi beyanı]
 - 3. kişi (tarif motoru): [kendi beyanı]
