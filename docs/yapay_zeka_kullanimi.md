@@ -39,4 +39,26 @@ Her ekip üyesi kendi bölümünde yapay zekâ kullandıysa nerede ve nasıl kul
 
 - 1. kişi (görüntü tanıma): [kendi beyanı]
 - 2. kişi (envanter): [kendi beyanı]
-- 3. kişi (tarif motoru; devraldığı `history.py` ve `preferences.py`'de yapacağı değişiklikler dahil): [kendi beyanı]
+
+## 3. kişi (tarif motoru, performans ölçümü, pişirme geçmişi ve tercih filtreleri)
+
+**Hazırlayan:** Zeynep İclal ÜLPER (3. kişi)
+**Tarih:** 4 Aralık 2026
+
+3. kişinin sorumluluğunda `recipe_engine.py` (tarif sıralama), `benchmark.py` (performans ölçümü), tarif verisi ve 4. kişiden devralınan `history.py` ile `preferences.py` modülleri var. Kullanılan araç **Claude** (Anthropic).
+
+| Alan | Yapay zekânın yaptığı | Benim yaptığım | Nasıl doğrulandı |
+|---|---|---|---|
+| Tarif sıralama (`recipe_engine.py`) | Kodun büyük kısmını yazdı | Sıralama kurallarını (eksik malzeme sayısı, öncelik puanı, hazırlık süresi, id) ve son kullanma tarihi bonusunu belirledim; sonuçları kontrol ettim | `tests/` altındaki birim testleri |
+| Performans ölçümü (`benchmark.py`, `BENCHMARK.md`) | Döngü ve küme (set) karşılaştırmasını, `@timed` dekoratörünü ve `time.perf_counter()` ile 7 ölçümün medyanını kurmada yardım etti | Ölçümü kendi bilgisayarımda çalıştırdım ve çıktıyı kontrol ettim | Komutun tekrar çalıştırılması, sonuçların `BENCHMARK.md` ile karşılaştırılması |
+| Belgeler (`RECIPE_ENGINE.md`, `SCORING.md`) | Metinleri taslak olarak yazdı | Okudum, depoya yükledim | Belgelerdeki kurallar kodla ve testlerle karşılaştırıldı |
+| Devralınan modüller (`history.py`, `preferences.py`) | Modüllerin nasıl çalıştığını (tek işlemde pişirme ve geri alma, diyet düzeyleri, alerji filtresi) anlatmada yardım etti | Modülleri 4. kişiden devraldım, testlerini çalıştırdım, sunumda anlatacağım | `python -m pytest tests/test_history.py tests/test_preferences.py`: 96 test geçti |
+| Sunum | Slaytları ve diyagramları (akış şeması, UML sınıf ve sıralama diyagramı, ER diyagramı) hazırladı | İçeriği ve kendi bölümümü okudum, kontrol ediyorum | Slayttaki bilgiler depodaki kodla karşılaştırıldı |
+
+### Yapay zekânın hataları ve düzeltilmesi
+
+- Yapay zekâ başta `history.py` ve `preferences.py` için sorumluluğu yanlış kişiye yazmıştı; depo ve arkadaşımın söylediği kontrol edilince düzeltildi.
+
+### Kendi sorumluluğum
+
+Kuralların ne olacağına, ölçüm sonuçlarının doğruluğuna ve sunumda anlatılacak içeriğe ben karar verdim ve kontrol ettim. Yapay zekâyı kod, belge ve slayt hazırlamada yardımcı araç olarak kullandım; modüllerin nasıl çalıştığını ve neden öyle tasarlandığını sunumda kendim anlatıyorum.
