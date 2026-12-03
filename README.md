@@ -149,3 +149,5 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 - Fiş okuma testlerinde 6 uyarı (PyTorch/EasyOCR quantization ve `pin_memory` uyarıları) görünür; testleri etkilemez.
 
 Sanal ortam ve bağımlılık yönetiminin ayrıntıları: `docs/rapor_virtual_environment.md`.
+
+Yapay zekâ kullanım beyanı (4. kişi; diğer üyelerin bölümü de orada): `docs/yapay_zeka_kullanimi.md`.
