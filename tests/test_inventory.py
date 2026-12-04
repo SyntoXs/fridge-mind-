@@ -9,7 +9,7 @@ from pathlib import Path
 from fridgemind import database, inventory
 from fridgemind.database import get_connection, init_db
 from fridgemind.inventory import Inventory
-from fridgemind.models import (DuplicatePhotoError, Ingredient, ValidationError,
+from fridgemind.models import (ALIASES, DuplicatePhotoError, Ingredient, ValidationError,
                                normalize_name, parse_date, validate_quantity)
 
 TODAY = date.today()
@@ -35,6 +35,33 @@ class TestNormalizeName(unittest.TestCase):
     def test_idempotent_and_whitespace(self):
         self.assertEqual(normalize_name(normalize_name("Tomatoes")), "tomato")
         self.assertEqual(normalize_name("  Bell   PEPPER "), "bell pepper")
+
+    # Kişi 1 modelinin 9 sınıfı ve Kişi 3'ün data/recipes.json'daki 37 malzemesi (100 tarif)
+    MODEL_CLASSES = ["apple", "banana", "tomato", "potato", "carrot", "broccoli",
+                     "egg", "milk", "cheese"]
+    RECIPE_INGREDIENTS = [
+        "apple", "banana", "bean", "beef", "bread", "broccoli", "bulgur", "butter", "cabbage",
+        "carrot", "cheese", "chicken", "chickpea", "cream", "cucumber", "egg", "eggplant", "fish",
+        "flour", "garlic", "leek", "lemon", "lentil", "milk", "mushroom", "onion", "pasta", "pea",
+        "pepper", "potato", "rice", "sausage", "spinach", "sugar", "tomato", "yogurt", "zucchini"]
+
+    def test_canonical_names_unchanged(self):
+        for name in self.MODEL_CLASSES + self.RECIPE_INGREDIENTS:
+            self.assertEqual(normalize_name(name), name)
+
+    def test_plurals_and_typos_map_to_canonical(self):
+        cases = {"Mushrooms": "mushroom", "LENTILS": "lentil", "Tomatoe": "tomato",
+                 "potatoe": "potato", "Brocoli": "broccoli", "Onions": "onion",
+                 "Cheeses": "cheese", "Apples": "apple", "Chickpeas": "chickpea",
+                 "peas": "pea", "Zucchinis": "zucchini", "Sausages": "sausage"}
+        for raw, expected in cases.items():
+            self.assertEqual(normalize_name(raw), expected, raw)
+
+    def test_alias_table_is_consistent(self):
+        for key, value in ALIASES.items():
+            self.assertEqual(key, " ".join(key.lower().split()), f"anahtar normalize değil: {key!r}")
+            self.assertNotIn(value, ALIASES, f"zincirleme alias: {key!r} -> {value!r}")
+            self.assertEqual(normalize_name(value), value)
 
     def test_empty_rejected(self):
         for bad in ("", "   ", None, 5):
