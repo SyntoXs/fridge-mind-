@@ -1,0 +1,7 @@
+Model,Split,Images,Label Files,Objects
+V1,train,7963,7963,28559
+V1,valid,307,307,509
+V1,test,308,308,1005
+V2,train,8257,8257,29266
+V2,valid,358,358,625
+V2,test,348,348,1076

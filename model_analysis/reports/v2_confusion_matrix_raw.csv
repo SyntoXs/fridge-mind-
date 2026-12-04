@@ -1,0 +1,11 @@
+,Apple,Banana,Tomato,Potato,Carrot,Broccoli,Egg,Milk,Cheese,Background
+Apple,3,0,0,0,0,0,0,0,0,155
+Banana,0,15,0,0,0,0,0,0,3,1307
+Tomato,1,0,0,1,0,0,0,0,0,207
+Potato,0,0,0,921,0,0,0,0,0,4732
+Carrot,0,3,0,1,17,0,0,0,1,2434
+Broccoli,0,0,0,5,0,44,0,0,0,1010
+Egg,1,0,1,0,0,0,3,0,0,836
+Milk,0,1,0,0,0,0,2,14,3,891
+Cheese,0,1,0,0,0,0,0,4,13,1638
+Background,0,3,3,9,1,0,0,2,0,0
