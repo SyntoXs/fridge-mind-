@@ -70,6 +70,10 @@ def test_parse_sample_receipt_finds_all_food_items_with_quantities():
     ("EKMEK", "", (None, None)),
     ("YUMURTA 1OLU", "", (10, "piece")),          # OCR sıfırı O okumuş
     ("SOGAN KG", "O,85O KG X 12,5O", (0.85, "kg")),
+    ("MAKARNA 500 6 18,50", "", (500, "g")),       # OCR G'yi 6 okumuş
+    ("YOGURT 500 6 42, 50", "", (500, "g")),
+    ("LIMON 500 6 27 ,50", "", (500, "g")),
+    ("EKMEK 6 12,50", "", (None, None)),           # miktarsız 6 gram sayılmaz
 ])
 def test_parse_quantity(line, next_line, expected):
     assert rr.parse_quantity(line, next_line) == expected
@@ -169,6 +173,15 @@ def test_read_receipt_does_not_depend_on_cv2_imread(tmp_path, monkeypatch):
     folder.mkdir()
     result = rr.read_receipt(_receipt_image(folder / "eğik_fiş.png", angle=2.0))
     assert [(i["name"], i["quantity"]) for i in result["items"]] == [("egg", 10)]
+
+
+@pytest.mark.parametrize("width, expected_width", [(334, 1000), (200, 800), (1000, 1000), (1600, 1600)])
+def test_upscale_small_enlarges_only_narrow_images(width, expected_width):
+    import numpy as np
+    image = np.full((width * 2, width, 3), 255, dtype=np.uint8)
+    out = rr.upscale_small(image)
+    assert out.shape[1] == expected_width and out.ndim == 3
+    assert out.shape[0] == round(width * 2 * expected_width / width)
 
 
 class FakeReader:

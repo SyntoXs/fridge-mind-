@@ -21,6 +21,8 @@ from functools import lru_cache
 
 OCR_LANGUAGES = ("tr", "en")
 MATCH_CUTOFF = 0.75          # bulanık eşleşme eşiği (difflib oranı)
+MIN_OCR_WIDTH = 1000         # daha dar fişler OCR öncesi büyütülür (küçük harflerde "1 KG"deki 1 kayboluyor)
+MAX_UPSCALE = 4
 MIN_FUZZY_LENGTH = 4         # 3 harfli kelimelerde bulanık eşleşme yanlış sonuç verir ("SUT"~"SET")
 
 # Ürün olmayan satırlar
@@ -118,6 +120,11 @@ def _fix_digits(text: str) -> str:
     return re.sub(r"(?<=\d)[OQ]|[OQ](?=\d)", "0", text)
 
 
+# OCR "500 G" satırındaki G'yi 6 okuyabiliyor ("MAKARNA 500 6 18,50"): miktardan sonra gelen ve
+# ardından fiyat gelen tek başına 6, gram birimi sayılır.
+_G_READ_AS_6 = re.compile(r"(\d)\s+6(?=\s+\d+\s*[,.]\s*\d)")
+
+
 _WEIGHT_LINE = re.compile(r"^\s*[\d,.\s]*KG\s*X")
 
 
@@ -126,7 +133,7 @@ def parse_quantity(line: str, next_line: str = ""):
     (miktar, birim) ya da (None, None). Tartılı ürünün miktarı genelde bir alt
     satırdadır ("1,234 KG x 24,90"); başta düşen sıfır tamamlanır (",850" → 0,850).
     """
-    text = _fix_digits(fold(f"{line} {next_line}"))
+    text = _G_READ_AS_6.sub(r"\1 G", _fix_digits(fold(f"{line} {next_line}")))
     m = re.search(r"(\d*\s*[,.]\s*\d+)\s*KG\s*X", text)
     if m:
         raw = m.group(1).strip()
@@ -200,6 +207,19 @@ def deskew(image):
     return fixed, best_angle
 
 
+def upscale_small(image):
+    """
+    Dar fiş görüntüsünü (genişlik < MIN_OCR_WIDTH) en çok MAX_UPSCALE kat büyütür. Küçük
+    görüntüde OCR "1 KG"deki 1'i ve "500 G"deki G'yi kaçırıyor; büyütünce okuyor.
+    """
+    import cv2
+    width = image.shape[1]
+    if width >= MIN_OCR_WIDTH:
+        return image
+    factor = min(MIN_OCR_WIDTH / width, MAX_UPSCALE)
+    return cv2.resize(image, None, fx=factor, fy=factor, interpolation=cv2.INTER_CUBIC)
+
+
 @lru_cache(maxsize=1)
 def _reader():
     """EasyOCR okuyucusu bir kez yüklenir ve önbellekte tutulur."""
@@ -250,7 +270,7 @@ def read_receipt(image_path) -> dict:
     Fiş fotoğrafını okur: {"items", "unknown", "lines", "angle"}.
     Görüntü açılamazsa ReceiptImageError, EasyOCR yoksa ReceiptReaderUnavailableError.
     """
-    image = load_image(image_path)
+    image = upscale_small(load_image(image_path))
     fixed, angle = deskew(image)
     lines = group_lines(_reader().readtext(fixed))
     return {**parse_receipt(lines), "lines": lines, "angle": angle}
