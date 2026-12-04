@@ -7,7 +7,7 @@ Hocamızın izniyle (yapay zekâ kullanılabilir, ama işin tamamı ona yaptır�
 
 ## Kullanılan araç
 
-**Claude Code** (Anthropic): terminalde çalışan bir kodlama asistanı. Proje klasöründe dosyaları okuyabiliyor ve düzenleyebiliyor, testleri çalıştırabiliyor, uygulamayı tarayıcıda açıp deneyebiliyor ve git işlemleri yapabiliyor. Asistanın yazdığı commit'lerin sonunda `Co-Authored-By: Claude` satırı var. 4. kişinin 150 commit'inin 146'sında bu satır bulunuyor (git geçmişinde herkes görebilir).
+**Claude Code** (Anthropic): terminalde çalışan bir kodlama asistanı. Proje klasöründe dosyaları okuyabiliyor ve düzenleyebiliyor, testleri çalıştırabiliyor, uygulamayı tarayıcıda açıp deneyebiliyor ve git işlemleri yapabiliyor. Asistanın yazdığı commit'lerin sonunda `Co-Authored-By: Claude` satırı var. 4. kişinin 154 commit'inin 150'sinde (4 Aralık 2026) bu satır bulunuyor (git geçmişinde herkes görebilir).
 
 ## Nerede kullanıldı
 
@@ -15,7 +15,7 @@ Hocamızın izniyle (yapay zekâ kullanılabilir, ama işin tamamı ona yaptır�
 |---|---|---|---|
 | Arayüz kodu (`app.py`) | Ekranların, onay formunun, pişirme penceresinin, profil ve karşılama ekranlarının kodunun büyük kısmını yazdı | Ne yapılacağını ve önceliği belirledim, her ekranı uygulamada açıp denedim, değişiklikleri onayladım ya da geri çevirdim | Otomatik arayüz testleri (AppTest) ve tarayıcıda deneme |
 | Modüllerim (`analytics.py`, `preferences.py`, `history.py`, `receipt_reader.py`, `translations.py`; `preferences.py` ve `history.py` sonradan 3. kişiye devredildi, bkz. rapor notları §69) | Kodun büyük kısmını yazdı ve kitapçıktaki kurallara uyarladı | Kuralları belirledim ve onayladım (birimlerin toplanmaması, kullanıcı onayı, alerji güvenliği, adın kaydedilmemesi) | Birim testleri |
-| Testler | Testlerin büyük kısmını yazdı; bulunan her hata için önce onu yakalayan bir test ekledi | Test sonuçlarını takip ettim | `python -m pytest`: 517 testin hepsi geçiyor |
+| Testler | Testlerin büyük kısmını yazdı; bulunan her hata için önce onu yakalayan bir test ekledi | Test sonuçlarını takip ettim | `python -m pytest`: 527 testin hepsi geçiyor |
 | Sayfa kontrolleri ve hata bulma | Her sayfayı uygulamanın ayrı bir kopyasında tarayıcıda otomatik denedi; bulduğu hataları raporladı ve düzeltti (ör. tüketimden sonra formda eski miktarın kalması) | Hangi sayfanın kontrol edileceğini ben istedim; düzeltmeleri kendi uygulamamda denedim | Testler ve tarayıcıda yeniden deneme |
 | Entegrasyon ve ortam | Branch'leri birleştirmede, sürüm çakışmalarını (Pillow, watchdog, opencv) çözmede ve README'yi yazmada yardım etti | Birleştirmeyi ve GitHub'a göndermeyi ben istedim; ekip arkadaşlarıyla koordinasyonu ben yaptım | Depo sıfırdan kurulup testler çalıştırıldı |
 | Tasarım | Renk, yazı tipi ve karşılama ekranı için deneme sürümleri hazırladı | Seçenekler arasından seçimi ben yaptım ("Sıcak mutfak" teması, Fraunces başlıklar); profilin her açılışta sorulmasını ve kişi sayısı yerine alerjilerin sorulmasını ben istedim | Tarayıcıda açık ve koyu modda deneme |
