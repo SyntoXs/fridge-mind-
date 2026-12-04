@@ -36,12 +36,14 @@ class TestNormalizeName(unittest.TestCase):
         self.assertEqual(normalize_name(normalize_name("Tomatoes")), "tomato")
         self.assertEqual(normalize_name("  Bell   PEPPER "), "bell pepper")
 
-    # Kişi 1 modelinin 9 sınıfı ve Kişi 3'ün data/recipes.json'daki 17 malzemesi
+    # Kişi 1 modelinin 9 sınıfı ve Kişi 3'ün data/recipes.json'daki 37 malzemesi (100 tarif)
     MODEL_CLASSES = ["apple", "banana", "tomato", "potato", "carrot", "broccoli",
                      "egg", "milk", "cheese"]
-    RECIPE_INGREDIENTS = ["bread", "butter", "carrot", "cheese", "chicken", "egg", "flour",
-                          "garlic", "lentil", "milk", "mushroom", "onion", "pasta", "pepper",
-                          "potato", "rice", "tomato"]
+    RECIPE_INGREDIENTS = [
+        "apple", "banana", "bean", "beef", "bread", "broccoli", "bulgur", "butter", "cabbage",
+        "carrot", "cheese", "chicken", "chickpea", "cream", "cucumber", "egg", "eggplant", "fish",
+        "flour", "garlic", "leek", "lemon", "lentil", "milk", "mushroom", "onion", "pasta", "pea",
+        "pepper", "potato", "rice", "sausage", "spinach", "sugar", "tomato", "yogurt", "zucchini"]
 
     def test_canonical_names_unchanged(self):
         for name in self.MODEL_CLASSES + self.RECIPE_INGREDIENTS:
@@ -50,7 +52,8 @@ class TestNormalizeName(unittest.TestCase):
     def test_plurals_and_typos_map_to_canonical(self):
         cases = {"Mushrooms": "mushroom", "LENTILS": "lentil", "Tomatoe": "tomato",
                  "potatoe": "potato", "Brocoli": "broccoli", "Onions": "onion",
-                 "Cheeses": "cheese", "Apples": "apple"}
+                 "Cheeses": "cheese", "Apples": "apple", "Chickpeas": "chickpea",
+                 "peas": "pea", "Zucchinis": "zucchini", "Sausages": "sausage"}
         for raw, expected in cases.items():
             self.assertEqual(normalize_name(raw), expected, raw)
 

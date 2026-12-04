@@ -30,12 +30,19 @@ ALIASES = {
     "brocoli": "broccoli",        # veri setindeki yazım hatası
     "eggs": "egg",
     "cheeses": "cheese",
-    # Kişi 3 tarif malzemeleri (data/recipes.json)
-    "mushrooms": "mushroom",
-    "lentils": "lentil",
-    "onions": "onion",
-    "peppers": "pepper",
+    # Kişi 3 tarif malzemeleri (data/recipes.json, 100 tarif / 37 malzeme)
+    "beans": "bean",
     "breads": "bread",
+    "chickpeas": "chickpea",
+    "eggplants": "eggplant",
+    "leeks": "leek",
+    "lentils": "lentil",
+    "mushrooms": "mushroom",
+    "onions": "onion",
+    "peas": "pea",
+    "peppers": "pepper",
+    "sausages": "sausage",
+    "zucchinis": "zucchini",
     # Genel çoğullar
     "berries": "berry",
     "lemons": "lemon",
