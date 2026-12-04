@@ -78,6 +78,29 @@ python scripts/demo.py --port 8502
 
 Demo verisi `data/demo.db` dosyasındadır (Git'e eklenmez); gerçek veritabanına (`data/fridgemind.db`) dokunulmaz. İçinde 16 ürün (yakında dolacak ve tarihi geçmiş ürünler dahil), son beş haftaya yayılmış tüketim ve israf olayları, 8 pişirme ve 3 favori tarif vardır; tarihler demo hangi gün açılırsa o güne göre hesaplanır. Demo açıkken sol menüde "Demo verisi" rozeti görünür. Fotoğraf ve fiş için örnek dosyalar `demo/` klasöründedir (`buzdolabi_ornek.jpg`, `ornek_fis.png`). Normal uygulamaya dönmek için `python -m streamlit run app.py`. Kod: `fridgemind/demo_data.py`, `scripts/demo.py`; testler: `tests/test_demo_data.py`.
 
+## Çevrimiçi demo (Hugging Face Spaces)
+
+Uygulama, indirme gerektirmeden tarayıcıdan açılabilsin diye Hugging Face Spaces'te (ücretsiz, Docker) yayımlanır. Depo ~500 MB'dir (eğitim verisi ve eğitim çıktıları); Space'e yalnız uygulamanın çalışması için gerekenler gider (~6 MB): kod, tarifler, model ağırlığı, tema dosyaları ve örnek fotoğraflar. Gerçek veritabanı, veri setleri ve testler gitmez.
+
+- **Link:** Space oluşturulunca buraya eklenecek.
+- **Veri:** Space her açılışta örnek verili demo veritabanıyla başlar (`deploy/huggingface/start.sh`); yapılan değişiklikler yeniden başlayınca silinir.
+- **Örnek dosyalar:** `demo/buzdolabi_ornek.jpg` ve `demo/ornek_fis.png`, Space'in Files sekmesinden indirilip Fotoğraf sayfasına yüklenebilir.
+- **Bekleme:** Space bir süre kullanılmazsa uyur; ilk açılış ve ilk tespit bir-iki dakika sürebilir.
+
+Space dosyaları `deploy/huggingface/` klasöründe: `Dockerfile` (Python 3.13, PyTorch'un CPU sürümü, fiş okuma modelleri görüntü kurulurken indirilir), `start.sh`, Linux için `requirements.txt` ve Space açıklaması (`README.md`).
+
+Yayımlama ya da güncelleme (Hugging Face hesabı ve yazma yetkili bir erişim anahtarı gerekir):
+
+```bash
+python scripts/build_space.py                      # build/hf_space/ klasörünü hazırlar (Git'e eklenmez)
+python -m pip install huggingface_hub              # yalnız bir kez; projenin paketlerinden biri değil
+hf auth login                                      # erişim anahtarı: huggingface.co/settings/tokens (Write)
+hf repos create <kullanıcı>/fridgemind --type space --space-sdk docker --exist-ok   # yalnız ilk sefer
+hf upload <kullanıcı>/fridgemind build/hf_space . --repo-type space
+```
+
+Yükleme bitince Space görüntüyü kendisi kurar (ilk kurulum ~10 dakika). Kod değiştiğinde son iki komut (paket hazırlama ve `hf upload`) yeniden çalıştırılır. Paket, yerelde Space'teki gibi `sh start.sh` ile denendi: fotoğraf tespiti, fiş okuma ve bütün sayfalar çalışıyor.
+
 ## Kurulum
 
 Gereken: Python 3 (proje Python 3.12 ve 3.13 ile, Windows'ta 3.14 ile test edildi) ve Git. Komutlar proje kök klasöründe (`app.py` dosyasının olduğu yerde) çalıştırılır.

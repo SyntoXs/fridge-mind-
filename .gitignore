@@ -57,3 +57,6 @@ data/*.db
 data/*.png
 data/*.csv
 *.swp
+
+# Hugging Face Space klasörü (scripts/build_space.py üretir)
+build/

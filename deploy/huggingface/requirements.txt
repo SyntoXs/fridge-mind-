@@ -1,0 +1,11 @@
+# FridgeMind — Hugging Face Space paketleri (Linux).
+# torch ve torchvision Dockerfile'da CPU sürümüyle ayrıca kurulur; burada yok.
+# Sürümler projenin requirements.txt dosyasıyla aynı; geliştirme ve test paketleri (watchdog, pytest) yok.
+ultralytics==8.4.197
+opencv-python==5.0.0.93
+opencv-python-headless==5.0.0.93
+PyYAML==6.0.4
+streamlit==1.66.0
+altair==6.3.0
+easyocr==1.7.2
+pillow==12.3.0
