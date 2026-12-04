@@ -3650,23 +3650,24 @@ Ekip grubuna şu bilgiler iletildi:
 - **1. ve 2. kişi:** `docs/yapay_zeka_kullanimi.md`'deki kendi bölümlerini doldurmaları istendi (3. kişinin bölümü örnek).
 - **Ekip:** demo senaryosunun sunumdan önce birlikte prova edilmesi ve kimin hangi adımı anlatacağının belirlenmesi; kalıcı linkin (Hugging Face Space) her şey bitince en son kurulacağı.
 
+### 73.3 Sunum hazırlığı
+
+Ekipten gelen bilgiye göre sunum hazırlığı tamamlandı. Sunumla ilgili maddeler (demo senaryosunun provası, kimin hangi adımı anlatacağı, sunum günü için ekran kaydı, sunum bilgisayarında bir kez fiş okutulması) kalan işlerden çıkarıldı.
+
 Test sayısı: **538/538** (bu bölümde kod değişmedi).
 
 **Kalan işler:**
 - 1. kişinin `demo15.png`'yi silmesi ya da başka bir görselle değiştirmesi (`demo10.png` ile aynı dosya); isterse klasörü Türkçe karaktersiz bir adla `demo/` altına taşıması (§72.1).
 - Herkesin kendi branch'inde `git pull` ve `git pull origin main` yapıp göndermesi, ardından uygulamayı yeniden başlatması; yeni paket yok, `pip install` gerekmiyor (ekibe iletildi, §73).
 - Hugging Face Space askıda (§71.4): ileride açılacaksa hesap, Space'in herkese açık mı özel mi olacağı kararı, paketin yüklenmesi, linkin README'ye ve sunuma eklenmesi ve Space'te fotoğraf ile fişin bir kez denenmesi (README, "Çevrimiçi demo"; §70).
-- Sunum günü için yedek: demo senaryosunun ekran kaydı (internet ya da bilgisayar sorun çıkarırsa).
 - 3. kişinin devri açıkça onaylaması (iki modülün testlerini çalıştırdı, 96 test geçti; bkz. `docs/yapay_zeka_kullanimi.md`, 3. kişi bölümü); bu modüllerin kullandığı tablolardan (`user_preferences`, `preference_ingredients`, `cooking_history`, `cooking_history_items`, `favorites`) ve `InsufficientIngredientsError`'dan haberdar olması.
 - 2. kişinin, envanter mesajlarının arayüzde çevrildiğini bilmesi (mesaj metni değişirse `explain_error`'daki eşleşme de güncellenmeli); `history.py` envanter tablosunu pişirmede doğrudan güncellediği için envanter şeması değişecekse 3. ve 4. kişiye haber vermesi.
 - Devirden sonra iki modülü yalnız 3. kişinin değiştirmesi; fonksiyon adı ya da parametresi değişecekse önce 4. kişiye haber vermesi (`app.py` ve `demo_data.py` bunlara bağlı).
 - 1. ve 2. kişinin `docs/yapay_zeka_kullanimi.md` dosyasındaki kendi bölümünü doldurması (yapay zekâ kullandıysa nerede ve nasıl); 3. kişi kendi bölümünü yazdı.
-- Sunumdan önce demo senaryosunun ekipçe bir kez prova edilmesi (sunum sayfası, "Demo senaryosu"); kim hangi adımı anlatacak.
 - Ekibin `git pull` sonrası uygulamayı yeniden başlatması (tema ve yazı tipleri sayfa yenilemeyle gelmez).
 - 1. kişinin `git pull` sonrası raporunun 18. bölümündeki komutları çalıştırması (beklenen: tek başına deskew testi geçer, toplam 438 test); aynı Streamlit oturumunda gerçek fotoğraf ve gerçek fiş okutması; ardından koşulsuz Windows onayı.
 - 1. kişinin `README_CV.md`'deki eskimiş ifadeleri düzeltmesi ve değerlendirme raporunu depoya eklemesi (ya da 4. kişinin 1. kişinin branch'inde yapması) (§45.4).
 - Gerçek bir market fişiyle deneme.
 - Ekibin fiş okuma özelliğinden haberdar edilmesi (kitapçıkta olmayan ek özellik; OCR görüntü işleme olduğu için 1. kişinin alanına yakın).
-- Sunum öncesi her bilgisayarda bir kez fiş okutulması (okuma modelleri ~100 MB iner).
 - 100 tarife eklenen miktarların bir ekip üyesi (tercihen 3. kişi) tarafından gözden geçirilmesi (tarif kartlarında da görünüyor).
 - 2. kişinin güncelleme sayfasındaki adımları uygulaması (`git pull`, `python -m pip install -r requirements.txt`), henüz yapmadıysa; 3. kişi `git pull` yaptı, `pip install` adımı teyit edilmedi.
