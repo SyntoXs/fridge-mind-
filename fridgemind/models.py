@@ -19,15 +19,25 @@ WASTE_REASONS = {"expired", "spoiled", "over_purchase", "leftover", "other"}
 # asparagus, hummus gibi isimler bozulmaz. Yeni çoğul/eş anlamlı eklemek için
 # yalnızca bu sözlüğü güncelleyin; anahtarlar küçük harf olmalı.
 ALIASES = {
-    "tomatoes": "tomato",
-    "potatoes": "potato",
-    "eggs": "egg",
-    "berries": "berry",
+    # Kişi 1 model sınıfları (apple, banana, tomato, potato, carrot, broccoli, egg, milk, cheese)
     "apples": "apple",
     "bananas": "banana",
+    "tomatoes": "tomato",
+    "tomatoe": "tomato",          # veri setindeki yazım hatası
+    "potatoes": "potato",
+    "potatoe": "potato",          # veri setindeki yazım hatası
     "carrots": "carrot",
+    "brocoli": "broccoli",        # veri setindeki yazım hatası
+    "eggs": "egg",
+    "cheeses": "cheese",
+    # Kişi 3 tarif malzemeleri (data/recipes.json)
+    "mushrooms": "mushroom",
+    "lentils": "lentil",
     "onions": "onion",
     "peppers": "pepper",
+    "breads": "bread",
+    # Genel çoğullar
+    "berries": "berry",
     "lemons": "lemon",
     "cucumbers": "cucumber",
 }
