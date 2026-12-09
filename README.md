@@ -78,11 +78,13 @@ python scripts/demo.py --port 8502
 
 Demo verisi `data/demo.db` dosyasındadır (Git'e eklenmez); gerçek veritabanına (`data/fridgemind.db`) dokunulmaz. İçinde 16 ürün (yakında dolacak ve tarihi geçmiş ürünler dahil), son beş haftaya yayılmış tüketim ve israf olayları, 8 pişirme ve 3 favori tarif vardır; tarihler demo hangi gün açılırsa o güne göre hesaplanır. Demo açıkken sol menüde "Demo verisi" rozeti görünür. Fotoğraf ve fiş için örnek dosyalar `demo/` klasöründedir (`buzdolabi_ornek.jpg`, `ornek_fis.png`). Normal uygulamaya dönmek için `python -m streamlit run app.py`. Kod: `fridgemind/demo_data.py`, `scripts/demo.py`; testler: `tests/test_demo_data.py`.
 
-## Çevrimiçi demo (Hugging Face Spaces)
+## Çevrimiçi demo (Hugging Face Spaces) — kullanılmıyor
 
-Uygulama, indirme gerektirmeden tarayıcıdan açılabilsin diye Hugging Face Spaces'te (ücretsiz, Docker) yayımlanır. Depo ~500 MB'dir (eğitim verisi ve eğitim çıktıları); Space'e yalnız uygulamanın çalışması için gerekenler gider (~6 MB): kod, tarifler, model ağırlığı, tema dosyaları ve örnek fotoğraflar. Gerçek veritabanı, veri setleri ve testler gitmez.
+> **Not (9 Aralık 2026):** Hoca kalıcı link istemedi; Space kurulmadı ve kurulmayacak. Uygulama hocaya yerelde, yukarıdaki demoyla gösterilir (`python scripts/demo.py`). Aşağıdaki dosyalar ileride gerekirse diye depoda duruyor.
 
-- **Link:** Space oluşturulunca buraya eklenecek.
+Uygulama, indirme gerektirmeden tarayıcıdan açılabilsin diye Hugging Face Spaces'te (ücretsiz, Docker) yayımlanabilir. Depo ~500 MB'dir (eğitim verisi ve eğitim çıktıları); Space'e yalnız uygulamanın çalışması için gerekenler gider (~6 MB): kod, tarifler, model ağırlığı, tema dosyaları ve örnek fotoğraflar. Gerçek veritabanı, veri setleri ve testler gitmez.
+
+- **Link:** yok (Space kurulmadı; yukarıdaki nota bakın).
 - **Veri:** Space her açılışta örnek verili demo veritabanıyla başlar (`deploy/huggingface/start.sh`); yapılan değişiklikler yeniden başlayınca silinir.
 - **Örnek dosyalar:** `demo/buzdolabi_ornek.jpg` ve `demo/ornek_fis.png`, Space'in Files sekmesinden indirilip Fotoğraf sayfasına yüklenebilir.
 - **Bekleme:** Space bir süre kullanılmazsa uyur; ilk açılış ve ilk tespit bir-iki dakika sürebilir.
